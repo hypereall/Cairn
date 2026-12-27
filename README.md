@@ -1,29 +1,27 @@
-# NH Peak Weather Guide
+# Hike-Aid — NH Peak Weather Guide
 
-An interactive hiking weather guide tailored for the **Belknap Range (Laconia, NH)** and the **White Mountains, NH**.
+Live site: **[https://hypereall.github.io/Hike-Aid/](https://hypereall.github.io/Hike-Aid/)**
 
-## Files
-- [`index.html`](./index.html) — Self-contained web app with an embedded **Dec 27, 2026 NWS (`api.weather.gov`)** snapshot for 12 peaks plus a live refresh button (works directly in any modern browser with no API key required).
+An installable, offline-capable hiking weather guide tailored for the **Belknap Range (Laconia, NH)** and the **White Mountains, NH** using live National Weather Service (`api.weather.gov`) forecasts.
 
-## Peaks Included
-- **Belknap Range & Laconia (6):** Mount Major, Belknap Mountain, Gunstock Mountain, Piper Mountain, Mount Rowe, Laconia (Valley Base)
-- **White Mountains (6):** Mount Washington, Mount Lafayette, Mount Adams, Mount Moosilauke, Mount Chocorua, Mount Pierce
+## Peaks Included (16)
+- **Belknap Range & Laconia (8):** Mount Major, Straightback Mountain, Belknap Mountain, Gunstock Mountain, Piper Mountain, Mount Rowe, Lockes Hill, Laconia (Valley Base)
+- **White Mountains (8):** Mount Washington, Mount Adams, Mount Jefferson, Mount Lafayette, Mount Moosilauke, Mount Pierce, Mount Chocorua, Mount Willard
 
-## Key Features
-- **Hikeability Score & Status (`GO` / `CAUTION` / `AVOID`)** across Today, Tonight, Monday, and Tuesday forecast windows
-- **Summit Lapse-Rate Toggle** (~3.5°F drop per 1,000 ft gain over the NWS grid elevation + ridge wind factor)
-- **Active NWS Alerts Banner** (Flood Watch for Belknap County & Chocorua through Dec 29, 2026)
-- **Live Mount Washington Observatory Summit Observation** card on Mount Washington
-- **Interactive 24-Hour SVG Charts** (Temperature & Wind Chill, Wind Speed, Precipitation Chance)
-- **Elevation Weather Profile** (Trailhead → Mid-Ridge/Treeline → Summit)
-- **Daylight & Turnaround Planner** calibrated to late-December NH sunrise/sunset (7:18 AM – 4:15 PM EST)
-- **Dynamic Gear Checklist** with browser `localStorage` persistence
-- **Bottom-Left Map Resources Dock:** Verified direct links to **onX Backcountry** NH routes, **AllTrails** (NH hub, direct Mount Adams route, and per-peak search links), and **Belknap Range Trails**
-- **Per-Peak Save & Local Hiker Profile (Demo Sign-In):** Bookmark trail guides and keep a separate gear checklist per profile in browser `localStorage` (no passwords stored; connect Supabase Auth, Firebase Auth, or Auth0 when hosting publicly for cross-device multi-user logins)
-- **Side-by-Side Comparison Table** across all 12 peaks and `°F / mph` ↔ `°C / km/h` unit switching
+## Features
+- **Live Parallel NWS Refresh + Caching:** Fetches all 14 unique NWS grid cells directly in parallel batches with automatic retry and partial-failure fallback—updating forecasts, hourly trends, **24h peak gusts**, **48h snowfall**, sky cover, and **active weather alerts** from `api.weather.gov`, caching in `localStorage`, and auto-refreshing when older than 30 minutes.
+- **Summit Lapse-Rate & Wind Chill Engine:** Toggle between raw NWS grid elevation and summit-adjusted estimates (~3.5°F drop per 1,000 ft + ridge wind factor) with `GO` / `CAUTION` / `AVOID` hikeability scoring across 4 forecast windows.
+- **Dynamic Sunrise / Sunset & Daylight Planner:** Year-round memoized NOAA solar calculation (EST/EDT aware) calibrated to each peak's coordinates so the turnaround planner stays accurate in every season.
+- **Best 3-Hour Daylight Window Finder:** Highlights the calmest, driest upcoming daylight block inside the interactive 24-hour SVG chart.
+- **Installable Offline PWA:** Includes [`manifest.json`](./manifest.json), [`sw.js`](./sw.js) (`hike-aid-shell-v3`), and [`icon.svg`](./icon.svg) — add to your iPhone/Android home screen for trailhead access even with spotty signal.
+- **onX Backcountry & AllTrails Integration:** Bottom-left floating dock with verified direct onX Backcountry route links, AllTrails links, and Belknap Range Trails resources — plus per-peak buttons, Google Maps driving directions, **Copy GPS**, and shareable deep links (e.g. `#mount-lafayette`).
+- **Hiker Profile (Local Demo Sign-In), Saved Guides & Trail Notes:** Bookmark favorite peaks, keep personal trip notes, and track checked winter gear per profile in browser `localStorage`. *(No passwords stored — wire to Supabase Auth, Firebase Auth, or Auth0 if adding real cross-device accounts.)*
+- **Light / Dark / Auto Theme Toggle**, **°F/mph ↔ °C/km/h** unit switch, **Compare All** side-by-side table, and keyboard shortcuts (**`/`** to search peaks, **`Escape`** to close modals/popover).
 
-## Usage
-1. Open `index.html` in Chrome, Safari, or Firefox (desktop or mobile).
-2. Click **Refresh Live** to pull the latest forecasts and active alerts straight from `https://api.weather.gov/`.
-3. Use the bottom-left **onX & Trail Maps** button to jump to route guides for the active peak, or **Sign In** to create a local browser profile for saving favorites.
-4. Optional: host `index.html` via GitHub Pages or Netlify (plus a real auth provider like Supabase/Firebase if sharing multi-user logins).
+## Repo Files
+- [`index.html`](./index.html) — Self-contained web app with embedded Dec 27, 2026 NWS snapshot + live refresh logic
+- [`manifest.json`](./manifest.json) — Web app manifest for mobile installation
+- [`sw.js`](./sw.js) — Service Worker caching the app shell for offline trailhead access
+- [`icon.svg`](./icon.svg) — Vector app icon & favicon
+- [`.nojekyll`](./.nojekyll) — Direct static serving on GitHub Pages
+- [`SECURITY.md`](./SECURITY.md) — Security scope and vulnerability reporting instructions
