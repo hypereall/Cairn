@@ -1,0 +1,18 @@
+{
+  "name": "Hike-Aid — NH Peak Weather Guide",
+  "short_name": "Hike-Aid",
+  "description": "Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101614",
+  "theme_color": "#1d6b4c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
