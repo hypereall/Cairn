@@ -114,6 +114,42 @@
         overflow-y: auto;
       }
     }
+    .print-only { display: none; }
+    @media print {
+      @page { margin: 0.45in; }
+      body { background: #fff !important; color: #111 !important; font-size: 11px !important; }
+      .no-print, #corner-dock, #peak-list-pane, #best-picks, #alert-banner, #compare-modal, #map-modal, #login-modal, #btn-mobile-back, header, footer {
+        display: none !important;
+      }
+      .print-only { display: block !important; }
+      #app { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      main { display: block !important; }
+      #detail-pane { width: 100% !important; margin: 0 !important; }
+      #detail-content > div {
+        background: #fff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        padding: 10px 12px !important;
+        margin-bottom: 8px !important;
+      }
+      #detail-content button, #detail-content input[type="range"], #detail-content select {
+        display: none !important;
+      }
+      #detail-content textarea {
+        border: 1px solid #cbd5e1 !important;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      #detail-content a { color: #0e6b8a !important; text-decoration: none !important; }
+      .print-show-inline { display: inline-flex !important; }
+      .status-go, .status-caution, .status-avoid, .status-base {
+        color: #111 !important;
+        border-color: #64748b !important;
+        background: #f1f5f9 !important;
+      }
+      .gear-check:checked + span { text-decoration: none !important; opacity: 1 !important; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
@@ -185,7 +221,7 @@
     <section id="best-picks" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></section>
 
     <!-- Controls Bar -->
-    <section class="rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 sm:px-4 py-2.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+    <section class="no-print rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 sm:px-4 py-2.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
       <div id="region-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
         <button data-region="all" id="tab-all" class="region-tab px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition">All Peaks (22)</button>
         <button data-region="belknap" id="tab-belknap" class="region-tab px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition">Belknap &amp; Laconia (14)</button>
@@ -224,15 +260,28 @@
           </svg>
           <input id="search-input" type="search" placeholder="Search peak, town, or trailhead..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/35" />
         </div>
+        <div id="quick-filters" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div id="summit-progress" class="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs"></div>
         <div id="peak-list" class="space-y-2 sticky-list pr-0.5 pb-20"></div>
       </aside>
 
       <article id="detail-pane" class="lg:col-span-7 space-y-3.5 min-w-0">
+        <div id="print-header" class="print-only border-b-2 border-slate-700 pb-2 mb-2">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-size:15px;">Hike-Aid &middot; Printable Trailhead Trip Sheet</strong>
+            <span id="print-date" style="font-size:10px;color:#475569;"></span>
+          </div>
+          <div style="font-size:10px;color:#334155;margin-top:2px;">
+            NH Emergency: <strong>911</strong> &middot; NH Fish &amp; Game 24/7 Dispatch: <strong>(603) 271-3361</strong> &middot; MWObs SMS: text <em>weather</em> or <em>forecast</em> to <strong>603-356-2137</strong>
+          </div>
+        </div>
         <button id="btn-mobile-back" type="button" class="lg:hidden hidden items-center gap-1.5 text-xs font-medium text-[var(--link)] hover:underline">
           &larr; Back to all peaks
         </button>
         <div id="detail-content" class="space-y-3.5"></div>
+        <div class="print-only border-t border-slate-300 pt-2 mt-2" style="font-size:9.5px;color:#475569;">
+          Leave this sheet with a trusted contact (or on your vehicle dashboard). Verify live summit weather (NWS KGYX / MWObs) &amp; avalanche conditions (MWAC) before departing. Generated from https://hypereall.github.io/Hike-Aid/
+        </div>
       </article>
     </main>
 
@@ -504,15 +553,70 @@
     function gearStorageKey(email) { return email ? `nh_hike_gear_u_${email}` : "nh_hike_gear_v1"; }
     function notesStorageKey(email) { return email ? `nh_hike_notes_u_${email}` : "nh_hike_notes_v1"; }
     function hikedStorageKey(email) { return email ? `nh_hike_hiked_u_${email}` : "nh_hike_hiked_v1"; }
-    function loadGearState(email = loadActiveEmail()) { return safeJsonGet(gearStorageKey(email), {}); }
+    function hikedLogStorageKey(email) { return email ? `nh_hike_hiked_log_u_${email}` : "nh_hike_hiked_log_v1"; }
+    function loadGearState(email = loadActiveEmail()) {
+      const raw = safeJsonGet(gearStorageKey(email), {});
+      const out = Object.create(null);
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const k of Object.keys(raw)) {
+          if (!BANNED_KEYS.has(k) && raw[k]) out[k] = true;
+        }
+      }
+      return out;
+    }
     function saveGearState() { safeJsonSet(gearStorageKey(state.user?.email || ""), state.checkedGear); }
-    function loadNotesState(email = loadActiveEmail()) { return safeJsonGet(notesStorageKey(email), {}); }
+    function loadNotesState(email = loadActiveEmail()) {
+      const raw = safeJsonGet(notesStorageKey(email), {});
+      const out = Object.create(null);
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const k of Object.keys(raw)) {
+          if (!BANNED_KEYS.has(k) && typeof raw[k] === "string") out[k] = raw[k].slice(0, 2000);
+        }
+      }
+      return out;
+    }
     function saveNotesState() { safeJsonSet(notesStorageKey(state.user?.email || ""), state.notes); }
     function loadHikedIds(email = loadActiveEmail()) {
       const arr = safeJsonGet(hikedStorageKey(email), []);
-      return Array.isArray(arr) ? arr : [];
+      return Array.isArray(arr) ? arr.filter(id => typeof id === "string") : [];
     }
     function saveHikedIds() { safeJsonSet(hikedStorageKey(state.user?.email || ""), state.hikedIds); }
+    const VALID_TRACTION = new Set(["bare", "spikes", "snowshoes", "crampons"]);
+    function tractionLabel(code) {
+      return code === "spikes" ? "Microspikes" : code === "snowshoes" ? "Snowshoes" : code === "crampons" ? "Crampons" : "Bare Boots";
+    }
+    function todayIsoLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function isWinterDate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      if (!m) return false;
+      const mo = Number(m[2]), day = Number(m[3]);
+      // AMC calendar winter: Dec 21 through Mar 20
+      return (mo === 12 && day >= 21) || mo === 1 || mo === 2 || (mo === 3 && day <= 20);
+    }
+    function sanitizeLogEntry(entry) {
+      if (!entry || typeof entry !== "object") return null;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || "")) ? String(entry.date) : todayIsoLocal();
+      const traction = VALID_TRACTION.has(entry.traction) ? entry.traction : "bare";
+      const note = typeof entry.note === "string" ? entry.note.slice(0, 160) : "";
+      return { date, traction, note };
+    }
+    function loadHikedLog(email = loadActiveEmail()) {
+      const raw = safeJsonGet(hikedLogStorageKey(email), {});
+      const out = Object.create(null);
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const k of Object.keys(raw)) {
+          if (!BANNED_KEYS.has(k)) {
+            const clean = sanitizeLogEntry(raw[k]);
+            if (clean) out[k] = clean;
+          }
+        }
+      }
+      return out;
+    }
+    function saveHikedLog() { safeJsonSet(hikedLogStorageKey(state.user?.email || ""), state.hikedLog); }
 
     function loadSavedIds(email = loadActiveEmail()) {
       if (email && !BANNED_KEYS.has(email)) {
@@ -560,6 +664,7 @@
       fetchedAt: initialData.fetchedAt,
       dataSource: initialData.source, // 'snapshot' | 'cached' | 'live'
       region: "all",
+      quickFilters: [],
       winIdx: 0,
       lapseEnabled: true,
       metric: false,
@@ -575,6 +680,7 @@
       user: initUser(),
       savedIds: loadSavedIds(),
       hikedIds: loadHikedIds(),
+      hikedLog: loadHikedLog(),
       checkedGear: loadGearState(),
       notes: loadNotesState(),
       hostHasTheme: !!getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
@@ -776,12 +882,54 @@
       return best;
     }
 
+    function matchesQuickFilters(p) {
+      if (!state.quickFilters.length) return true;
+      const m = getPeakMetrics(p);
+      for (const f of state.quickFilters) {
+        if (f === "sheltered" && (p.id === "laconia" || m.gustEst >= 25)) return false;
+        if (f === "short" && (!(p.estHrs > 0) || p.estHrs > 3.0)) return false;
+        if (f === "nogate" && (Array.isArray(p.logistics) && p.logistics.some(t => /winter gate/i.test(t)))) return false;
+        if (f === "openviews" && (p.id === "laconia" || computeFreezingAndCloud(p, m).fogLabel !== "Low")) return false;
+      }
+      return true;
+    }
+
+    function renderQuickFilters() {
+      const el = document.getElementById("quick-filters");
+      if (!el) return;
+      const defs = [
+        { id: "sheltered", label: state.metric ? "Sheltered (<40 km/h)" : "Sheltered (<25 mph)" },
+        { id: "short", label: "Short (≤3h)" },
+        { id: "nogate", label: "No Winter Gate" },
+        { id: "openviews", label: "Open Views" }
+      ];
+      el.innerHTML = defs.map(d => {
+        const active = state.quickFilters.includes(d.id);
+        return `<button type="button" data-qf="${d.id}" aria-pressed="${active ? "true" : "false"}" class="px-2.5 py-1 rounded-full border font-medium transition whitespace-nowrap ${active ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm" : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"}">${esc(d.label)}</button>`;
+      }).join("") + (state.quickFilters.length
+        ? `<button type="button" id="btn-qf-clear" class="px-2 py-1 rounded-full text-[var(--link)] hover:underline whitespace-nowrap">Clear</button>`
+        : "");
+      el.querySelectorAll("[data-qf]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.qf;
+          const idx = state.quickFilters.indexOf(id);
+          if (idx >= 0) state.quickFilters.splice(idx, 1);
+          else state.quickFilters.push(id);
+          renderQuickFilters();
+          renderPeakList();
+        });
+      });
+      const clr = document.getElementById("btn-qf-clear");
+      if (clr) clr.addEventListener("click", () => { state.quickFilters = []; renderQuickFilters(); renderPeakList(); });
+    }
+
     function getFilteredPeaks() {
       const q = state.query.trim().toLowerCase();
       let list = state.peaks.filter(p => {
         if (state.region === "saved" && !state.savedIds.includes(p.id)) return false;
         if (state.region !== "all" && state.region !== "saved" && p.region !== state.region) return false;
         if (q && !(p.name.toLowerCase().includes(q) || p.town.toLowerCase().includes(q) || p.trailhead.toLowerCase().includes(q))) return false;
+        if (!matchesQuickFilters(p)) return false;
         return true;
       });
       list.sort((a, b) => {
@@ -809,14 +957,180 @@
 
     function toggleHikedPeak(id) {
       const i = state.hikedIds.indexOf(id);
-      if (i >= 0) state.hikedIds.splice(i, 1);
-      else state.hikedIds.push(id);
+      if (i >= 0) {
+        state.hikedIds.splice(i, 1);
+      } else {
+        state.hikedIds.push(id);
+        if (!Object.hasOwn(state.hikedLog, id)) {
+          state.hikedLog[id] = { date: todayIsoLocal(), traction: "bare", note: "" };
+          saveHikedLog();
+        }
+      }
       saveHikedIds();
       renderSummitProgress();
       renderPeakList();
       renderDetail();
       if (!document.getElementById("login-modal").classList.contains("hidden")) renderLoginModal();
       if (!document.getElementById("map-modal").classList.contains("hidden")) renderMapModal();
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function icsEscape(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+    }
+
+    function buildIcsContent(p, m, sun, fc, gear) {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startMin = Math.round(state.startHour * 60);
+      if (now.getHours() * 60 + now.getMinutes() > startMin) target.setDate(target.getDate() + 1);
+      const totalMin = Math.round(Math.max(1, p.estHrs) * 60 * state.paceMult);
+      const startDt = new Date(target.getFullYear(), target.getMonth(), target.getDate(), Math.floor(startMin / 60), startMin % 60, 0);
+      const endDt = new Date(startDt.getTime() + totalMin * 60000);
+      const pad = n => String(n).padStart(2, "0");
+      const fmtLocal = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      const fmtUtc = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+      const desc = buildTripPlanText(p, m, sun, fc, gear) + "\nNH Emergency: 911 | NH Fish & Game Dispatch: (603) 271-3361";
+      return [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Hike-Aid//NH Peak Weather Guide//EN",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:${p.id}-${fmtLocal(startDt)}@hike-aid`,
+        `DTSTAMP:${fmtUtc(now)}`,
+        `DTSTART:${fmtLocal(startDt)}`,
+        `DTEND:${fmtLocal(endDt)}`,
+        `SUMMARY:${icsEscape(`Hike: ${p.name} (${fmtElev(p.elevFt)})`)}`,
+        `LOCATION:${icsEscape(`${p.trailhead}, ${p.town} (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)})`)}`,
+        `DESCRIPTION:${icsEscape(desc)}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n") + "\r\n";
+    }
+
+    function xmlEscape(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;" }[c]));
+    }
+
+    function buildGpxContent(p) {
+      const eleM = (p.elevFt * 0.3048).toFixed(1);
+      const thEleM = (Math.max(400, p.elevFt - (p.gainFt || 0)) * 0.3048).toFixed(1);
+      const gMaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+      return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<gpx version="1.1" creator="Hike-Aid NH Peak Weather Guide" xmlns="http://www.topografix.com/GPX/1/1">',
+        `  <metadata><name>${xmlEscape(p.name)} — Hike-Aid</name><time>${new Date().toISOString()}</time></metadata>`,
+        `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lon.toFixed(5)}">`,
+        `    <ele>${eleM}</ele>`,
+        `    <name>${xmlEscape(p.name)} Summit</name>`,
+        `    <desc>${xmlEscape(`${p.town} | ${p.elevFt} ft | Trailhead: ${p.trailhead} | ${gMaps}`)}</desc>`,
+        '    <sym>Summit</sym>',
+        '  </wpt>',
+        `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lon.toFixed(5)}">`,
+        `    <ele>${thEleM}</ele>`,
+        `    <name>${xmlEscape(p.trailhead)} (Ref Area)</name>`,
+        `    <desc>${xmlEscape(`Trailhead reference for ${p.name}. Confirm exact lot pin in onX/Google Maps before driving: ${gMaps}`)}</desc>`,
+        '    <sym>Parking Area</sym>',
+        '  </wpt>',
+        '</gpx>'
+      ].join("\n") + "\n";
+    }
+
+    function buildBackupObject() {
+      const plainNotes = {};
+      for (const k of Object.keys(state.notes)) {
+        if (!BANNED_KEYS.has(k) && typeof state.notes[k] === "string" && state.notes[k].trim()) plainNotes[k] = state.notes[k];
+      }
+      const plainLog = {};
+      for (const k of Object.keys(state.hikedLog)) {
+        if (!BANNED_KEYS.has(k)) {
+          const clean = sanitizeLogEntry(state.hikedLog[k]);
+          if (clean) plainLog[k] = clean;
+        }
+      }
+      const plainGear = {};
+      for (const k of Object.keys(state.checkedGear)) {
+        if (!BANNED_KEYS.has(k) && state.checkedGear[k]) plainGear[k] = true;
+      }
+      return {
+        app: "Hike-Aid",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        profile: state.user ? { name: state.user.name, email: state.user.email } : null,
+        savedIds: [...state.savedIds],
+        hikedIds: [...state.hikedIds],
+        hikedLog: plainLog,
+        notes: plainNotes,
+        checkedGear: plainGear
+      };
+    }
+
+    function importBackupJson(rawText) {
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        return { ok: false, error: "Invalid JSON file. Choose a Hike-Aid backup .json file." };
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data) || data.app !== "Hike-Aid") {
+        return { ok: false, error: "Not a valid Hike-Aid backup file (missing app header)." };
+      }
+      const validIds = new Set(state.peaks.map(p => p.id));
+      const newSaved = Array.isArray(data.savedIds) ? [...new Set(data.savedIds.filter(id => typeof id === "string" && validIds.has(id)))] : [];
+      const newHiked = Array.isArray(data.hikedIds) ? [...new Set(data.hikedIds.filter(id => typeof id === "string" && validIds.has(id)))] : [];
+      const newLog = Object.create(null);
+      if (data.hikedLog && typeof data.hikedLog === "object" && !Array.isArray(data.hikedLog)) {
+        for (const k of Object.keys(data.hikedLog)) {
+          if (!BANNED_KEYS.has(k) && validIds.has(k)) {
+            const clean = sanitizeLogEntry(data.hikedLog[k]);
+            if (clean) newLog[k] = clean;
+          }
+        }
+      }
+      const newNotes = Object.create(null);
+      if (data.notes && typeof data.notes === "object" && !Array.isArray(data.notes)) {
+        for (const k of Object.keys(data.notes)) {
+          if (!BANNED_KEYS.has(k) && validIds.has(k) && typeof data.notes[k] === "string") {
+            newNotes[k] = data.notes[k].slice(0, 2000);
+          }
+        }
+      }
+      const newGear = Object.create(null);
+      if (data.checkedGear && typeof data.checkedGear === "object" && !Array.isArray(data.checkedGear)) {
+        for (const k of Object.keys(data.checkedGear)) {
+          if (!BANNED_KEYS.has(k) && typeof k === "string" && data.checkedGear[k]) {
+            const pk = k.split(":")[0];
+            if (validIds.has(pk)) newGear[k] = true;
+          }
+        }
+      }
+      state.savedIds = newSaved;
+      state.hikedIds = newHiked;
+      state.hikedLog = newLog;
+      state.notes = newNotes;
+      state.checkedGear = newGear;
+      persistSavedIds();
+      saveHikedIds();
+      saveHikedLog();
+      saveNotesState();
+      saveGearState();
+      renderAll();
+      return {
+        ok: true,
+        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, and ${Object.keys(newNotes).length} notes.`
+      };
     }
 
     function computeFreezingAndCloud(p, m) {
@@ -885,8 +1199,10 @@
       if (!el) return;
       const b12 = state.peaks.filter(p => p.belknap12);
       const bDone = b12.filter(p => state.hikedIds.includes(p.id)).length;
+      const bWin = b12.filter(p => state.hikedIds.includes(p.id) && Object.hasOwn(state.hikedLog, p.id) && isWinterDate(state.hikedLog[p.id].date)).length;
       const whites = state.peaks.filter(p => p.region === "whites");
       const wDone = whites.filter(p => state.hikedIds.includes(p.id)).length;
+      const wWin = whites.filter(p => state.hikedIds.includes(p.id) && Object.hasOwn(state.hikedLog, p.id) && isWinterDate(state.hikedLog[p.id].date)).length;
       const bPct = b12.length ? Math.round((bDone / b12.length) * 100) : 0;
       const wPct = whites.length ? Math.round((wDone / whites.length) * 100) : 0;
       el.innerHTML = `
@@ -894,7 +1210,7 @@
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[var(--muted-foreground)]">
               <span class="font-medium text-[var(--foreground)]">Belknap 12</span>
-              <span>${bDone} / ${b12.length}</span>
+              <span>${bDone} / ${b12.length}${bWin ? ` <span class="text-[var(--chart-2)] font-medium">&middot; ${bWin}W</span>` : ""}</span>
             </div>
             <div class="h-1.5 w-full rounded-full bg-[var(--secondary)] overflow-hidden">
               <div class="h-full rounded-full bg-[var(--chart-2)] transition-all" style="width:${bPct}%"></div>
@@ -903,7 +1219,7 @@
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[var(--muted-foreground)]">
               <span class="font-medium text-[var(--foreground)]">White Mtns</span>
-              <span>${wDone} / ${whites.length}</span>
+              <span>${wDone} / ${whites.length}${wWin ? ` <span class="text-[var(--chart-1)] font-medium">&middot; ${wWin}W</span>` : ""}</span>
             </div>
             <div class="h-1.5 w-full rounded-full bg-[var(--secondary)] overflow-hidden">
               <div class="h-full rounded-full bg-[var(--chart-1)] transition-all" style="width:${wPct}%"></div>
@@ -1072,9 +1388,9 @@
       const el = document.getElementById("peak-list");
       const list = getFilteredPeaks();
       if (!list.length) {
-        const msg = state.region === "saved"
+        const msg = state.region === "saved" && !state.quickFilters.length && !state.query.trim()
           ? `No saved trail guides yet. Click <strong>Save</strong> on any peak to bookmark it${state.user ? ` under ${esc(state.user.name)}` : ""}.`
-          : "No peaks match your search.";
+          : "No peaks match your search or active filters.";
         el.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted-foreground)]">${msg}</div>`;
         return;
       }
@@ -1083,6 +1399,8 @@
         const active = p.id === state.selectedId;
         const isSaved = state.savedIds.includes(p.id);
         const isHiked = state.hikedIds.includes(p.id);
+        const logEntry = isHiked && Object.hasOwn(state.hikedLog, p.id) ? state.hikedLog[p.id] : null;
+        const isWinLog = !!(logEntry && isWinterDate(logEntry.date));
         return `
           <button data-peak-id="${p.id}" type="button"
             class="w-full text-left rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]/60 px-3.5 py-3 transition ${active ? "peak-card-active" : ""}">
@@ -1090,7 +1408,8 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-semibold text-sm text-[var(--foreground)]">${esc(p.name)}</span>
-                  ${isHiked ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] shrink-0" title="Marked Hiked"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>` : ""}
+                  ${isHiked ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] shrink-0" title="${logEntry ? `Hiked ${esc(logEntry.date)} · ${esc(tractionLabel(logEntry.traction))}` : "Marked Hiked"}"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>` : ""}
+                  ${isWinLog ? `<span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--chart-2)]/40 bg-[var(--chart-2)]/12 text-[var(--primary)] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
                   ${isSaved ? `<svg class="w-3.5 h-3.5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Saved"><path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6z"/></svg>` : ""}
                   ${p.belknap12 ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)] font-medium" title="Official Belknap 12 Peak">B12</span>` : ""}
                   ${p.treeline ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]" title="Above treeline">Alpine</span>` : ""}
@@ -1378,6 +1697,21 @@
             ${beforeSunrise || pastSunset ? `<p class="text-xs text-[var(--warning)]">Carry a reliable headlamp + spare batteries for low-light trail travel.</p>` : ""}
             <textarea id="trip-plan-fallback" readonly rows="4" class="hidden w-full mt-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[11px] font-mono text-[var(--foreground)]"></textarea>
           </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)] text-xs">
+            <button id="btn-print-sheet" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition font-medium">
+              <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print Trip Sheet</span>
+            </button>
+            <button id="btn-export-ics" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition font-medium" title="Download calendar invite (.ics) for Apple/Google Calendar">
+              <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Add to Calendar (.ics)</span>
+            </button>
+            <button id="btn-export-gpx" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition font-medium" title="Download GPX waypoints for onX Backcountry, Gaia, or Garmin">
+              <svg class="w-3.5 h-3.5 text-[var(--success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Download GPX</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -1398,9 +1732,13 @@
       const trailLinks = getPeakTrailLinks(p);
       const isSaved = state.savedIds.includes(p.id);
       const isHiked = state.hikedIds.includes(p.id);
+      const logEntry = isHiked && Object.hasOwn(state.hikedLog, p.id) ? state.hikedLog[p.id] : null;
+      const isWinLog = !!(logEntry && isWinterDate(logEntry.date));
       const gMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
       const peakNote = state.notes[p.id] || "";
       const logTags = Array.isArray(p.logistics) ? p.logistics : [];
+      const printDateEl = document.getElementById("print-date");
+      if (printDateEl) printDateEl.textContent = `Printed ${new Date().toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}`;
 
       container.innerHTML = `
         <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
@@ -1441,6 +1779,28 @@
               </div>
             </div>
           </div>
+
+          ${isHiked && p.id !== "laconia" ? `
+            <div class="no-print rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/6 px-3.5 py-2.5 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 font-semibold text-[var(--foreground)]">
+                  <span>Summit Log</span>
+                  ${isWinLog ? `<span class="px-1.5 py-0.2 rounded border border-[var(--chart-2)]/45 bg-[var(--chart-2)]/15 text-[var(--primary)] text-[10px] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
+                </div>
+                <span id="log-save-status" class="text-[11px] text-[var(--muted-foreground)]">${logEntry ? `Logged ${esc(logEntry.date)} · ${esc(tractionLabel(logEntry.traction))}` : "Saved locally"}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="log-date" type="date" aria-label="Hike date" value="${esc(logEntry?.date || todayIsoLocal())}" class="sm:col-span-3 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs tabular-nums" />
+                <select id="log-traction" aria-label="Traction used" class="sm:col-span-3 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs">
+                  <option value="bare" ${(logEntry?.traction || "bare") === "bare" ? "selected" : ""}>Bare Boots</option>
+                  <option value="spikes" ${logEntry?.traction === "spikes" ? "selected" : ""}>Microspikes</option>
+                  <option value="snowshoes" ${logEntry?.traction === "snowshoes" ? "selected" : ""}>Snowshoes</option>
+                  <option value="crampons" ${logEntry?.traction === "crampons" ? "selected" : ""}>Crampons</option>
+                </select>
+                <input id="log-note" type="text" maxlength="160" aria-label="One-line summit memory" placeholder="1-line memory (e.g. Clear views, icy ledges)" value="${esc(logEntry?.note || "")}" class="sm:col-span-6 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] text-xs" />
+              </div>
+            </div>
+          ` : ""}
 
           <div class="rounded-xl border px-3.5 py-2.5 text-xs flex items-center justify-between gap-3 status-${m.status}">
             <div class="leading-relaxed">
@@ -1674,6 +2034,63 @@
             fallback.classList.remove("hidden");
             fallback.select();
           }
+        });
+      }
+
+      const printBtn = document.getElementById("btn-print-sheet");
+      if (printBtn) {
+        printBtn.addEventListener("click", () => {
+          const pd = document.getElementById("print-date");
+          if (pd) pd.textContent = `Printed ${new Date().toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}`;
+          try { window.print(); } catch {}
+        });
+      }
+
+      const icsBtn = document.getElementById("btn-export-ics");
+      if (icsBtn) {
+        icsBtn.addEventListener("click", () => {
+          const ics = buildIcsContent(p, m, sun, fc, gear);
+          downloadTextFile(`hike-aid-${p.id}.ics`, ics, "text/calendar;charset=utf-8");
+          const sp = icsBtn.querySelector("span");
+          if (sp) { sp.textContent = "Saved .ics!"; setTimeout(() => { sp.textContent = "Add to Calendar (.ics)"; }, 1500); }
+        });
+      }
+
+      const gpxBtn = document.getElementById("btn-export-gpx");
+      if (gpxBtn) {
+        gpxBtn.addEventListener("click", () => {
+          const gpx = buildGpxContent(p);
+          downloadTextFile(`hike-aid-${p.id}.gpx`, gpx, "application/gpx+xml;charset=utf-8");
+          const sp = gpxBtn.querySelector("span");
+          if (sp) { sp.textContent = "Saved .gpx!"; setTimeout(() => { sp.textContent = "Download GPX"; }, 1500); }
+        });
+      }
+
+      const logDateEl = document.getElementById("log-date");
+      const logTractionEl = document.getElementById("log-traction");
+      const logNoteEl = document.getElementById("log-note");
+      if (logDateEl && logTractionEl && logNoteEl) {
+        const persistLog = (rerender = false) => {
+          const clean = sanitizeLogEntry({
+            date: logDateEl.value,
+            traction: logTractionEl.value,
+            note: logNoteEl.value
+          });
+          if (!clean) return;
+          state.hikedLog[p.id] = clean;
+          saveHikedLog();
+          renderSummitProgress();
+          renderPeakList();
+          const st = document.getElementById("log-save-status");
+          if (st) st.textContent = `Saved · ${clean.date} · ${tractionLabel(clean.traction)}`;
+          if (rerender) renderDetail();
+        };
+        logDateEl.addEventListener("change", () => persistLog(true));
+        logTractionEl.addEventListener("change", () => persistLog(false));
+        let logTimer;
+        logNoteEl.addEventListener("input", () => {
+          clearTimeout(logTimer);
+          logTimer = setTimeout(() => persistLog(false), 250);
         });
       }
 
@@ -2029,23 +2446,76 @@
       `;
     }
 
-    function renderLoginModal() {
+    function renderLoginModal(backupStatus = null) {
       const title = document.getElementById("login-modal-title");
       const body = document.getElementById("login-modal-body");
       const profiles = loadProfiles();
       const existingEmails = Object.keys(profiles);
+      const statusHtml = backupStatus
+        ? `<div id="backup-status" class="text-xs rounded-lg px-2.5 py-1.5 ${backupStatus.ok ? "bg-[var(--primary)]/10 text-[var(--foreground)] border border-[var(--primary)]/30" : "bg-[var(--error)]/10 text-[var(--error)] border border-[var(--error)]/30"}">${esc(backupStatus.text)}</div>`
+        : `<div id="backup-status" class="hidden text-xs rounded-lg px-2.5 py-1.5"></div>`;
+      const backupSectionHtml = `
+        <div class="pt-2 border-t border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Backup &amp; Restore (.json)</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">Move data between devices</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-backup" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition">Export Backup (.json)</button>
+            <button id="btn-import-backup" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition">Import Backup (.json)</button>
+            <input id="backup-file-input" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+          ${statusHtml}
+        </div>
+      `;
+      const bindBackupControls = () => {
+        const expBtn = document.getElementById("btn-export-backup");
+        if (expBtn) expBtn.addEventListener("click", () => {
+          const filename = `hike-aid-backup-${todayIsoLocal()}.json`;
+          downloadTextFile(filename, JSON.stringify(buildBackupObject(), null, 2), "application/json");
+          const st = document.getElementById("backup-status");
+          if (st) {
+            st.className = "text-xs rounded-lg px-2.5 py-1.5 bg-[var(--primary)]/10 text-[var(--foreground)] border border-[var(--primary)]/30";
+            st.textContent = `Downloaded ${filename}`;
+          }
+        });
+        const impBtn = document.getElementById("btn-import-backup");
+        const fileIn = document.getElementById("backup-file-input");
+        if (impBtn && fileIn) {
+          impBtn.addEventListener("click", () => { fileIn.value = ""; fileIn.click(); });
+          fileIn.addEventListener("change", () => {
+            const file = fileIn.files && fileIn.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+              renderLoginModal({ ok: false, text: "Backup file is too large (max 2 MB)." });
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = importBackupJson(String(reader.result || ""));
+              renderLoginModal(res.ok ? { ok: true, text: res.summary } : { ok: false, text: res.error });
+            };
+            reader.onerror = () => {
+              renderLoginModal({ ok: false, text: "Could not read selected file." });
+            };
+            reader.readAsText(file);
+          });
+        }
+      };
 
       if (state.user) {
         title.textContent = `Hi, ${state.user.name}`;
         const savedPeaks = state.peaks.filter(p => state.savedIds.includes(p.id));
         const b12Done = state.peaks.filter(p => p.belknap12 && state.hikedIds.includes(p.id)).length;
+        const b12Winter = state.peaks.filter(p => p.belknap12 && state.hikedIds.includes(p.id) && isWinterDate(state.hikedLog[p.id]?.date)).length;
         const wDone = state.peaks.filter(p => p.region === "whites" && state.hikedIds.includes(p.id)).length;
+        const wWinter = state.peaks.filter(p => p.region === "whites" && state.hikedIds.includes(p.id) && isWinterDate(state.hikedLog[p.id]?.date)).length;
         body.innerHTML = `
           <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/60 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-semibold text-[var(--foreground)] truncate">${esc(state.user.name)}</div>
               <div class="text-[var(--muted-foreground)] truncate">${esc(state.user.email)}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5 tabular-nums">Hiked: Belknap 12 (${b12Done}/12) &middot; Whites (${wDone}/8)</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5 tabular-nums">Hiked: Belknap 12 (${b12Done}/12${b12Winter ? ` &middot; ${b12Winter}W` : ""}) &middot; Whites (${wDone}/8${wWinter ? ` &middot; ${wWinter}W` : ""})</div>
             </div>
             <button id="btn-signout" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium shrink-0">Sign Out</button>
           </div>
@@ -2069,19 +2539,21 @@
               </div>
             ` : `<p class="text-[var(--muted-foreground)]">Click <strong>Save</strong> on any peak to pin its weather briefing and onX/AllTrails links here.</p>`}
           </div>
+          ${backupSectionHtml}
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-[var(--muted-foreground)] leading-relaxed">
-            <strong class="text-[var(--foreground)]">Demo mode note:</strong> This profile stores saved guides, hiked summits, notes &amp; gear checklists only in this browser&rsquo;s <code>localStorage</code>. For real multi-device logins, connect Supabase Auth, Firebase Auth, or Auth0.
+            <strong class="text-[var(--foreground)]">Demo mode note:</strong> This profile stores saved guides, hiked summits, trip logs, notes &amp; gear checklists only in this browser&rsquo;s <code>localStorage</code>. For real multi-device logins, connect Supabase Auth, Firebase Auth, or Auth0.
           </div>
         `;
         document.getElementById("btn-signout").addEventListener("click", () => {
           state.user = null; saveActiveEmail("");
-          state.savedIds = loadSavedIds(""); state.hikedIds = loadHikedIds(""); state.checkedGear = loadGearState(""); state.notes = loadNotesState("");
+          state.savedIds = loadSavedIds(""); state.hikedIds = loadHikedIds(""); state.hikedLog = loadHikedLog(""); state.checkedGear = loadGearState(""); state.notes = loadNotesState("");
           renderAll(); renderLoginModal();
         });
         const viewSavedBtn = document.getElementById("btn-view-saved-tab");
         if (viewSavedBtn) viewSavedBtn.addEventListener("click", () => { state.region = "saved"; document.getElementById("login-modal").classList.add("hidden"); renderAll(); });
         body.querySelectorAll("[data-open-saved]").forEach(btn => btn.addEventListener("click", () => { document.getElementById("login-modal").classList.add("hidden"); selectPeak(btn.dataset.openSaved, true); }));
         body.querySelectorAll("[data-unsave]").forEach(btn => btn.addEventListener("click", () => toggleSavePeak(btn.dataset.unsave)));
+        bindBackupControls();
         return;
       }
 
@@ -2107,6 +2579,7 @@
             </div>
           </div>
         ` : ""}
+        ${backupSectionHtml}
         <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/60 p-3 text-[var(--muted-foreground)] leading-relaxed">
           <strong class="text-[var(--foreground)]">No password collected:</strong> Static client-side demo using local browser storage only. Wire to Supabase Auth, Firebase Auth, or Clerk/Auth0 for true cross-device accounts.
         </div>
@@ -2121,7 +2594,7 @@
         else profs[email].name = name;
         saveProfiles(profs); saveActiveEmail(email);
         state.user = { email, name };
-        state.savedIds = loadSavedIds(email); state.hikedIds = loadHikedIds(email); state.checkedGear = loadGearState(email); state.notes = loadNotesState(email);
+        state.savedIds = loadSavedIds(email); state.hikedIds = loadHikedIds(email); state.hikedLog = loadHikedLog(email); state.checkedGear = loadGearState(email); state.notes = loadNotesState(email);
         renderAll(); renderLoginModal();
       });
       body.querySelectorAll("[data-quick-email]").forEach(btn => {
@@ -2132,10 +2605,11 @@
           if (!Object.hasOwn(profs, em)) return;
           saveActiveEmail(em);
           state.user = { email: em, name: String(profs[em].name || "Hiker") };
-          state.savedIds = loadSavedIds(em); state.hikedIds = loadHikedIds(em); state.checkedGear = loadGearState(em); state.notes = loadNotesState(em);
+          state.savedIds = loadSavedIds(em); state.hikedIds = loadHikedIds(em); state.hikedLog = loadHikedLog(em); state.checkedGear = loadGearState(em); state.notes = loadNotesState(em);
           renderAll(); renderLoginModal();
         });
       });
+      bindBackupControls();
     }
 
     function selectPeak(id, scrollDetail = false) {
@@ -2158,6 +2632,7 @@
       renderHeaderControls();
       renderBestPicks();
       renderSummitProgress();
+      renderQuickFilters();
       renderPeakList();
       renderDetail();
     }
