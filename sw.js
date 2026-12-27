@@ -1,4 +1,4 @@
-const CACHE_NAME = "hike-aid-shell-v6";
+const CACHE_NAME = "hike-aid-shell-v7";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
