@@ -127,26 +127,26 @@
           <div class="min-w-0">
             <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-snug">Hike-Aid &middot; NH Peak Weather</h1>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-snug">
-              Belknap Range (Laconia, NH) &amp; White Mountains &middot; Summit-adjusted trail briefing
+              Belknap Range &amp; White Mountains, NH &middot; Summit trail guide
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="data-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] tabular-nums">
+        <div class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 text-xs shrink-0">
+          <span id="data-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] tabular-nums whitespace-nowrap">
             <span id="data-badge-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
             <span id="data-badge-text">NWS GYX</span>
           </span>
-          <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium" title="Switch light / dark theme">
+          <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap" title="Switch light / dark theme">
             Theme
           </button>
-          <button id="btn-units" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium tabular-nums">
+          <button id="btn-units" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium tabular-nums whitespace-nowrap">
             &deg;F / mph
           </button>
-          <button id="btn-compare" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium">
+          <button id="btn-compare" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap">
             Compare All
           </button>
-          <button id="btn-refresh" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition font-medium inline-flex items-center gap-1.5">
+          <button id="btn-refresh" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
             <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
@@ -206,7 +206,7 @@
           </svg>
           <input id="search-input" type="search" placeholder="Search peak, town, or trailhead..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/35" />
         </div>
-        <div id="peak-list" class="space-y-2 sticky-list pr-0.5"></div>
+        <div id="peak-list" class="space-y-2 sticky-list pr-0.5 pb-20"></div>
       </aside>
 
       <article id="detail-pane" class="lg:col-span-7 space-y-3.5 min-w-0">
@@ -368,9 +368,12 @@
       }
     }
 
+    const _sunCache = new Map();
     function computeSunTimes(lat, lon, date = new Date()) {
       const start = new Date(date.getFullYear(), 0, 0);
       const dayOfYear = Math.floor((date - start) / 86400000);
+      const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)},${date.getFullYear()}-${dayOfYear}`;
+      if (_sunCache.has(cacheKey)) return _sunCache.get(cacheKey);
       const rad = Math.PI / 180;
       const deg = 180 / Math.PI;
       const tzOffset = getEasternOffsetHours(date);
@@ -401,7 +404,7 @@
       const sunriseMin = calc(true);
       const sunsetMin = calc(false);
       const tzLbl = tzOffset === -4 ? "EDT" : "EST";
-      return {
+      const result = {
         sunriseMin,
         sunsetMin,
         sunriseLabel: fmtClock(sunriseMin),
@@ -409,6 +412,8 @@
         tzLabel: tzLbl,
         daylightText: `${Math.floor((sunsetMin - sunriseMin) / 60)}h ${(sunsetMin - sunriseMin) % 60}m`
       };
+      _sunCache.set(cacheKey, result);
+      return result;
     }
 
     // ---- Local Storage Helpers ----
@@ -1695,7 +1700,35 @@
       renderDetail();
     }
 
-    // ---- Full Grid-Deduplicated Live NWS Refresh (updates gusts, snow, sky & alerts!) ----
+    // ---- Optimized Parallel Grid-Direct Live NWS Refresh ----
+    async function fetchJsonRetry(url, retries = 2) {
+      for (let i = 0; i <= retries; i++) {
+        const res = await fetch(url, { headers: { Accept: "application/geo+json" } });
+        if (res.ok) return res.json();
+        if (i === retries || (res.status < 500 && res.status !== 429)) {
+          throw new Error(`NWS ${res.status}`);
+        }
+        await new Promise(r => setTimeout(r, 350 * (i + 1)));
+      }
+    }
+
+    function parseGridKey(gridStr) {
+      const m = String(gridStr || "").trim().match(/^([A-Z0-9]+)\s+(\d+),(\d+)$/);
+      return m ? { wfo: m[1], x: m[2], y: m[3], key: `${m[1]} ${m[2]},${m[3]}` } : null;
+    }
+
+    function shortCondition(s) {
+      return String(s || "")
+        .replace("Slight Chance ", "Sl. Ch. ")
+        .replace("Chance ", "Ch. ")
+        .replace("Likely", "Lkly")
+        .replace("Mostly Cloudy", "M. Cloudy")
+        .replace("Partly Sunny", "P. Sunny")
+        .replace("Partly Cloudy", "P. Cloudy")
+        .replace("Light Snow", "Lt Snow")
+        .replace("Rain And Snow", "Rain/Snow");
+    }
+
     async function refreshLiveNWS(silent = false) {
       const icon = document.getElementById("refresh-icon");
       const label = document.getElementById("refresh-label");
@@ -1704,76 +1737,100 @@
       label.textContent = "Fetching...";
       if (!silent) note.classList.add("hidden");
 
-      const gridCache = new Map();
+      // Group peaks by known NWS grid cell (eliminates 16 redundant /points/ calls!)
+      const gridGroups = new Map();
+      for (const p of state.peaks) {
+        const parsed = parseGridKey(p.grid);
+        const key = parsed ? parsed.key : `pt:${p.lat},${p.lon}`;
+        if (!gridGroups.has(key)) gridGroups.set(key, { parsed, rep: p, peaks: [] });
+        gridGroups.get(key).peaks.push(p);
+      }
+
       const alertsMap = new Map();
+      let updatedPeaks = 0;
+      let failedGrids = 0;
+      const entries = Array.from(gridGroups.entries());
 
-      try {
-        for (const p of state.peaks) {
-          const ptRes = await fetch(`https://api.weather.gov/points/${p.lat},${p.lon}`, { headers: { Accept: "application/geo+json" } });
-          if (!ptRes.ok) throw new Error(`NWS ${ptRes.status}`);
-          const pt = await ptRes.json();
-          const props = pt.properties;
-          const gKey = `${props.gridId} ${props.gridX},${props.gridY}`;
-
-          if (!gridCache.has(gKey)) {
-            const [fcRes, hrRes, alRes, gdRes] = await Promise.all([
-              fetch(props.forecast),
-              fetch(props.forecastHourly),
-              fetch(`https://api.weather.gov/alerts/active?point=${p.lat},${p.lon}`),
-              fetch(props.forecastGridData)
-            ]);
-            const [fc, hr, al, gd] = await Promise.all([fcRes.json(), hrRes.json(), alRes.json(), gdRes.json()]);
-            const gp = gd?.properties || {};
-            const gustVals = (gp.windGust?.values || []).slice(0, 14).map(v => v.value).filter(v => typeof v === "number");
-            const gust24 = gustVals.length ? Math.round(Math.max(...gustVals) * 0.621371) : 0;
-            const snowVals = (gp.snowfallAmount?.values || []).slice(0, 10).map(v => v.value || 0);
-            const snow48 = Math.round((snowVals.reduce((a, b) => a + b, 0) / 25.4) * 10) / 10;
-            const skyVal = gp.skyCover?.values?.[0]?.value;
-            const gElev = Math.round(((gp.elevation?.value) || 0) * 3.28084);
-            const features = al?.features || [];
-            features.forEach(f => {
-              const fp = f.properties || {};
-              const hl = fp.headline || fp.event || "Weather Alert";
-              if (!alertsMap.has(hl)) {
-                alertsMap.set(hl, {
-                  event: fp.event || "Alert",
-                  severity: fp.severity || "Moderate",
-                  headline: hl,
-                  desc: String(fp.description || "").replace(/\s+/g, " ").slice(0, 360)
-                });
-              }
-            });
-            gridCache.set(gKey, {
-              grid: gKey,
-              gElev: gElev || p.gElev,
-              gust24,
-              snow48,
-              sky: typeof skyVal === "number" ? Math.round(skyVal) : p.sky,
-              hasAlert: features.length > 0 ? 1 : 0,
-              alertHl: features[0]?.properties?.headline || "",
-              per: (fc?.properties?.periods || []).slice(0, 8).map(x => [
-                x.name, x.isDaytime ? 1 : 0, x.temperature,
-                String(x.windSpeed || "").replace(" mph", ""), x.windDirection,
-                x.probabilityOfPrecipitation?.value || 0, x.shortForecast, (x.detailedForecast || "").slice(0, 240)
-              ]),
-              hr: (hr?.properties?.periods || []).slice(0, 24).map(h => [
-                h.startTime.slice(11, 13), h.temperature,
-                parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10),
-                h.windDirection, h.probabilityOfPrecipitation?.value || 0,
-                h.shortForecast, h.relativeHumidity?.value || 0
-              ]),
-              upd: fc?.properties?.updateTime || fc?.properties?.updated || null
+      async function fetchGrid([key, group]) {
+        let g = group.parsed;
+        if (!g) {
+          const pt = await fetchJsonRetry(`https://api.weather.gov/points/${group.rep.lat},${group.rep.lon}`);
+          const pr = pt.properties;
+          g = { wfo: pr.gridId, x: pr.gridX, y: pr.gridY, key: `${pr.gridId} ${pr.gridX},${pr.gridY}` };
+        }
+        const base = `https://api.weather.gov/gridpoints/${g.wfo}/${g.x},${g.y}`;
+        const [fc, hr, al, gd] = await Promise.all([
+          fetchJsonRetry(`${base}/forecast`),
+          fetchJsonRetry(`${base}/forecast/hourly`),
+          fetchJsonRetry(`https://api.weather.gov/alerts/active?point=${group.rep.lat},${group.rep.lon}`),
+          fetchJsonRetry(base)
+        ]);
+        const gp = gd?.properties || {};
+        const gustVals = (gp.windGust?.values || []).slice(0, 14).map(v => v.value).filter(v => typeof v === "number");
+        const gust24 = gustVals.length ? Math.round(Math.max(...gustVals) * 0.621371) : 0;
+        const snowVals = (gp.snowfallAmount?.values || []).slice(0, 10).map(v => v.value || 0);
+        const snow48 = Math.round((snowVals.reduce((a, b) => a + b, 0) / 25.4) * 10) / 10;
+        const skyVal = gp.skyCover?.values?.[0]?.value;
+        const gElev = Math.round(((gp.elevation?.value) || 0) * 3.28084);
+        const features = al?.features || [];
+        features.forEach(f => {
+          const fp = f.properties || {};
+          const hl = fp.headline || fp.event || "Weather Alert";
+          if (!alertsMap.has(hl)) {
+            alertsMap.set(hl, {
+              event: fp.event || "Alert",
+              severity: fp.severity || "Moderate",
+              headline: hl,
+              desc: String(fp.description || "").replace(/\s+/g, " ").slice(0, 360)
             });
           }
-          Object.assign(p, gridCache.get(gKey));
+        });
+        const patch = {
+          grid: g.key,
+          gElev: gElev || group.rep.gElev,
+          gust24,
+          snow48,
+          sky: typeof skyVal === "number" ? Math.round(skyVal) : group.rep.sky,
+          hasAlert: features.length > 0 ? 1 : 0,
+          alertHl: features[0]?.properties?.headline || "",
+          per: (fc?.properties?.periods || []).slice(0, 8).map(x => [
+            x.name, x.isDaytime ? 1 : 0, x.temperature,
+            String(x.windSpeed || "").replace(" mph", ""), x.windDirection,
+            x.probabilityOfPrecipitation?.value || 0, x.shortForecast, (x.detailedForecast || "").slice(0, 240)
+          ]),
+          hr: (hr?.properties?.periods || []).slice(0, 24).map(h => [
+            h.startTime.slice(11, 13), h.temperature,
+            parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10),
+            h.windDirection, h.probabilityOfPrecipitation?.value || 0,
+            shortCondition(h.shortForecast), h.relativeHumidity?.value || 0
+          ]),
+          upd: fc?.properties?.updateTime || fc?.properties?.updated || null
+        };
+        group.peaks.forEach(pk => { Object.assign(pk, patch); updatedPeaks++; });
+      }
+
+      try {
+        // Fetch in parallel batches of 4 to stay fast & polite to NWS rate limits
+        const BATCH = 4;
+        for (let i = 0; i < entries.length; i += BATCH) {
+          const results = await Promise.allSettled(entries.slice(i, i + BATCH).map(fetchGrid));
+          results.forEach(r => { if (r.status === "rejected") failedGrids++; });
         }
 
-        state.alerts = Array.from(alertsMap.values());
+        if (updatedPeaks === 0) throw new Error("All NWS grids unreachable");
+
+        if (failedGrids === 0) {
+          state.alerts = Array.from(alertsMap.values());
+        } else if (alertsMap.size > 0) {
+          state.alerts = Array.from(alertsMap.values());
+        }
         state.fetchedAt = new Date().toISOString();
         state.dataSource = "live";
         safeJsonSet(LIVE_CACHE_KEY, { peaks: state.peaks, alerts: state.alerts, fetchedAt: state.fetchedAt });
         if (!silent) {
-          note.textContent = `Updated live NWS forecasts, gusts, snowfall & alerts for all ${state.peaks.length} peaks (${gridCache.size} grid cells).`;
+          note.textContent = failedGrids === 0
+            ? `Updated live NWS forecasts, gusts, snowfall & alerts for all ${updatedPeaks} peaks (${entries.length} grids).`
+            : `Updated ${updatedPeaks}/${state.peaks.length} peaks (${failedGrids} grid${failedGrids > 1 ? "s" : ""} kept cached).`;
           note.classList.remove("hidden");
         }
         renderAll();
@@ -1833,6 +1890,16 @@
       const dock = document.getElementById("corner-dock");
       const pop = document.getElementById("maps-popover");
       if (dock && pop && !pop.classList.contains("hidden") && !dock.contains(e.target)) pop.classList.add("hidden");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.getElementById("compare-modal").classList.add("hidden");
+        document.getElementById("login-modal").classList.add("hidden");
+        document.getElementById("maps-popover").classList.add("hidden");
+      } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""))) {
+        e.preventDefault();
+        document.getElementById("search-input").focus();
+      }
     });
     document.getElementById("btn-refresh").addEventListener("click", () => refreshLiveNWS(false));
     window.addEventListener("themechange", () => renderDetail());
