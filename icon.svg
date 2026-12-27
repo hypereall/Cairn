@@ -1,8 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1d6b4c"/>
-  <path d="M84 378 L206 164 L274 282 L322 212 L428 378 Z" fill="#f4f6f4" fill-opacity="0.96"/>
-  <path d="M206 164 L240 222 L214 212 L192 232 L175 218 Z" fill="#dce6e0"/>
-  <path d="M322 212 L348 252 L326 244 L309 258 L298 248 Z" fill="#dce6e0"/>
-  <path d="M110 416 Q184 388 256 410 T402 406" fill="none" stroke="#9ad5b7" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="372" cy="132" r="34" fill="#fbbf24"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="48%" stop-color="#0e5f7f"/>
+      <stop offset="78%" stop-color="#22b8cf"/>
+      <stop offset="100%" stop-color="#cfe9f2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="52%" r="36%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.98"/>
+      <stop offset="45%" stop-color="#f6bd60" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#22b8cf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridgeBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="ridgeFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <circle cx="290" cy="245" r="145" fill="url(#sun)"/>
+    <circle cx="290" cy="245" r="46" fill="#fef3c7" fill-opacity="0.92"/>
+    <!-- Distant hazy slate-blue range -->
+    <path d="M-20 385 L125 225 L235 322 L338 195 L430 302 L532 238 L532 520 L-20 520 Z" fill="url(#ridgeBack)" fill-opacity="0.92"/>
+    <!-- Sunlit cyan-frost snow cap -->
+    <path d="M338 195 L368 232 L346 226 L332 240 L318 228 Z" fill="#e0f2fe" fill-opacity="0.9"/>
+    <path d="M125 225 L152 254 L132 248 L118 262 L106 248 Z" fill="#dbeafe" fill-opacity="0.82"/>
+    <!-- Foreground dark slate-grey peak -->
+    <path d="M-20 445 L108 320 L195 390 L282 288 L398 415 L532 330 L532 520 L-20 520 Z" fill="url(#ridgeFront)"/>
+    <path d="M282 288 L314 324 L290 317 L272 332 L259 318 Z" fill="#bae6fd" fill-opacity="0.92"/>
+    <!-- Subtle cyan horizon mist ribbon -->
+    <path d="M64 438 Q186 408 268 430 T456 426" fill="none" stroke="#67e8f9" stroke-width="11" stroke-linecap="round" stroke-opacity="0.72"/>
+  </g>
 </svg>
