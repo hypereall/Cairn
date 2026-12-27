@@ -6,6 +6,8 @@
   <title>Hike-Aid — NH Peak Weather Guide (Belknap Range &amp; White Mountains)</title>
   <meta name="description" content="Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, dynamic sunrise/sunset, onX/AllTrails links, and offline PWA support." />
   <meta name="theme-color" content="#0e6b8a" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -477,7 +479,17 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
-    function loadProfiles() { return safeJsonGet("nh_hike_profiles_v1", {}); }
+    const BANNED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    function loadProfiles() {
+      const raw = safeJsonGet("nh_hike_profiles_v1", {});
+      const out = Object.create(null);
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const k of Object.keys(raw)) {
+          if (!BANNED_KEYS.has(k) && raw[k] && typeof raw[k] === "object") out[k] = raw[k];
+        }
+      }
+      return out;
+    }
     function saveProfiles(profiles) { safeJsonSet("nh_hike_profiles_v1", profiles); }
     function loadActiveEmail() {
       try { return localStorage.getItem("nh_hike_active_email_v1") || ""; } catch { return ""; }
@@ -503,16 +515,16 @@
     function saveHikedIds() { safeJsonSet(hikedStorageKey(state.user?.email || ""), state.hikedIds); }
 
     function loadSavedIds(email = loadActiveEmail()) {
-      if (email) {
+      if (email && !BANNED_KEYS.has(email)) {
         const profs = loadProfiles();
-        return Array.isArray(profs[email]?.savedIds) ? profs[email].savedIds : [];
+        return Object.hasOwn(profs, email) && Array.isArray(profs[email]?.savedIds) ? profs[email].savedIds : [];
       }
       return safeJsonGet("nh_hike_saved_guest_v1", []);
     }
     function persistSavedIds() {
-      if (state.user?.email) {
+      if (state.user?.email && !BANNED_KEYS.has(state.user.email)) {
         const profs = loadProfiles();
-        if (profs[state.user.email]) {
+        if (Object.hasOwn(profs, state.user.email)) {
           profs[state.user.email].savedIds = state.savedIds;
           saveProfiles(profs);
         }
@@ -523,9 +535,9 @@
 
     function initUser() {
       const email = loadActiveEmail();
-      if (!email) return null;
+      if (!email || BANNED_KEYS.has(email)) return null;
       const profs = loadProfiles();
-      return profs[email] ? { email, name: profs[email].name } : null;
+      return Object.hasOwn(profs, email) ? { email, name: String(profs[email].name || "Hiker") } : null;
     }
 
     function initForecastData() {
@@ -594,7 +606,7 @@
 
     // ---- Helpers ----
     function getPeakTrailLinks(p) {
-      const entry = PEAK_TRAIL_LINKS[p.id] || {};
+      const entry = Object.hasOwn(PEAK_TRAIL_LINKS, p.id) ? PEAK_TRAIL_LINKS[p.id] : {};
       const onxUrl = entry.onx || (p.region === "belknap" ? TRAIL_HUBS.onxBelknap : TRAIL_HUBS.onxWhites);
       const onxLabel = entry.onxLabel || "onX Backcountry";
       const alltrailsUrl = entry.alltrailsDirect || `https://www.alltrails.com/search?q=${encodeURIComponent(entry.alltrailsQuery || (p.name + " New Hampshire"))}`;
@@ -633,7 +645,7 @@
 
     function dirToDeg(dir) {
       const map = { N:0, NNE:22.5, NE:45, ENE:67.5, E:90, ESE:112.5, SE:135, SSE:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
-      return map[dir] ?? 290;
+      return Object.hasOwn(map, dir) ? map[dir] : 290;
     }
 
     function fmtClock(minutesFromMidnight) {
@@ -2103,9 +2115,9 @@
         e.preventDefault();
         const name = document.getElementById("login-name").value.trim();
         const email = document.getElementById("login-email").value.trim().toLowerCase();
-        if (!name || !email) return;
+        if (!name || !email || BANNED_KEYS.has(email)) return;
         const profs = loadProfiles();
-        if (!profs[email]) profs[email] = { name, savedIds: [...state.savedIds] };
+        if (!Object.hasOwn(profs, email)) profs[email] = { name, savedIds: [...state.savedIds] };
         else profs[email].name = name;
         saveProfiles(profs); saveActiveEmail(email);
         state.user = { email, name };
@@ -2115,10 +2127,11 @@
       body.querySelectorAll("[data-quick-email]").forEach(btn => {
         btn.addEventListener("click", () => {
           const em = btn.dataset.quickEmail;
+          if (!em || BANNED_KEYS.has(em)) return;
           const profs = loadProfiles();
-          if (!profs[em]) return;
+          if (!Object.hasOwn(profs, em)) return;
           saveActiveEmail(em);
-          state.user = { email: em, name: profs[em].name };
+          state.user = { email: em, name: String(profs[em].name || "Hiker") };
           state.savedIds = loadSavedIds(em); state.hikedIds = loadHikedIds(em); state.checkedGear = loadGearState(em); state.notes = loadNotesState(em);
           renderAll(); renderLoginModal();
         });

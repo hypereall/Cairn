@@ -1,4 +1,4 @@
-const CACHE_NAME = "hike-aid-shell-v5";
+const CACHE_NAME = "hike-aid-shell-v6";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -20,8 +20,8 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  if (url.hostname === "api.weather.gov") {
-    event.respondWith(fetch(req));
+  // Only handle same-origin http(s) requests; let NWS API & external CDNs go straight to network
+  if (!url.protocol.startsWith("http") || url.origin !== self.location.origin) {
     return;
   }
 
@@ -29,8 +29,10 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+          if (res && res.status === 200 && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then(m => m || caches.match("./index.html")))
@@ -41,7 +43,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.match(req).then(cached => {
       const netFetch = fetch(req).then(res => {
-        if (res && (res.status === 200 || res.type === "opaque")) {
+        if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
         }
