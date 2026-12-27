@@ -1,21 +1,10 @@
 # Security Policy
 
-## Supported Versions
-
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Scope & Data Handling
+**Hike-Aid** is a static, client-side web app hosted on GitHub Pages:
+- No backend server, no user database, and no API keys are stored in this repository.
+- Live weather data is fetched directly from the public National Weather Service API (`https://api.weather.gov/`).
+- The hiker profile sign-in is a **local browser demo** stored only in `localStorage`—no passwords are collected or transmitted.
 
 ## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+If you find a security issue (such as XSS, unsafe URL handling, or cache poisoning), please open a private security advisory under the repository's **Security → Advisories** tab on GitHub.
