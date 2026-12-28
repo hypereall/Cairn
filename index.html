@@ -753,7 +753,15 @@
       } catch { return fallback; }
     }
     function safeJsonSet(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+      catch {
+        const note = document.getElementById("refresh-note");
+        if (note) {
+          note.textContent = "Browser storage is full — latest changes could not be saved. Export a JSON backup or delete older photos.";
+          note.classList.remove("hidden");
+        }
+        return false;
+      }
     }
 
     const BANNED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -1149,9 +1157,13 @@
         const useDark = hostDark ? true : hostLight ? false : prefersDark;
         document.body.classList.add(useDark ? "theme-dark" : "theme-light");
       }
+      const isDark = document.body.classList.contains("theme-dark");
+      const metaTc = document.querySelector('meta[name="theme-color"]');
+      if (metaTc) metaTc.setAttribute("content", isDark ? "#0d141c" : "#0e6b8a");
       const btn = document.getElementById("btn-theme");
       if (btn) {
         btn.textContent = state.themePref === "dark" ? "Dark" : state.themePref === "light" ? "Light" : "Auto";
+        btn.setAttribute("aria-label", `Theme: ${btn.textContent} (click to cycle)`);
       }
     }
     applyTheme();
@@ -1394,7 +1406,7 @@
         const cnt = sr.id === "all" ? baseList.length : baseList.filter(p => p.subRegion === sr.id).length;
         if (sr.id !== "all" && cnt === 0) return "";
         const active = state.subRegion === sr.id;
-        return `<button type="button" data-sr="${sr.id}" class="shrink-0 px-2.5 py-1 rounded-full border font-medium whitespace-nowrap transition ${active ? "bg-[var(--primary)]/15 border-[var(--primary)] text-[var(--primary)]" : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]/50 hover:text-[var(--foreground)]"}">${esc(sr.label)} <span class="opacity-70 tabular-nums">${cnt}</span></button>`;
+        return `<button type="button" data-sr="${esc(sr.id)}" aria-pressed="${active ? "true" : "false"}" class="shrink-0 px-2.5 py-1 rounded-full border font-medium whitespace-nowrap transition ${active ? "bg-[var(--primary)]/15 border-[var(--primary)] text-[var(--primary)]" : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]/50 hover:text-[var(--foreground)]"}">${esc(sr.label)} <span class="opacity-70 tabular-nums">${cnt}</span></button>`;
       }).join("");
       el.querySelectorAll("[data-sr]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1963,7 +1975,7 @@
               ` : ""}
             </div>
           </div>
-          <button id="btn-alert-toggle" type="button" class="shrink-0 text-xs font-medium text-[var(--warning)] hover:underline whitespace-nowrap">
+          <button id="btn-alert-toggle" type="button" aria-expanded="${state.alertExpanded ? "true" : "false"}" class="shrink-0 text-xs font-medium text-[var(--warning)] hover:underline whitespace-nowrap">
             ${state.alertExpanded ? "Hide" : "Details"}
           </button>
         </div>
@@ -1997,6 +2009,7 @@
 
       document.querySelectorAll(".region-tab").forEach(btn => {
         const active = btn.dataset.region === state.region;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
         btn.className = "region-tab px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition " +
           (active ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm" : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]");
       });
@@ -2017,6 +2030,7 @@
           btn.textContent = shortLbl.length > 11 ? shortLbl.slice(0, 10) : shortLbl;
         }
         const active = idx === state.winIdx;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
         btn.className = "win-pill px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition " +
           (active ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
       });
@@ -2461,12 +2475,12 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="text-lg sm:text-xl font-semibold tracking-tight">${esc(p.name)}</h2>
                 <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold status-${m.status}">${m.label}</span>
-                <button id="btn-save-peak" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-medium transition ${isSaved ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]" : "border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]"}">
+                <button id="btn-save-peak" type="button" aria-pressed="${isSaved ? "true" : "false"}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-medium transition ${isSaved ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]" : "border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:border-[var(--primary)]"}">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6z"/></svg>
                   <span>${isSaved ? "Saved" : "Save"}</span>
                 </button>
                 ${p.id !== "laconia" ? `
-                  <button id="btn-hiked-peak" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-medium transition ${isHiked ? "border-[var(--success)] bg-[var(--success)]/12 text-[var(--success)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--success)]"}">
+                  <button id="btn-hiked-peak" type="button" aria-pressed="${isHiked ? "true" : "false"}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-medium transition ${isHiked ? "border-[var(--success)] bg-[var(--success)]/12 text-[var(--success)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--success)]"}">
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                     <span>${isHiked ? "Hiked" : "Mark Hiked"}</span>
                   </button>
@@ -2476,7 +2490,7 @@
               <p class="text-xs text-[var(--muted-foreground)] mt-1">
                 ${p.belknap12 ? "Belknap 12" : p.region === "belknap" ? "Lakes Region" : "White Mountains"} &middot; ${esc(p.town)} &middot;
                 <span class="tabular-nums">${fmtElev(p.elevFt)}</span>
-                ${p.distMi ? `&middot; <span class="tabular-nums">${p.distMi} mi RT / +${p.gainFt.toLocaleString()} ft</span>` : ""}
+                ${p.distMi ? `&middot; <span class="tabular-nums">${fmtDist(p.distMi)} RT / +${fmtElev(p.gainFt)}</span>` : ""}
               </p>
               ${logTags.length ? `
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
@@ -2530,7 +2544,7 @@
                 <div class="font-semibold text-[var(--foreground)]">${p.id === "mount-washington" ? "Mt. Washington Ref Snapshot & Alpine Advisories" : "White Mountains Alpine & Avalanche Advisories"}</div>
                 <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">
                   ${p.id === "mount-washington"
-                    ? `${MWOBS_SNAPSHOT.time} &middot; <strong>${fmtTemp(MWOBS_SNAPSHOT.tempF)}</strong> &middot; <strong>${MWOBS_SNAPSHOT.windDir} ${fmtWind(MWOBS_SNAPSHOT.windMph)}</strong> &middot; WC <strong>${fmtTemp(MWOBS_SNAPSHOT.windChillF)}</strong>`
+                    ? `Static ref (${MWOBS_SNAPSHOT.time}) &middot; <strong>${fmtTemp(MWOBS_SNAPSHOT.tempF)}</strong> &middot; <strong>${MWOBS_SNAPSHOT.windDir} ${fmtWind(MWOBS_SNAPSHOT.windMph)}</strong> &middot; WC <strong>${fmtTemp(MWOBS_SNAPSHOT.windChillF)}</strong>`
                     : `No-data tip: text <strong>weather</strong> or <strong>forecast</strong> to <strong>${TRAIL_HUBS.mwobsSms}</strong> (MWObs SMS)`}
                 </div>
               </div>
@@ -2634,7 +2648,7 @@
             </div>
             <div class="flex items-center gap-1 bg-[var(--secondary)] p-0.5 rounded-lg border border-[var(--border)] text-xs">
               ${["temp", "wind", "precip"].map(mode => `
-                <button data-chart-mode="${mode}" type="button" class="px-2.5 py-1 rounded-md font-medium transition ${state.chartMode === mode ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+                <button data-chart-mode="${mode}" type="button" aria-pressed="${state.chartMode === mode ? "true" : "false"}" class="px-2.5 py-1 rounded-md font-medium transition ${state.chartMode === mode ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
                   ${mode === "temp" ? "Temp" : mode === "wind" ? "Wind" : "Precip"}
                 </button>
               `).join("")}
@@ -2662,7 +2676,7 @@
               const pm = getPeakMetrics(p, idx);
               const isExp = state.expandedPeriod === idx;
               return `
-                <button data-per-idx="${idx}" type="button"
+                <button data-per-idx="${idx}" type="button" aria-expanded="${isExp ? "true" : "false"}"
                   class="text-left rounded-xl border px-3 py-2.5 transition ${isExp || idx === state.winIdx ? "border-[var(--primary)] bg-[var(--primary)]/7" : "border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]/60"}">
                   <div class="flex items-center justify-between gap-1">
                     <span class="text-xs font-semibold truncate">${esc(per[0])}</span>
@@ -3104,8 +3118,12 @@
       const resetGear = document.getElementById("btn-reset-gear");
       if (resetGear) {
         resetGear.addEventListener("click", () => {
-          Object.keys(state.checkedGear).forEach(k => { if (k.startsWith(p.id + ":")) delete state.checkedGear[k]; });
+          const keys = Object.keys(state.checkedGear).filter(k => k.startsWith(p.id + ":"));
+          if (!keys.length) return;
+          if (!confirm(`Clear all checked gear items for "${p.name}"?`)) return;
+          keys.forEach(k => { delete state.checkedGear[k]; });
           saveGearState();
+          announce(`Cleared gear checklist for ${p.name}`);
           renderDetail();
         });
       }
@@ -3153,7 +3171,7 @@
       tbody.innerHTML = rows.map(p => {
         const m = getPeakMetrics(p);
         return `
-          <tr class="hover:bg-[var(--secondary)]/50 cursor-pointer" data-cmp-id="${p.id}">
+          <tr class="hover:bg-[var(--secondary)]/50 cursor-pointer" tabindex="0" role="button" aria-label="Open ${esc(p.name)} (${m.label})" data-cmp-id="${esc(p.id)}">
             <td class="px-3.5 py-2.5 font-medium whitespace-nowrap">${esc(p.name)}</td>
             <td class="px-3 py-2.5 text-[var(--muted-foreground)] whitespace-nowrap">${p.region === "belknap" ? "Belknap" : "Whites"}</td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap">${fmtElev(p.elevFt)}</td>
@@ -3168,9 +3186,13 @@
         `;
       }).join("");
       tbody.querySelectorAll("[data-cmp-id]").forEach(tr => {
-        tr.addEventListener("click", () => {
-          document.getElementById("compare-modal").classList.add("hidden");
+        const go = () => {
+          closeAllModals();
           selectPeak(tr.dataset.cmpId, true);
+        };
+        tr.addEventListener("click", go);
+        tr.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
         });
       });
     }
@@ -3181,6 +3203,7 @@
       const scope = state.mapScope || "all";
       document.querySelectorAll("[data-map-scope]").forEach(btn => {
         const active = btn.dataset.mapScope === scope;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
         btn.className = "px-2.5 py-1 rounded-md font-medium transition " +
           (active ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
       });
@@ -3837,8 +3860,30 @@
         }
       }
     }
+    const setMapsPopoverOpen = open => {
+      const pop = document.getElementById("maps-popover");
+      const btn = document.getElementById("btn-maps-dock");
+      if (open) { renderMapsPopover(); pop.classList.remove("hidden"); }
+      else pop.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    const MODAL_IDS = ["map-modal", "compare-modal", "login-modal", "custom-spot-modal", "a11y-modal", "stats-modal", "photo-lightbox-modal"];
+    const anyModalOpen = () => MODAL_IDS.some(id => !document.getElementById(id)?.classList.contains("hidden"));
+    let _lastFocusEl = null;
+    document.addEventListener("click", e => {
+      const trig = e.target?.closest?.("button, a");
+      if (trig && !anyModalOpen()) _lastFocusEl = trig;
+    }, true);
+    const closeAllModals = () => {
+      MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add("hidden"));
+      setMapsPopoverOpen(false);
+      if (_lastFocusEl && typeof _lastFocusEl.focus === "function") {
+        try { _lastFocusEl.focus(); } catch {}
+        _lastFocusEl = null;
+      }
+    };
     const spotModal = document.getElementById("custom-spot-modal");
-    const closeSpotModal = () => spotModal.classList.add("hidden");
+    const closeSpotModal = () => closeAllModals();
     document.getElementById("btn-add-spot").addEventListener("click", () => {
       document.getElementById("custom-spot-err").classList.add("hidden");
       spotModal.classList.remove("hidden");
@@ -3906,47 +3951,42 @@
     document.getElementById("search-input").addEventListener("input", e => { state.query = e.target.value; renderPeakList(); });
     document.getElementById("btn-mobile-back").addEventListener("click", () => document.getElementById("peak-list-pane").scrollIntoView({ behavior: "smooth", block: "start" }));
     document.getElementById("btn-map").addEventListener("click", () => {
-      document.getElementById("maps-popover").classList.add("hidden");
+      setMapsPopoverOpen(false);
       renderMapModal();
       document.getElementById("map-modal").classList.remove("hidden");
+      document.getElementById("btn-map-close")?.focus();
     });
-    document.getElementById("btn-map-close").addEventListener("click", () => document.getElementById("map-modal").classList.add("hidden"));
-    document.getElementById("map-modal").addEventListener("click", e => { if (e.target.id === "map-modal") e.target.classList.add("hidden"); });
+    document.getElementById("btn-map-close").addEventListener("click", closeAllModals);
+    document.getElementById("map-modal").addEventListener("click", e => { if (e.target.id === "map-modal") closeAllModals(); });
     document.querySelectorAll("[data-map-scope]").forEach(btn => {
       btn.addEventListener("click", () => { state.mapScope = btn.dataset.mapScope; renderMapModal(); });
     });
-    document.getElementById("btn-compare").addEventListener("click", () => { renderCompareTable(); document.getElementById("compare-modal").classList.remove("hidden"); });
-    document.getElementById("btn-compare-close").addEventListener("click", () => document.getElementById("compare-modal").classList.add("hidden"));
-    document.getElementById("compare-modal").addEventListener("click", e => { if (e.target.id === "compare-modal") e.target.classList.add("hidden"); });
-    const setMapsPopoverOpen = open => {
-      const pop = document.getElementById("maps-popover");
-      const btn = document.getElementById("btn-maps-dock");
-      if (open) { renderMapsPopover(); pop.classList.remove("hidden"); }
-      else pop.classList.add("hidden");
-      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
-    };
+    document.getElementById("btn-compare").addEventListener("click", () => { renderCompareTable(); document.getElementById("compare-modal").classList.remove("hidden"); document.getElementById("btn-compare-close")?.focus(); });
+    document.getElementById("btn-compare-close").addEventListener("click", closeAllModals);
+    document.getElementById("compare-modal").addEventListener("click", e => { if (e.target.id === "compare-modal") closeAllModals(); });
     document.getElementById("btn-maps-dock").addEventListener("click", e => {
       e.stopPropagation();
       setMapsPopoverOpen(document.getElementById("maps-popover").classList.contains("hidden"));
     });
     document.getElementById("btn-maps-close").addEventListener("click", () => setMapsPopoverOpen(false));
     document.getElementById("btn-auth-dock").addEventListener("click", () => {
-      document.getElementById("maps-popover").classList.add("hidden");
+      setMapsPopoverOpen(false);
       renderLoginModal();
       document.getElementById("login-modal").classList.remove("hidden");
+      document.getElementById("btn-login-close")?.focus();
     });
-    document.getElementById("btn-login-close").addEventListener("click", () => document.getElementById("login-modal").classList.add("hidden"));
-    document.getElementById("login-modal").addEventListener("click", e => { if (e.target.id === "login-modal") e.target.classList.add("hidden"); });
+    document.getElementById("btn-login-close").addEventListener("click", closeAllModals);
+    document.getElementById("login-modal").addEventListener("click", e => { if (e.target.id === "login-modal") closeAllModals(); });
     document.addEventListener("click", e => {
       const dock = document.getElementById("corner-dock");
       const pop = document.getElementById("maps-popover");
       if (dock && pop && !pop.classList.contains("hidden") && !dock.contains(e.target)) setMapsPopoverOpen(false);
     });
     const a11yModal = document.getElementById("a11y-modal");
-    const openA11y = () => { applyA11yPrefs(state.a11y); a11yModal.classList.remove("hidden"); };
+    const openA11y = () => { applyA11yPrefs(state.a11y); a11yModal.classList.remove("hidden"); document.getElementById("btn-a11y-close")?.focus(); };
     document.getElementById("btn-a11y").addEventListener("click", openA11y);
-    document.getElementById("btn-a11y-close").addEventListener("click", () => a11yModal.classList.add("hidden"));
-    a11yModal.addEventListener("click", e => { if (e.target.id === "a11y-modal") a11yModal.classList.add("hidden"); });
+    document.getElementById("btn-a11y-close").addEventListener("click", closeAllModals);
+    a11yModal.addEventListener("click", e => { if (e.target.id === "a11y-modal") closeAllModals(); });
     document.querySelectorAll(".a11y-font-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.a11y.font = btn.dataset.font;
@@ -3965,26 +4005,11 @@
       announce(e.target.checked ? "Reduced motion enabled" : "Reduced motion disabled");
     });
     const statsModal = document.getElementById("stats-modal");
-    document.getElementById("btn-stats-close").addEventListener("click", () => statsModal.classList.add("hidden"));
-    statsModal.addEventListener("click", e => { if (e.target.id === "stats-modal") statsModal.classList.add("hidden"); });
+    document.getElementById("btn-stats-close").addEventListener("click", closeAllModals);
+    statsModal.addEventListener("click", e => { if (e.target.id === "stats-modal") closeAllModals(); });
     const lightboxModal = document.getElementById("photo-lightbox-modal");
-    document.getElementById("btn-lightbox-close").addEventListener("click", () => lightboxModal.classList.add("hidden"));
-    lightboxModal.addEventListener("click", e => { if (e.target.id === "photo-lightbox-modal") lightboxModal.classList.add("hidden"); });
-    const MODAL_IDS = ["map-modal", "compare-modal", "login-modal", "custom-spot-modal", "a11y-modal", "stats-modal", "photo-lightbox-modal"];
-    const anyModalOpen = () => MODAL_IDS.some(id => !document.getElementById(id)?.classList.contains("hidden"));
-    let _lastFocusEl = null;
-    document.addEventListener("click", e => {
-      const trig = e.target?.closest?.("button, a");
-      if (trig && !anyModalOpen()) _lastFocusEl = trig;
-    }, true);
-    const closeAllModals = () => {
-      MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add("hidden"));
-      setMapsPopoverOpen(false);
-      if (_lastFocusEl && typeof _lastFocusEl.focus === "function") {
-        try { _lastFocusEl.focus(); } catch {}
-        _lastFocusEl = null;
-      }
-    };
+    document.getElementById("btn-lightbox-close").addEventListener("click", closeAllModals);
+    lightboxModal.addEventListener("click", e => { if (e.target.id === "photo-lightbox-modal") closeAllModals(); });
     document.addEventListener("keydown", e => {
       const inField = ["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""));
       if (e.key === "Escape") {
@@ -4023,6 +4048,17 @@
     });
     document.getElementById("btn-refresh").addEventListener("click", () => refreshLiveNWS(false));
     window.addEventListener("themechange", () => { applyTheme(); renderDetail(); });
+    window.addEventListener("storage", e => {
+      if (e.key === THEME_KEY) {
+        state.themePref = e.newValue || "auto";
+        applyTheme();
+        renderDetail();
+        if (!document.getElementById("map-modal").classList.contains("hidden")) renderMapModal();
+      } else if (e.key === A11Y_KEY) {
+        state.a11y = loadA11yPrefs();
+        applyA11yPrefs(state.a11y);
+      }
+    });
 
     // Apply accessibility prefs & initial render
     applyA11yPrefs(state.a11y);
