@@ -58,6 +58,10 @@
       --sunrise-c: rgba(244, 162, 97, 0.13);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    body.high-contrast.theme-light { --bg:#ffffff; --card:#f8fafc; --border:#0f172a; --card-border:#0f172a; --fg:#000000; --muted:#1e293b; --primary:#004e6b; --link:#003e57; --success:#065f46; --warning:#9a3412; --error:#991b1b; }
+    body.high-contrast.theme-dark { --bg:#000000; --card:#0a1017; --border:#e2e8f0; --card-border:#e2e8f0; --fg:#ffffff; --muted:#e2e8f0; --primary:#38bdf8; --link:#7dd3fc; --success:#5eead4; --warning:#fdba74; --error:#fca5a5; }
+    body.high-contrast :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     body {
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
@@ -518,6 +522,17 @@
       $("btn-theme").textContent = themePref === "dark" ? "Dark" : themePref === "light" ? "Light" : "Auto";
     }
     applyTheme();
+    (function applySharedA11y() {
+      try {
+        const a = JSON.parse(localStorage.getItem("hike_aid_a11y_v1") || "null");
+        if (!a || typeof a !== "object") return;
+        if (document.documentElement?.style) {
+          document.documentElement.style.fontSize = a.font === "xlarge" ? "120%" : a.font === "large" ? "110%" : "100%";
+        }
+        document.body.classList.toggle("high-contrast", Boolean(a.highContrast));
+        document.body.classList.toggle("reduce-motion", Boolean(a.reduceMotion));
+      } catch {}
+    })();
     if (window.matchMedia) {
       try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themePref === "auto") applyTheme(); }); } catch {}
     }
