@@ -1,0 +1,42 @@
+name: Daily NWS Forecast Snapshot
+
+on:
+  schedule:
+    # 11:00 UTC daily (6:00 AM EST / 7:00 AM EDT)
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-forecasts
+  cancel-in-progress: false
+
+jobs:
+  refresh-nws:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh NWS forecast snapshot
+        run: python3 scripts/update_forecasts.py
+
+      - name: Commit updated forecasts if changed
+        run: |
+          if git diff --quiet -- data/peaks.json data/peaks.js; then
+            echo "No forecast changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/peaks.json data/peaks.js
+          git commit -m "chore(data): daily NWS forecast refresh"
+          git push
