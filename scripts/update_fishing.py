@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stdlib-only USGS stream-gauge updater for Tenkara-Aid (fish.html).
+"""Stdlib-only USGS stream-gauge updater for Cairn Riffle (fish.html).
 
 Fetches live discharge (cfs), gage height (ft), and water temperature (F, when
 equipped) from the public USGS Instantaneous Values API and updates
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sync_data  # noqa: E402
 
 USGS_IV_BASE = "https://waterservices.usgs.gov/nwis/iv/"
-USER_AGENT = "Hike-Aid/1.0 (https://hypereall.github.io/Hike-Aid/)"
+USER_AGENT = "Cairn/1.0 (https://hypereall.github.io/Cairn/)"
 
 
 def fetch_json(url: str, timeout: int = 20) -> dict:

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tenkara-Aid — NH Streams, Flows &amp; Catch Log</title>
+  <title>Cairn Riffle — NH Streams, Flows &amp; Catch Log</title>
   <meta name="description" content="Offline-ready New Hampshire Tenkara fishing companion for the Belknap Range, Sandwich Range, and Saco Valley with live USGS river flows, NWS castability weather, hatch matcher, dam links, and private local catch log." />
   <meta name="theme-color" content="#0e6b8a" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Tenkara-Aid — NH Streams, Flows &amp; Catch Log" />
+  <meta property="og:title" content="Cairn Riffle — NH Streams, Flows &amp; Catch Log" />
   <meta property="og:description" content="Live USGS streamflows, NWS Tenkara wind &amp; castability forecasts, NH hatch/kebari matcher, and private local catch journal for Laconia, Sandwich Range &amp; Saco Valley." />
-  <meta property="og:url" content="https://hypereall.github.io/Hike-Aid/fish.html" />
-  <meta property="og:image" content="https://hypereall.github.io/Hike-Aid/icon-512.png" />
+  <meta property="og:url" content="https://hypereall.github.io/Cairn/fish.html" />
+  <meta property="og:image" content="https://hypereall.github.io/Cairn/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov https://waterservices.usgs.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
@@ -19,7 +19,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tenkara-Aid" />
+  <meta name="apple-mobile-web-app-title" content="Cairn Riffle" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
     /* Grey, slate-blue & cyan Mountain Sunrise palette (shared with index.html & gear.html) */
@@ -136,18 +136,18 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-tight">Tenkara-Aid &middot; NH Waters</h1>
-          <p id="hero-sub" class="text-xs text-[var(--muted-foreground)] truncate">Belknap / Laconia, Sandwich Range &amp; Saco Valley &middot; 36 waters &middot; Live USGS + NWS</p>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-tight">Cairn Riffle &middot; NH Waters</h1>
+          <p id="hero-sub" class="text-xs text-[var(--muted-foreground)] truncate">Belknap, Sandwich &amp; Saco &middot; 36 waters &middot; USGS + NWS</p>
         </div>
       </div>
 
-      <div class="relative z-10 no-print flex flex-wrap items-center gap-1.5 text-xs">
-        <span id="data-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)]/80 text-[var(--muted-foreground)] tabular-nums">
+      <div class="relative z-10 no-print flex flex-wrap xl:flex-nowrap items-center gap-1.5 text-xs shrink-0">
+        <span id="data-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)]/80 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">
           <span id="data-dot" class="w-2 h-2 rounded-full bg-[var(--warning)]" aria-hidden="true"></span>
           <span id="data-label">Snapshot</span>
         </span>
-        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">&larr; Weather</a>
-        <a href="./gear.html?from=fish" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">Gear List</a>
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">&larr; Cairn</a>
+        <a href="./gear.html?from=fish" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">Kit</a>
         <div class="a11y-wrap">
           <button id="btn-a11y" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium transition" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility settings">Aa</button>
           <div id="a11y-panel" class="a11y-pop hidden space-y-2.5 text-xs" role="dialog" aria-label="Accessibility settings">
@@ -159,11 +159,11 @@
             </div>
             <label class="flex items-center justify-between cursor-pointer"><span>High Contrast</span><input id="chk-hc" type="checkbox" class="accent-[var(--primary)]" /></label>
             <label class="flex items-center justify-between cursor-pointer"><span>Reduce Motion</span><input id="chk-rm" type="checkbox" class="accent-[var(--primary)]" /></label>
-            <div class="text-[11px] text-[var(--muted-foreground)]">Synced across Hike-Aid pages</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Synced across Cairn pages</div>
           </div>
         </div>
         <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium transition">Auto</button>
-        <button id="btn-refresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+        <button id="btn-refresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition whitespace-nowrap">
           <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span id="refresh-label">Refresh Live</span>
         </button>
@@ -195,7 +195,7 @@
         <button type="button" data-chip="prime" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Prime Flow</button>
         <button type="button" data-chip="sheltered" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Sheltered (Windy Days)</button>
         <button type="button" data-chip="wmnf" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">WMNF / Public</button>
-        <button type="button" data-chip="hike" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Hike-Aid Combo</button>
+        <button type="button" data-chip="hike" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Cairn Combo</button>
         <button type="button" data-chip="pond" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Ponds</button>
         <span id="backup-remind" class="hidden ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--warning)]/45 bg-[var(--warning)]/12 text-[var(--warning)] font-medium"></span>
       </div>
@@ -1005,8 +1005,8 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     $("btn-export-json").addEventListener("click", () => {
-      const payload = { app: "tenkara-aid", version: 1, exportedAt: new Date().toISOString(), catches: state.catches, favIds: state.favIds, gpxPins: state.gpxPins };
-      downloadFile(`tenkara-aid-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+      const payload = { app: "cairn-riffle", version: 1, exportedAt: new Date().toISOString(), catches: state.catches, favIds: state.favIds, gpxPins: state.gpxPins };
+      downloadFile(`cairn-riffle-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
       state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() };
       safeSet(LS_BACKUP_META, state.backupMeta);
       showNote(`Exported ${state.catches.length} catch log(s) & ${state.gpxPins.length} private GPX pin(s).`);
@@ -1020,7 +1020,7 @@
       r.onload = () => {
         try {
           const p = JSON.parse(String(r.result));
-          if (!p || p.app !== "tenkara-aid" || !Array.isArray(p.catches)) throw new Error("bad");
+          if (!p || (p.app !== "cairn-riffle" && p.app !== "tenkara-aid") || !Array.isArray(p.catches)) throw new Error("bad");
           if (!confirm(`Restore ${p.catches.length} catch log(s) from backup?`)) return;
           state.catches = p.catches.slice(0, 500).filter(x => x && typeof x === "object" && !BANNED.has(x.id) && typeof x.waterId === "string");
           if (Array.isArray(p.favIds)) state.favIds = p.favIds.filter(id => typeof id === "string");
@@ -1028,7 +1028,7 @@
           safeSet(LS_CATCHES, state.catches); safeSet(LS_FAV, state.favIds); safeSet(LS_GPX, state.gpxPins);
           state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() }; safeSet(LS_BACKUP_META, state.backupMeta);
           showNote(`Restored ${state.catches.length} catch log(s).`); renderAll();
-        } catch { showNote("Invalid Tenkara-Aid backup JSON file."); }
+        } catch { showNote("Invalid Cairn Riffle backup JSON file."); }
         finally { e.target.value = ""; }
       };
       r.readAsText(f);
@@ -1038,7 +1038,7 @@
       const q = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
       const lines = [["Date", "Water", "Species", "Count", "MaxIn", "Fly", "WaterTempF", "FlowCFS", "AirF", "FeelsLikeF", "Weather", "Notes"].map(q).join(",")];
       for (const c of state.catches) lines.push([c.dt, c.waterName, c.species, c.count, c.sizeIn ?? "", c.fly, c.waterTempF ?? "", c.cfs ?? "", c.airF ?? "", c.chillF ?? "", c.wx, c.note].map(q).join(","));
-      downloadFile(`tenkara-aid-catches-${new Date().toISOString().slice(0, 10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8;");
+      downloadFile(`cairn-riffle-catches-${new Date().toISOString().slice(0, 10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8;");
     });
     $("btn-import-gpx").addEventListener("click", () => { $("file-import-gpx").value = ""; $("file-import-gpx").click(); });
     $("file-import-gpx").addEventListener("change", e => {

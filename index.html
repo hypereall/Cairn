@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hike-Aid — NH Peak Weather Guide (Belknap Range &amp; White Mountains)</title>
+  <title>Cairn — NH Peak Weather Guide (Belknap Range &amp; White Mountains)</title>
   <meta name="description" content="Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, dynamic sunrise/sunset, onX/AllTrails links, and offline PWA support." />
   <meta name="theme-color" content="#0e6b8a" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Hike-Aid — NH Peak Weather Guide" />
+  <meta property="og:title" content="Cairn — NH Peak Weather Guide" />
   <meta property="og:description" content="Summit-adjusted hiking weather guide for the Belknap Range and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, daylight planner, and offline PWA support." />
-  <meta property="og:url" content="https://hypereall.github.io/Hike-Aid/" />
-  <meta property="og:image" content="https://hypereall.github.io/Hike-Aid/icon-512.png" />
+  <meta property="og:url" content="https://hypereall.github.io/Cairn/" />
+  <meta property="og:image" content="https://hypereall.github.io/Cairn/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
@@ -19,7 +19,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Hike-Aid" />
+  <meta name="apple-mobile-web-app-title" content="Cairn" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
     /* Grey, slate-blue & cyan mountain sunrise palette */
@@ -238,7 +238,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-snug">Hike-Aid &middot; NH Peak Weather</h1>
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-snug">Cairn &middot; NH Peak Weather</h1>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-snug">
               Belknap Range &amp; White Mountains, NH &middot; Summit trail guide
             </p>
@@ -265,11 +265,11 @@
           <button id="btn-compare" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap">
             Compare All
           </button>
-          <a href="./gear.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap no-underline text-[var(--foreground)]" title="Open offline Gear &amp; Trip Checklist Builder">
-            Gear List
+          <a href="./gear.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap no-underline text-[var(--foreground)]" title="Open Cairn Kit — offline Gear &amp; Trip Checklist Builder">
+            Kit
           </a>
-          <a href="./fish.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap no-underline text-[var(--foreground)]" title="Open Tenkara-Aid fishing companion (USGS flows, water temps &amp; catch log)">
-            Tenkara
+          <a href="./fish.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap no-underline text-[var(--foreground)]" title="Open Cairn Riffle — NH streams, USGS flows &amp; catch log">
+            Riffle
           </a>
           <button id="btn-refresh" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
             <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -345,7 +345,7 @@
       <article id="detail-pane" class="lg:col-span-7 space-y-3.5 min-w-0">
         <div id="print-header" class="print-only border-b-2 border-slate-700 pb-2 mb-2">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <strong style="font-size:15px;">Hike-Aid &middot; Printable Trailhead Trip Sheet</strong>
+            <strong style="font-size:15px;">Cairn &middot; Printable Trailhead Trip Sheet</strong>
             <span id="print-date" style="font-size:10px;color:#475569;"></span>
           </div>
           <div style="font-size:10px;color:#334155;margin-top:2px;">
@@ -357,7 +357,7 @@
         </button>
         <div id="detail-content" class="space-y-3.5"></div>
         <div class="print-only border-t border-slate-300 pt-2 mt-2" style="font-size:9.5px;color:#475569;">
-          Leave this sheet with a trusted contact (or on your vehicle dashboard). Verify live summit weather (NWS KGYX / MWObs) &amp; avalanche conditions (MWAC) before departing. Generated from https://hypereall.github.io/Hike-Aid/
+          Leave this sheet with a trusted contact (or on your vehicle dashboard). Verify live summit weather (NWS KGYX / MWObs) &amp; avalanche conditions (MWAC) before departing. Generated from https://hypereall.github.io/Cairn/
         </div>
       </article>
     </main>
@@ -1595,7 +1595,7 @@
       return [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Hike-Aid//NH Peak Weather Guide//EN",
+        "PRODID:-//Cairn//NH Peak Weather Guide//EN",
         "CALSCALE:GREGORIAN",
         "BEGIN:VTIMEZONE",
         "TZID:America/New_York",
@@ -1615,7 +1615,7 @@
         "END:STANDARD",
         "END:VTIMEZONE",
         "BEGIN:VEVENT",
-        `UID:${p.id}-${fmtLocal(startDt)}@hike-aid`,
+        `UID:${p.id}-${fmtLocal(startDt)}@cairn`,
         `DTSTAMP:${fmtUtc(now)}`,
         `DTSTART;TZID=America/New_York:${fmtLocal(startDt)}`,
         `DTEND;TZID=America/New_York:${fmtLocal(endDt)}`,
@@ -1636,8 +1636,8 @@
       const gMaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
       return [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<gpx version="1.1" creator="Hike-Aid NH Peak Weather Guide" xmlns="http://www.topografix.com/GPX/1/1">',
-        `  <metadata><name>${xmlEscape(p.name)} — Hike-Aid</name><time>${new Date().toISOString()}</time></metadata>`,
+        '<gpx version="1.1" creator="Cairn NH Peak Weather Guide" xmlns="http://www.topografix.com/GPX/1/1">',
+        `  <metadata><name>${xmlEscape(p.name)} — Cairn</name><time>${new Date().toISOString()}</time></metadata>`,
         `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lon.toFixed(5)}">`,
         `    <ele>${eleM}</ele>`,
         `    <name>${xmlEscape(p.name)} Summit</name>`,
@@ -1665,7 +1665,7 @@
         if (!BANNED_KEYS.has(k) && state.checkedGear[k]) plainGear[k] = true;
       }
       return {
-        app: "Hike-Aid",
+        app: "Cairn",
         version: 1,
         exportedAt: new Date().toISOString(),
         profile: state.user ? { name: state.user.name, email: state.user.email } : null,
@@ -1689,10 +1689,10 @@
       try {
         data = JSON.parse(rawText);
       } catch {
-        return { ok: false, error: "Invalid JSON file. Choose a Hike-Aid backup .json file." };
+        return { ok: false, error: "Invalid JSON file. Choose a Cairn backup .json file." };
       }
-      if (!data || typeof data !== "object" || Array.isArray(data) || data.app !== "Hike-Aid") {
-        return { ok: false, error: "Not a valid Hike-Aid backup file (missing app header)." };
+      if (!data || typeof data !== "object" || Array.isArray(data) || (data.app !== "Cairn" && data.app !== "Hike-Aid")) {
+        return { ok: false, error: "Not a valid Cairn backup file (missing app header)." };
       }
       let mergedCustom = state.customPeaks;
       if (Array.isArray(data.customPeaks)) {
@@ -1974,7 +1974,7 @@
       const topGear = gear.slice(0, 4).map(g => g.label.split("(")[0].trim()).join(", ");
       const who = state.user?.name ? ` (${state.user.name})` : "";
       return [
-        `HIKE-AID TRIP PLAN${who}`,
+        `CAIRN TRIP PLAN${who}`,
         `Peak: ${p.name} (${fmtElev(p.elevFt)}) — ${p.region === "belknap" ? "Belknap Range" : "White Mountains"}`,
         `Trailhead: ${p.trailhead}`,
         `GPS: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`,
@@ -2821,11 +2821,11 @@
           ${p.fishing ? `
             <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3 py-2 text-[var(--foreground)]/90 flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0 flex-1"><strong class="font-semibold">Fishing / Tenkara:</strong> ${esc(p.fishing)}</div>
-              <a href="./fish.html${tenkaraWaterId ? `#${encodeURIComponent(tenkaraWaterId)}` : ""}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/18 transition font-semibold whitespace-nowrap no-underline">Tenkara-Aid &rarr;</a>
+              <a href="./fish.html${tenkaraWaterId ? `#${encodeURIComponent(tenkaraWaterId)}` : ""}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/18 transition font-semibold whitespace-nowrap no-underline">Cairn Riffle &rarr;</a>
             </div>
           ` : tenkaraWaterId ? `
             <div class="flex justify-end">
-              <a href="./fish.html#${encodeURIComponent(tenkaraWaterId)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/18 transition font-semibold whitespace-nowrap no-underline">Open in Tenkara-Aid &rarr;</a>
+              <a href="./fish.html#${encodeURIComponent(tenkaraWaterId)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/18 transition font-semibold whitespace-nowrap no-underline">Open in Cairn Riffle &rarr;</a>
             </div>
           ` : ""}
         </div>
@@ -2837,7 +2837,7 @@
               <p class="text-xs text-[var(--muted-foreground)]">Adapted to ${esc(p.name)} &middot; ${esc(winName)} conditions</p>
             </div>
             <div class="flex items-center gap-3">
-              <a href="${esc(gearLinkUrl)}" class="text-xs font-medium text-[var(--primary)] hover:underline whitespace-nowrap" title="Open Pack Builder preloaded with ${gearPresetLabel} + live weather alerts">Full Pack Builder (${gearPresetLabel}) &rarr;</a>
+              <a href="${esc(gearLinkUrl)}" class="text-xs font-medium text-[var(--primary)] hover:underline whitespace-nowrap" title="Open Pack Builder preloaded with ${gearPresetLabel} + live weather alerts">Cairn Kit (${gearPresetLabel}) &rarr;</a>
               <button id="btn-reset-gear" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">Reset</button>
             </div>
           </div>
@@ -3089,7 +3089,7 @@
       if (icsBtn) {
         icsBtn.addEventListener("click", () => {
           const ics = buildIcsContent(p, m, sun, fc, gear);
-          downloadTextFile(`hike-aid-${p.id}.ics`, ics, "text/calendar;charset=utf-8");
+          downloadTextFile(`cairn-${p.id}.ics`, ics, "text/calendar;charset=utf-8");
           const sp = icsBtn.querySelector("span");
           if (sp) { sp.textContent = "Saved .ics!"; setTimeout(() => { sp.textContent = "Add to Calendar (.ics)"; }, 1500); }
         });
@@ -3099,7 +3099,7 @@
       if (gpxBtn) {
         gpxBtn.addEventListener("click", () => {
           const gpx = buildGpxContent(p);
-          downloadTextFile(`hike-aid-${p.id}.gpx`, gpx, "application/gpx+xml;charset=utf-8");
+          downloadTextFile(`cairn-${p.id}.gpx`, gpx, "application/gpx+xml;charset=utf-8");
           const sp = gpxBtn.querySelector("span");
           if (sp) { sp.textContent = "Saved .gpx!"; setTimeout(() => { sp.textContent = "Download GPX"; }, 1500); }
         });
@@ -3574,7 +3574,7 @@
       const bindBackupControls = () => {
         const expBtn = document.getElementById("btn-export-backup");
         if (expBtn) expBtn.addEventListener("click", () => {
-          const filename = `hike-aid-backup-${todayIsoLocal()}.json`;
+          const filename = `cairn-backup-${todayIsoLocal()}.json`;
           downloadTextFile(filename, JSON.stringify(buildBackupObject(), null, 2), "application/json");
           const st = document.getElementById("backup-status");
           if (st) {

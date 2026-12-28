@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hike-Aid — Gear &amp; Trip Checklist Builder</title>
+  <title>Cairn Kit — Gear &amp; Trip Checklist Builder</title>
   <meta name="description" content="Offline-ready hiking gear inventory, seasonal pack presets, and custom trip checklist builder for the Belknap Range and White Mountains, NH." />
   <meta name="theme-color" content="#0e6b8a" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Hike-Aid — Gear &amp; Trip Checklist Builder" />
+  <meta property="og:title" content="Cairn Kit — Gear &amp; Trip Checklist Builder" />
   <meta property="og:description" content="Offline-ready NH hiking gear inventory, seasonal presets, kitchen-scale weight tracking, and weather-aware pack alerts." />
-  <meta property="og:url" content="https://hypereall.github.io/Hike-Aid/gear.html" />
-  <meta property="og:image" content="https://hypereall.github.io/Hike-Aid/icon-512.png" />
+  <meta property="og:url" content="https://hypereall.github.io/Cairn/gear.html" />
+  <meta property="og:image" content="https://hypereall.github.io/Cairn/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
@@ -19,7 +19,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Hike-Aid Gear" />
+  <meta name="apple-mobile-web-app-title" content="Cairn Kit" />
   <style>
     /* Grey, slate-blue & cyan Mountain Sunrise palette (shared with index.html) */
     body.theme-light {
@@ -254,13 +254,13 @@
           </svg>
         </div>
         <div style="min-width:0">
-          <h1>Hike-Aid &middot; Gear &amp; Pack Builder</h1>
+          <h1>Cairn Kit &middot; Pack Builder</h1>
           <p class="sub">Belknap Range &amp; White Mountains, NH &middot; 75 items &middot; Offline-ready</p>
         </div>
       </div>
 
       <div class="no-print row">
-        <a id="back-nav-link" href="./index.html" class="btn">&larr; Weather Guide</a>
+        <a id="back-nav-link" href="./index.html" class="btn">&larr; Cairn</a>
         <div class="a11y-wrap">
           <button id="btn-a11y" type="button" class="btn" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility settings">Aa</button>
           <div id="a11y-panel" class="a11y-pop hidden" role="dialog" aria-label="Accessibility settings">
@@ -272,7 +272,7 @@
             </div>
             <label><span>High Contrast</span><input id="chk-a11y-hc" type="checkbox" style="accent-color:var(--primary)" /></label>
             <label><span>Reduce Motion</span><input id="chk-a11y-rm" type="checkbox" style="accent-color:var(--primary)" /></label>
-            <span style="color:var(--muted);font-size:0.6875rem">Synced with Weather Guide</span>
+            <span style="color:var(--muted);font-size:0.6875rem">Synced with Cairn</span>
           </div>
         </div>
         <button id="btn-theme" type="button" class="btn" title="Switch light / dark theme">Auto</button>
@@ -1181,14 +1181,14 @@
       const slug = ($("tripName").value.trim() || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "_");
       const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
-      a.href = url; a.download = `hike_aid_${slug}.csv`; a.click();
+      a.href = url; a.download = `cairn_kit_${slug}.csv`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     $("btnExportJson").addEventListener("click", () => {
-      const payload = { app: "hike-aid-gear", version: 6, tripName: $("tripName").value.trim(), checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, overrides: { ...overrides }, savedTrips: { ...getSavedTrips() } };
+      const payload = { app: "cairn-kit", version: 6, tripName: $("tripName").value.trim(), checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, overrides: { ...overrides }, savedTrips: { ...getSavedTrips() } };
       const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
-      a.href = url; a.download = "hike_aid_gear_backup.json"; a.click();
+      a.href = url; a.download = "cairn_kit_backup.json"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     $("btnImportJson").addEventListener("click", () => { $("inputImportJson").value = ""; $("inputImportJson").click(); });
@@ -1200,7 +1200,7 @@
       r.onload = () => {
         try {
           const p = JSON.parse(String(r.result));
-          if (!p || typeof p !== "object" || Array.isArray(p) || p.app !== "hike-aid-gear") throw new Error("bad_app");
+          if (!p || typeof p !== "object" || Array.isArray(p) || (p.app !== "cairn-kit" && p.app !== "hike-aid-gear")) throw new Error("bad_app");
           if (p.savedTrips && typeof p.savedTrips === "object" && !Array.isArray(p.savedTrips)) {
             const merged = getSavedTrips();
             for (const k of Object.keys(p.savedTrips)) {
@@ -1223,7 +1223,7 @@
           customItems = sanitizeCustomItems(p.customItems);
           refreshTripDropdown($("tripName").value); toast("Imported gear backup"); render();
         } catch (err) {
-          toast(err && err.message === "bad_app" ? "Not a Hike-Aid Gear backup file" : "Invalid JSON file");
+          toast(err && err.message === "bad_app" ? "Not a Cairn Kit backup file" : "Invalid JSON file");
         } finally {
           e.target.value = "";
         }
@@ -1249,7 +1249,7 @@
       const safeWater = /^[a-z0-9-]+$/i.test(rawWater) ? `#${encodeURIComponent(rawWater)}` : "";
       if (backLink) {
         backLink.href = `./fish.html${safeWater}`;
-        backLink.textContent = "\u2190 Tenkara-Aid";
+        backLink.textContent = "\u2190 Cairn Riffle";
       }
     }
     weatherCtx = parseWeatherCtx(window.location.search);

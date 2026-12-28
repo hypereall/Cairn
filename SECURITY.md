@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Scope & Data Handling
-**Hike-Aid** is a static, client-side web app hosted on GitHub Pages with zero external runtime script/stylesheet dependencies:
+**Cairn** is a static, client-side web app hosted on GitHub Pages with zero external runtime script/stylesheet dependencies:
 - No backend server, no user database, and no API keys are stored in this repository.
 - Both `index.html` and `gear.html` ship with a strict `<meta>` Content Security Policy (`default-src 'self'`, `script-src 'self' 'unsafe-inline'`, `connect-src 'self' https://api.weather.gov` on `index.html` and `connect-src 'self'` on `gear.html`, `object-src 'none'`). Because the app uses zero-build inline `<script>` / `<style>` blocks for instant offline & `file://` portability, `'unsafe-inline'` is currently permitted; all user-controlled fields are HTML-escaped, sanitized, and prototype-pollution guarded (`Object.hasOwn()` / `BANNED_KEYS`).
 - Live weather data is fetched directly from the public National Weather Service API (`https://api.weather.gov/`) with per-request timeouts and retries.
