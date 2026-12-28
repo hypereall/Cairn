@@ -1,4 +1,4 @@
-const CACHE_NAME = "hike-aid-shell-v10";
+const CACHE_NAME = "hike-aid-shell-v11";
 const SHELL_ASSETS = ["./", "./index.html", "./gear.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -35,7 +35,7 @@ self.addEventListener("fetch", event => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then(m => m || caches.match("./index.html")))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match("./index.html")))
     );
     return;
   }

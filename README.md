@@ -24,7 +24,7 @@ An installable, offline-capable hiking weather guide tailored for the **Belknap 
 - **One-Tap "Leave with a Buddy" Trip Plan:** Copies an SMS-ready itinerary (peak, trailhead GPS, Google Maps link, start/turnaround/exit times, sunset, forecast, freezing level, key gear) directly from the Daylight Planner.
 - **MWAC, KGYX Radar & MWObs SMS Links:** Direct links to the **Mount Washington Avalanche Center**, **NWS `KGYX` Radar**, and the **MWObs SMS tip** (`Text "weather" or "forecast" to 603-356-2137`).
 - **Dynamic Sunrise / Sunset & Best 3-Hour Daylight Window:** Year-round memoized NOAA solar calculation (EST/EDT aware) plus an interactive 24-hour SVG chart.
-- **Installable Offline PWA:** Includes [`manifest.json`](./manifest.json), [`sw.js`](./sw.js) (`hike-aid-shell-v10`), and [`icon.svg`](./icon.svg).
+- **Installable Offline PWA:** Includes [`manifest.json`](./manifest.json), [`sw.js`](./sw.js) (`hike-aid-shell-v11`), and [`icon.svg`](./icon.svg).
 - **Offline Gear & Trip Checklist Builder (`gear.html`):** Dedicated Mountain Sunrise companion page with 75 items (58 gear entries incl. worn/spare socks + 17 trip gaps), 6 seasonal presets (`Summer` / `Shoulder` / `Winter` Day & Overnight), mutual-exclusion **Quick Kit Picker**, inline kitchen-scale weight editing with `REVIEW` / `WEIGHED` badges, `Days`/`Nights`/`Water` scaling sliders (+25% winter food boost), **Big 3** & category weight chart, **Prep Mode** (`In Bag`) + `÷2` shared weight splits, Smart NH safety alerts, `lb/oz/g` toggle, collapsible categories, saved custom trips, CSV/JSON export, and auto-preset links from each peak's forecast.
 - **Security Hardening:** Strict Content Security Policy (`<meta>` CSP allowing only `api.weather.gov` connections), `strict-origin-when-cross-origin` referrer policy, same-origin HTTP-200 Service Worker caching guards, escaped outputs, and `Object.hasOwn()` / prototype-pollution validation on profiles and JSON backups.
 - **onX Backcountry & AllTrails Integration:** Bottom-left floating dock with verified direct onX Backcountry route links, AllTrails links, Belknap Range Trails resources, Google Maps directions, **Copy GPS**, and shareable deep links (e.g. `#mount-lafayette`).
@@ -35,7 +35,7 @@ An installable, offline-capable hiking weather guide tailored for the **Belknap 
 - [`index.html`](./index.html) — Self-contained web app with embedded Dec 27, 2026 NWS snapshot (22 peaks) + live refresh logic
 - [`gear.html`](./gear.html) — Offline-ready Gear & Custom Trip Checklist Builder (Mountain Sunrise theme, zero external dependencies)
 - [`manifest.json`](./manifest.json) — Web app manifest for mobile installation
-- [`sw.js`](./sw.js) — Service Worker caching the app shell for offline trailhead access (`hike-aid-shell-v10`)
+- [`sw.js`](./sw.js) — Service Worker caching the app shell for offline trailhead access (`hike-aid-shell-v11`)
 - [`icon.svg`](./icon.svg) — Vector app icon & favicon
 - [`.nojekyll`](./.nojekyll) — Direct static serving on GitHub Pages
 - [`SECURITY.md`](./SECURITY.md) — Security scope and vulnerability reporting instructions
