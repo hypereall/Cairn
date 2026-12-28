@@ -1,5 +1,15 @@
-const CACHE_NAME = "hike-aid-shell-v12";
-const SHELL_ASSETS = ["./", "./index.html", "./gear.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "hike-aid-shell-v13";
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./gear.html",
+  "./manifest.json",
+  "./icon.svg",
+  "./data/peaks.js",
+  "./data/peaks.json",
+  "./data/gear.js",
+  "./data/gear.json"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -25,7 +35,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
+  const isDailyData = /\/data\/peaks\.(js|json)$/.test(url.pathname);
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || isDailyData) {
     event.respondWith(
       fetch(req)
         .then(res => {
@@ -35,7 +46,7 @@ self.addEventListener("fetch", event => {
           }
           return res;
         })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match("./index.html")))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || (req.mode === "navigate" ? caches.match("./index.html") : undefined)))
     );
     return;
   }

@@ -118,7 +118,7 @@
     @media print {
       @page { margin: 0.45in; }
       body { background: #fff !important; color: #111 !important; font-size: 11px !important; }
-      .no-print, #corner-dock, #peak-list-pane, #best-picks, #alert-banner, #compare-modal, #map-modal, #login-modal, #btn-mobile-back, header, footer {
+      .no-print, #corner-dock, #peak-list-pane, #best-picks, #alert-banner, #compare-modal, #map-modal, #login-modal, #custom-spot-modal, #btn-mobile-back, header, footer {
         display: none !important;
       }
       .print-only { display: block !important; }
@@ -251,8 +251,13 @@
           <option value="wind">Sort: Lowest Wind</option>
           <option value="temp">Sort: Warmest</option>
         </select>
+
+        <button id="btn-add-spot" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 hover:bg-[var(--primary)]/18 text-[var(--primary)] font-medium whitespace-nowrap transition">+ Add Spot</button>
       </div>
     </section>
+
+    <!-- Road-Gate & Stream-Crossing Status Card -->
+    <section id="access-status-card" class="no-print rounded-xl bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 text-xs"></section>
 
     <!-- Main Master–Detail Layout -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -263,6 +268,7 @@
           </svg>
           <input id="search-input" type="search" placeholder="Search peak, town, or trailhead..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/35" />
         </div>
+        <div id="subregion-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] pb-0.5"></div>
         <div id="quick-filters" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div id="summit-progress" class="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs"></div>
         <div id="peak-list" class="space-y-2 sticky-list pr-0.5 pb-20"></div>
@@ -294,7 +300,9 @@
         Forecast data: <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NWS (api.weather.gov)</a>,
         <a href="https://radar.weather.gov/station/kgyx/standard" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">KGYX Radar</a>,
         <a href="https://mountwashington.org/weather/higher-summits-forecast/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">MWObs</a> &amp;
-        <a href="https://www.mountwashingtonavalanchecenter.org/forecasts/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">MWAC</a>.
+        <a href="https://www.mountwashingtonavalanchecenter.org/forecasts/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">MWAC</a>,
+        <a href="https://www.fs.usda.gov/r09/whitemountain/alerts" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">WMNF Alerts</a> &amp;
+        <a href="https://www.hikesafe.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">HikeSafe</a>.
         Maps: <a href="https://www.onxmaps.com/backcountry/trails/hiking/us/new-hampshire" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">onX Backcountry</a> &amp;
         <a href="https://www.alltrails.com/us/new-hampshire" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">AllTrails</a>.
         Lapse rate ~3.5&deg;F / 1,000 ft. Verify official summit &amp; avalanche conditions before winter alpine travel.
@@ -401,9 +409,105 @@
     </div>
   </div>
 
+  <!-- Custom Peak / Waypoint Modal -->
+  <div id="custom-spot-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">Add Custom Peak / Waypoint</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Saved locally in your browser &amp; included in JSON backups</p>
+        </div>
+        <button id="btn-spot-close" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
+      </div>
+      <form id="custom-spot-form" class="p-5 space-y-3 text-xs">
+        <div id="custom-spot-err" class="hidden rounded-lg border border-[var(--error)]/40 bg-[var(--error)]/10 text-[var(--error)] px-3 py-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="sm:col-span-2 block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Spot / Peak Name *</span>
+            <input id="spot-name" type="text" required maxlength="80" placeholder="e.g. Mt. Osceola or Black Pond" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Region *</span>
+            <select id="spot-region" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="whites">White Mountains</option>
+              <option value="belknap">Belknap &amp; Lakes</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Sub-Area</span>
+            <select id="spot-subregion" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="sandwich">Sandwich Range</option>
+              <option value="presidentials">Presidentials</option>
+              <option value="franconia">Franconia</option>
+              <option value="baldfaces">Baldfaces / East</option>
+              <option value="other-whites">Other Whites</option>
+              <option value="belknap12">Belknap Range</option>
+              <option value="lakes">Lakes / Ponds</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Elevation (ft) *</span>
+            <input id="spot-elev" type="number" required min="0" max="7000" step="1" placeholder="3200" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Town</span>
+            <input id="spot-town" type="text" maxlength="60" placeholder="e.g. Waterville Valley, NH" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Latitude *</span>
+            <input id="spot-lat" type="number" required min="42.5" max="45.6" step="0.0001" placeholder="43.9500" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Longitude *</span>
+            <input id="spot-lon" type="number" required min="-73.0" max="-70.0" step="0.0001" placeholder="-71.4000" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Distance RT (mi)</span>
+            <input id="spot-dist" type="number" min="0" max="50" step="0.1" placeholder="6.0" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Elev Gain (ft)</span>
+            <input id="spot-gain" type="number" min="0" max="15000" step="10" placeholder="1800" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="sm:col-span-2 block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Trailhead</span>
+            <input id="spot-th" type="text" maxlength="80" placeholder="e.g. Tripoli Rd Trailhead" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Water Filter Guide</span>
+            <select id="spot-filter" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="Sawyer OK">Sawyer OK (flowing brooks)</option>
+              <option value="GRAYL Recommended">GRAYL Recommended (ponds/mixed)</option>
+              <option value="Carry Only (Winter)">Carry Only (Winter / dry)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Water Source Note</span>
+            <input id="spot-water-note" type="text" maxlength="160" placeholder="e.g. Brook crossing at 0.8 mi" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+          <label class="sm:col-span-2 block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Fishing / Tenkara Note (optional)</span>
+            <input id="spot-fishing" type="text" maxlength="160" placeholder="e.g. Native brook trout stream — check NH F&G regs" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+          <label class="sm:col-span-2 block space-y-1">
+            <span class="font-medium text-[var(--foreground)]">Notes / Access Flags (optional)</span>
+            <input id="spot-note" type="text" maxlength="200" placeholder="e.g. Winter gate on forest road; brook rises after rain" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btn-spot-cancel" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Cancel</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Save &amp; Fetch Forecast</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./data/peaks.js"></script>
   <script>
-    // Embedded real NWS GYX snapshot (25 NH peaks incl. Belknap 12 & Sandwich/Baldface additions) fetched Dec 27, 2026
-    const EMBEDDED_PAYLOAD = {"peaks":[{"id":"mount-major","name":"Mount Major","region":"belknap","belknap12":1,"elevFt":1786,"lat":43.5109,"lon":-71.2876,"town":"Alton Bay, NH","distMi":3.7,"gainFt":1150,"estHrs":2.5,"diff":"Easy–Moderate","treeline":0,"exposure":"Open granite dome","aspect":"East–South","exposedDeg":115,"logistics":["Free Lot","Fills Early"],"trailhead":"Mt. Major Lot (NH-11)","note":"Panoramic Lake Winnipesaukee views; slick ice sheets on lower slabs in winter.","wf":1.15,"grid":"GYX 40,45","gElev":791,"gust24":51,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"0 to 15","NE",18,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. Northeast wind 0 to 15 mph, with gusts as high as 25 mph. Chance of precipitation is 20%."],["Monday",1,38,"15 to 25","NE",100,"Rain","Rain. Cloudy, with a high near 38. Northeast wind 15 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Monday Night",0,36,"20 to 30","NE",100,"Rain","Rain. Cloudy, with a low around 36. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,42,"15 to 20","NW",83,"Light Rain","Rain. Mostly cloudy, with a high near 42. Northwest wind 15 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 80%."],["Tuesday Night",0,27,"10 to 20","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 10 to 20 mph, with gusts as high as 35 mph. Little or no snow accumulation expected."],["Wednesday",1,34,"10 to 25","W",10,"Partly Sunny","Partly sunny, with a high near 34. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"15 to 25","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,35,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,0,"",2,"M. Cloudy",58],["23",34,5,"NE",3,"M. Cloudy",58],["00",34,5,"NE",3,"M. Cloudy",58],["01",33,5,"NE",4,"M. Cloudy",58],["02",33,5,"NE",5,"M. Cloudy",58],["03",34,10,"NE",7,"Cloudy",58],["04",34,10,"NE",8,"Cloudy",58],["05",34,15,"NE",18,"Sl. Chc Light Rain",58],["06",35,15,"NE",27,"Chc Light Rain",58],["07",35,15,"NE",37,"Chc Light Rain",58],["08",36,15,"NE",57,"Light Rain Likely",58],["09",36,15,"NE",77,"Light Rain",58],["10",37,15,"NE",97,"Light Rain",58],["11",37,20,"NE",98,"Light Rain",58],["12",37,20,"NE",98,"Light Rain",58],["13",37,20,"NE",99,"Rain",58],["14",37,20,"NE",99,"Rain",58],["15",37,25,"NE",100,"Rain",58],["16",37,25,"NE",100,"Rain",58],["17",37,25,"NE",100,"Rain",58],["18",37,30,"NE",100,"Rain",58],["19",37,30,"NE",100,"Rain",58],["20",37,30,"NE",100,"Rain",58],["21",37,30,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"straightback-mtn","name":"Straightback Mountain","region":"belknap","belknap12":1,"elevFt":1890,"lat":43.5194,"lon":-71.2735,"town":"Alton, NH","distMi":5.8,"gainFt":1550,"estHrs":3.5,"diff":"Moderate","treeline":0,"exposure":"Wooded ridge & ledges","aspect":"North–East","exposedDeg":45,"logistics":["Free Lot","Fills Early"],"trailhead":"Mt. Major / Alton Mtn Rd","note":"Great ridge partner to Mt. Major via Quarry & North Straightback Link; quieter summit.","wf":1.12,"grid":"GYX 40,45","gElev":791,"gust24":51,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"0 to 15","NE",18,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. Northeast wind 0 to 15 mph, with gusts as high as 25 mph. Chance of precipitation is 20%."],["Monday",1,38,"15 to 25","NE",100,"Rain","Rain. Cloudy, with a high near 38. Northeast wind 15 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Monday Night",0,36,"20 to 30","NE",100,"Rain","Rain. Cloudy, with a low around 36. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,42,"15 to 20","NW",83,"Light Rain","Rain. Mostly cloudy, with a high near 42. Northwest wind 15 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 80%."],["Tuesday Night",0,27,"10 to 20","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 10 to 20 mph, with gusts as high as 35 mph. Little or no snow accumulation expected."],["Wednesday",1,34,"10 to 25","W",10,"Partly Sunny","Partly sunny, with a high near 34. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"15 to 25","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,35,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,0,"",2,"M. Cloudy",58],["23",34,5,"NE",3,"M. Cloudy",58],["00",34,5,"NE",3,"M. Cloudy",58],["01",33,5,"NE",4,"M. Cloudy",58],["02",33,5,"NE",5,"M. Cloudy",58],["03",34,10,"NE",7,"Cloudy",58],["04",34,10,"NE",8,"Cloudy",58],["05",34,15,"NE",18,"Sl. Chc Light Rain",58],["06",35,15,"NE",27,"Chc Light Rain",58],["07",35,15,"NE",37,"Chc Light Rain",58],["08",36,15,"NE",57,"Light Rain Likely",58],["09",36,15,"NE",77,"Light Rain",58],["10",37,15,"NE",97,"Light Rain",58],["11",37,20,"NE",98,"Light Rain",58],["12",37,20,"NE",98,"Light Rain",58],["13",37,20,"NE",99,"Rain",58],["14",37,20,"NE",99,"Rain",58],["15",37,25,"NE",100,"Rain",58],["16",37,25,"NE",100,"Rain",58],["17",37,25,"NE",100,"Rain",58],["18",37,30,"NE",100,"Rain",58],["19",37,30,"NE",100,"Rain",58],["20",37,30,"NE",100,"Rain",58],["21",37,30,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"belknap-mtn","name":"Belknap Mountain","region":"belknap","belknap12":1,"elevFt":2382,"lat":43.5178,"lon":-71.3692,"town":"Gilford, NH","distMi":3.2,"gainFt":1000,"estHrs":2.3,"diff":"Moderate","treeline":0,"exposure":"Fire tower summit","aspect":"360° tower","exposedDeg":null,"logistics":["Free Lot","Winter Gate (Carriage Rd)"],"trailhead":"Carriage Road Lot","note":"Highest point in the Belknap Range; steel fire tower exposed to ridge gusts.","wf":1.25,"grid":"GYX 37,45","gElev":1621,"gust24":52,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 15","E",17,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. East wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 20%."],["Monday",1,36,"15 to 25","NE",100,"Rain And Snow","A chance of rain before 8am, then rain and snow between 8am and 11am, then rain and snow between 11am and noon, then rain and snow between noon and 5pm, then rain and snow. Cloudy, with a high near 36. Northeast wind 15 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"20 to 30","NE",100,"Rain And Snow","Rain and snow before 7pm, then rain and snow between 7pm and 8pm, then rain and snow. Cloudy, with a low around 34. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15 to 20","NW",83,"Light Rain","Rain before noon, then rain and snow likely between noon and 2pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind 15 to 20 mph, with gusts as high as 35 mph. Chance of precipitation is 80%."],["Tuesday Night",0,25,"15 to 20","W",13,"Mostly Cloudy","Mostly cloudy, with a low around 25. West wind 15 to 20 mph, with gusts as high as 35 mph. Little or no snow accumulation expected."],["Wednesday",1,28,"15 to 20","W",11,"Mostly Cloudy","Mostly cloudy, with a high near 28. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,20,"15 to 25","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 20."],["Thursday",1,30,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 30."]],"hr":[["22",34,5,"E",2,"M. Cloudy",58],["23",34,5,"E",3,"M. Cloudy",58],["00",33,10,"E",3,"M. Cloudy",58],["01",33,10,"NE",4,"M. Cloudy",58],["02",33,10,"NE",5,"M. Cloudy",58],["03",34,15,"NE",6,"Cloudy",58],["04",34,15,"NE",8,"Cloudy",58],["05",34,15,"NE",17,"Sl. Chc Light Rain",58],["06",34,15,"NE",26,"Chc Light Rain",58],["07",34,15,"NE",36,"Chc Light Rain",58],["08",35,15,"NE",56,"Rain And Snow Likely",58],["09",35,20,"NE",76,"Rain And Snow",58],["10",35,20,"NE",96,"Rain And Snow",58],["11",35,20,"NE",96,"Rain And Snow",58],["12",34,20,"NE",97,"Rain And Snow",58],["13",34,20,"NE",98,"Rain And Snow",58],["14",34,20,"NE",99,"Rain",58],["15",34,25,"NE",99,"Rain",58],["16",35,25,"NE",100,"Rain And Snow",58],["17",35,25,"NE",100,"Rain And Snow",58],["18",35,30,"NE",100,"Rain And Snow",58],["19",35,30,"NE",100,"Rain And Snow",58],["20",35,30,"NE",100,"Rain And Snow",58],["21",36,30,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"gunstock-mtn","name":"Gunstock Mountain","region":"belknap","belknap12":1,"elevFt":2250,"lat":43.5364,"lon":-71.3752,"town":"Gilford, NH","distMi":4.4,"gainFt":1350,"estHrs":3.0,"diff":"Moderate","treeline":0,"exposure":"Summit ledges & ski area","aspect":"North–East","exposedDeg":30,"logistics":["Free Lot","Ski Area Traffic"],"trailhead":"Gunstock Resort Main Lot","note":"Belknap Range Trail staple with sweeping Lakes Region & White Mtn views.","wf":1.22,"grid":"GYX 36,46","gElev":1237,"gust24":49,"snow48":0.0,"sky":59,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 10","E",16,"Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Cloudy, with a low around 32. East wind 5 to 10 mph. Chance of precipitation is 20%."],["Monday",1,37,"10 to 25","NE",100,"Light Rain","Rain before noon, then rain and snow. Cloudy, with a high near 37. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,35,"15 to 30","NE",100,"Rain And Snow","Rain before 7pm, then rain and snow. Cloudy, with a low around 35. Northeast wind 15 to 30 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,41,"15","NW",84,"Light Rain then Chance Light Snow","Rain before 4pm, then a chance of snow. Mostly cloudy, with a high near 41. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,27,"5 to 15","W",13,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 5 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,33,"10 to 15","W",11,"Mostly Cloudy","Mostly cloudy, with a high near 33. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,35,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,5,"E",2,"M. Cloudy",59],["23",34,5,"E",3,"M. Cloudy",59],["00",34,5,"E",3,"Cloudy",59],["01",33,5,"E",4,"M. Cloudy",59],["02",34,5,"E",5,"M. Cloudy",59],["03",34,5,"NE",6,"Cloudy",59],["04",35,10,"NE",7,"Cloudy",59],["05",35,10,"NE",16,"Sl. Chc Light Rain",59],["06",35,10,"NE",26,"Chc Light Rain",59],["07",35,15,"NE",35,"Chc Light Rain",59],["08",35,15,"NE",55,"Light Rain Likely",59],["09",35,15,"NE",75,"Light Rain",59],["10",36,15,"NE",95,"Light Rain",59],["11",36,15,"NE",95,"Light Rain",59],["12",36,20,"NE",96,"Rain And Snow",59],["13",36,20,"NE",97,"Light Rain",59],["14",36,20,"NE",98,"Light Rain",59],["15",36,25,"NE",99,"Rain",59],["16",36,25,"NE",100,"Rain",59],["17",36,25,"NE",100,"Rain",59],["18",36,25,"NE",100,"Rain",59],["19",36,30,"NE",100,"Rain And Snow",59],["20",36,30,"NE",100,"Rain And Snow",59],["21",36,25,"NE",100,"Rain",59]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"piper-mtn","name":"Piper Mountain","region":"belknap","belknap12":1,"elevFt":2044,"lat":43.505,"lon":-71.361,"town":"Gilford, NH","distMi":4.2,"gainFt":1100,"estHrs":2.8,"diff":"Moderate","treeline":0,"exposure":"Bare south/east ledges","aspect":"South–East","exposedDeg":135,"logistics":["Free Lot","Small Lot"],"trailhead":"Belknap Mtn Rd Lot","note":"Quieter Belknap gem with open ledges linking nicely into the Belknap–Piper loop.","wf":1.18,"grid":"GYX 37,44","gElev":1322,"gust24":53,"snow48":0.0,"sky":57,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 10","NE",17,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. Northeast wind 5 to 10 mph. Chance of precipitation is 20%."],["Monday",1,36,"10 to 25","NE",100,"Rain And Snow","Rain likely before 9am, then rain and snow. Cloudy, with a high near 36. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"20 to 30","NE",100,"Rain And Snow","Rain before 7pm, then rain and snow. Cloudy, with a low around 34. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15","NW",83,"Light Rain","Rain before 2pm, then a chance of rain and snow between 2pm and 3pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"5 to 15","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 5 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,31,"10 to 15","W",10,"Mostly Cloudy","Mostly cloudy, with a high near 31. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,33,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 33."]],"hr":[["22",35,5,"E",2,"M. Cloudy",57],["23",34,5,"E",3,"M. Cloudy",57],["00",34,5,"NE",3,"M. Cloudy",57],["01",33,5,"NE",4,"M. Cloudy",57],["02",33,5,"NE",5,"M. Cloudy",57],["03",34,10,"NE",7,"Cloudy",57],["04",34,10,"NE",8,"Cloudy",57],["05",34,10,"NE",17,"Sl. Chc Light Rain",57],["06",34,10,"NE",27,"Chc Light Rain",57],["07",35,15,"NE",37,"Chc Light Rain",57],["08",35,15,"NE",57,"Light Rain Likely",57],["09",35,15,"NE",76,"Rain And Snow",57],["10",35,15,"NE",96,"Rain And Snow",57],["11",35,20,"NE",97,"Rain And Snow",57],["12",35,20,"NE",97,"Light Rain",57],["13",35,20,"NE",98,"Rain",57],["14",35,20,"NE",99,"Rain",57],["15",35,25,"NE",99,"Rain",57],["16",35,25,"NE",100,"Rain",57],["17",35,25,"NE",100,"Rain",57],["18",35,30,"NE",100,"Rain",57],["19",35,30,"NE",99,"Rain And Snow",57],["20",36,30,"NE",100,"Rain",57],["21",36,30,"NE",100,"Rain",57]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-klem","name":"Mount Klem","region":"belknap","belknap12":1,"elevFt":2001,"lat":43.5124,"lon":-71.3344,"town":"Gilford, NH","distMi":6.1,"gainFt":1100,"estHrs":3.6,"diff":"Moderate","treeline":0,"exposure":"Wooded summit + N ledge","aspect":"North–West","exposedDeg":315,"logistics":["Free Lot","Small Lot (5 cars)"],"trailhead":"Wood Rd / East Gilford Lot","note":"Central Belknap summit near Round Pond; northern lookout has sweeping Winnipesaukee & White Mtn views.","wf":1.12,"grid":"GYX 38,45","gElev":1198,"gust24":51,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,33,"5 to 10","E",17,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 33. East wind 5 to 10 mph. Chance of precipitation is 20%."],["Monday",1,36,"10 to 25","NE",100,"Rain And Snow","A chance of rain before 8am, then rain and snow. Cloudy, with a high near 36. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"15 to 30","NE",100,"Rain And Snow","Rain and snow. Cloudy, with a low around 34. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15","NW",83,"Light Rain then Chance Rain And Snow","Rain before 3pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"10 to 15","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 10 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,30,"10 to 15","W",10,"Partly Sunny","Partly sunny, with a high near 30. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,32,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 32."]],"hr":[["22",35,5,"E",2,"M. Cloudy",58],["23",35,5,"E",3,"M. Cloudy",58],["00",34,5,"E",3,"M. Cloudy",58],["01",34,5,"NE",4,"M. Cloudy",58],["02",34,5,"NE",5,"M. Cloudy",58],["03",35,10,"NE",6,"Cloudy",58],["04",35,10,"NE",8,"Cloudy",58],["05",35,10,"NE",17,"Sl. Chc Light Rain",58],["06",35,10,"NE",27,"Chc Light Rain",58],["07",35,15,"NE",36,"Chc Light Rain",58],["08",35,15,"NE",56,"Rain And Snow Likely",58],["09",35,15,"NE",76,"Rain And Snow",58],["10",35,15,"NE",96,"Rain And Snow",58],["11",35,15,"NE",97,"Rain And Snow",58],["12",35,15,"NE",98,"Light Rain",58],["13",35,20,"NE",98,"Rain",58],["14",35,20,"NE",99,"Rain",58],["15",35,20,"NE",99,"Rain",58],["16",35,25,"NE",100,"Rain And Snow",58],["17",35,25,"NE",100,"Rain And Snow",58],["18",35,25,"NE",100,"Rain And Snow",58],["19",35,30,"NE",100,"Rain And Snow",58],["20",36,25,"NE",100,"Rain",58],["21",36,25,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-mack","name":"Mount Mack","region":"belknap","belknap12":1,"elevFt":1945,"lat":43.5044,"lon":-71.3334,"town":"Gilford, NH","distMi":6.1,"gainFt":1100,"estHrs":3.6,"diff":"Moderate","treeline":0,"exposure":"Tower ridge + SW views","aspect":"South–West","exposedDeg":225,"logistics":["Free Lot","Small Lot (5 cars)"],"trailhead":"Wood Rd / East Gilford Lot","note":"Easy loop partner to Mt. Klem along the Red Klem–Mack Loop; towers & open southern ledges.","wf":1.11,"grid":"GYX 38,44","gElev":1512,"gust24":53,"snow48":0.0,"sky":56,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 10","NE",18,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. Northeast wind 5 to 10 mph, with gusts as high as 25 mph. Chance of precipitation is 20%."],["Monday",1,36,"10 to 25","NE",100,"Rain And Snow","Rain before 11am, then rain and snow. Cloudy, with a high near 36. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"15 to 30","NE",100,"Rain And Snow","Rain before 7pm, then rain and snow. Cloudy, with a low around 34. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15","NW",82,"Light Rain then Chance Rain And Snow","Rain before 3pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"10 to 15","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 10 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,30,"10 to 15","W",10,"Partly Sunny","Partly sunny, with a high near 30. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,32,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 32."]],"hr":[["22",34,5,"E",2,"M. Cloudy",56],["23",34,5,"E",3,"M. Cloudy",56],["00",33,5,"NE",3,"M. Cloudy",56],["01",33,5,"NE",4,"M. Cloudy",56],["02",33,5,"NE",5,"M. Cloudy",56],["03",34,10,"NE",7,"Cloudy",56],["04",34,10,"NE",8,"Cloudy",56],["05",34,10,"NE",18,"Sl. Chc Light Rain",56],["06",34,10,"NE",27,"Chc Light Rain",56],["07",35,15,"NE",37,"Chc Light Rain",56],["08",35,15,"NE",57,"Light Rain Likely",56],["09",35,15,"NE",77,"Light Rain",56],["10",35,15,"NE",97,"Light Rain",56],["11",35,15,"NE",97,"Rain And Snow",56],["12",35,20,"NE",98,"Light Rain",56],["13",35,20,"NE",99,"Rain",56],["14",35,20,"NE",99,"Rain",56],["15",35,25,"NE",99,"Rain",56],["16",35,25,"NE",100,"Rain",56],["17",35,25,"NE",100,"Rain",56],["18",35,30,"NE",100,"Rain",56],["19",35,30,"NE",100,"Rain And Snow",56],["20",35,30,"NE",100,"Rain",56],["21",36,25,"NE",100,"Rain",56]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"west-quarry-mtn","name":"West Quarry Mountain","region":"belknap","belknap12":1,"elevFt":1894,"lat":43.5114,"lon":-71.3131,"town":"Alton, NH","distMi":3.8,"gainFt":950,"estHrs":2.5,"diff":"Moderate","treeline":0,"exposure":"Open quarry ledges","aspect":"North–East","exposedDeg":45,"logistics":["Free Lot","Small Lot"],"trailhead":"Reed Rd / Dave Roberts Quarry Tr","note":"Classic quarry-ridge summit with cliffside viewpoints toward East Quarry & Mt. Major.","wf":1.12,"grid":"GYX 39,45","gElev":1759,"gust24":52,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 15","NE",17,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 32. Northeast wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 20%."],["Monday",1,36,"15 to 25","NE",100,"Rain And Snow","Rain before 11am, then rain and snow. Cloudy, with a high near 36. Northeast wind 15 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"20 to 30","NE",100,"Rain And Snow","Rain and snow. Cloudy, with a low around 34. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15 to 20","NW",83,"Light Rain","Rain before 2pm, then a chance of rain and snow between 2pm and 3pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind 15 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"15 to 20","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 15 to 20 mph, with gusts as high as 35 mph. Little or no snow accumulation expected."],["Wednesday",1,29,"15 to 25","W",10,"Partly Sunny","Partly sunny, with a high near 29. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15 to 25","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,32,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 32."]],"hr":[["22",33,5,"E",2,"M. Cloudy",58],["23",33,5,"E",3,"M. Cloudy",58],["00",33,5,"NE",3,"Cloudy",58],["01",33,10,"NE",4,"M. Cloudy",58],["02",33,10,"NE",5,"M. Cloudy",58],["03",34,10,"NE",7,"Cloudy",58],["04",34,15,"NE",8,"Cloudy",58],["05",34,15,"NE",17,"Sl. Chc Light Rain",58],["06",34,15,"NE",27,"Chc Light Rain",58],["07",34,20,"NE",37,"Chc Light Rain",58],["08",34,20,"NE",57,"Light Rain Likely",58],["09",35,20,"NE",77,"Light Rain",58],["10",35,15,"NE",97,"Light Rain",58],["11",35,20,"NE",97,"Rain And Snow",58],["12",35,20,"NE",98,"Light Rain",58],["13",35,20,"NE",99,"Rain",58],["14",35,20,"NE",99,"Rain",58],["15",35,25,"NE",100,"Rain",58],["16",35,25,"NE",100,"Rain",58],["17",35,25,"NE",100,"Rain",58],["18",35,30,"NE",100,"Rain And Snow",58],["19",35,30,"NE",100,"Rain And Snow",58],["20",35,30,"NE",100,"Rain",58],["21",36,30,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-rand","name":"Mount Rand","region":"belknap","belknap12":1,"elevFt":1883,"lat":43.5132,"lon":-71.3257,"town":"Gilford, NH","distMi":5.2,"gainFt":1150,"estHrs":3.2,"diff":"Moderate","treeline":0,"exposure":"Sheltered wooded ridge","aspect":"North–West","exposedDeg":300,"logistics":["Free Lot","Small Lot"],"trailhead":"Reed Rd / Glidden Rd","note":"Quiet central Belknap peak tucked between Mt. Klem & West Quarry; sheltered in windy weather.","wf":1.08,"grid":"GYX 38,45","gElev":1198,"gust24":51,"snow48":0.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,33,"5 to 10","E",17,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 33. East wind 5 to 10 mph. Chance of precipitation is 20%."],["Monday",1,36,"10 to 25","NE",100,"Rain And Snow","A chance of rain before 8am, then rain and snow. Cloudy, with a high near 36. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"15 to 30","NE",100,"Rain And Snow","Rain and snow. Cloudy, with a low around 34. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,39,"15","NW",83,"Light Rain then Chance Rain And Snow","Rain before 3pm, then a chance of rain and snow. Mostly cloudy, with a high near 39. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"10 to 15","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 10 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,30,"10 to 15","W",10,"Partly Sunny","Partly sunny, with a high near 30. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,32,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 32."]],"hr":[["22",35,5,"E",2,"M. Cloudy",58],["23",35,5,"E",3,"M. Cloudy",58],["00",34,5,"E",3,"M. Cloudy",58],["01",34,5,"NE",4,"M. Cloudy",58],["02",34,5,"NE",5,"M. Cloudy",58],["03",35,10,"NE",6,"Cloudy",58],["04",35,10,"NE",8,"Cloudy",58],["05",35,10,"NE",17,"Sl. Chc Light Rain",58],["06",35,10,"NE",27,"Chc Light Rain",58],["07",35,15,"NE",36,"Chc Light Rain",58],["08",35,15,"NE",56,"Rain And Snow Likely",58],["09",35,15,"NE",76,"Rain And Snow",58],["10",35,15,"NE",96,"Rain And Snow",58],["11",35,15,"NE",97,"Rain And Snow",58],["12",35,15,"NE",98,"Light Rain",58],["13",35,20,"NE",98,"Rain",58],["14",35,20,"NE",99,"Rain",58],["15",35,20,"NE",99,"Rain",58],["16",35,25,"NE",100,"Rain And Snow",58],["17",35,25,"NE",100,"Rain And Snow",58],["18",35,25,"NE",100,"Rain And Snow",58],["19",35,30,"NE",100,"Rain And Snow",58],["20",36,25,"NE",100,"Rain",58],["21",36,25,"NE",100,"Rain",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-rowe","name":"Mount Rowe","region":"belknap","belknap12":1,"elevFt":1690,"lat":43.5451,"lon":-71.3702,"town":"Gilford, NH","distMi":2.8,"gainFt":850,"estHrs":2.0,"diff":"Easy–Moderate","treeline":0,"exposure":"Sheltered summit / viewpoints","aspect":"Wooded ridge","exposedDeg":340,"logistics":["Free Lot","Ski Area Traffic"],"trailhead":"Gunstock Resort Main Lot","note":"Northern gateway to the Belknap Range Trail; sheltered pitch on windy days.","wf":1.08,"grid":"GYX 36,46","gElev":1237,"gust24":49,"snow48":0.0,"sky":59,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 10","E",16,"Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Cloudy, with a low around 32. East wind 5 to 10 mph. Chance of precipitation is 20%."],["Monday",1,37,"10 to 25","NE",100,"Light Rain","Rain before noon, then rain and snow. Cloudy, with a high near 37. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,35,"15 to 30","NE",100,"Rain And Snow","Rain before 7pm, then rain and snow. Cloudy, with a low around 35. Northeast wind 15 to 30 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,41,"15","NW",84,"Light Rain then Chance Light Snow","Rain before 4pm, then a chance of snow. Mostly cloudy, with a high near 41. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,27,"5 to 15","W",13,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 5 to 15 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,33,"10 to 15","W",11,"Mostly Cloudy","Mostly cloudy, with a high near 33. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,35,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,5,"E",2,"M. Cloudy",59],["23",34,5,"E",3,"M. Cloudy",59],["00",34,5,"E",3,"Cloudy",59],["01",33,5,"E",4,"M. Cloudy",59],["02",34,5,"E",5,"M. Cloudy",59],["03",34,5,"NE",6,"Cloudy",59],["04",35,10,"NE",7,"Cloudy",59],["05",35,10,"NE",16,"Sl. Chc Light Rain",59],["06",35,10,"NE",26,"Chc Light Rain",59],["07",35,15,"NE",35,"Chc Light Rain",59],["08",35,15,"NE",55,"Light Rain Likely",59],["09",35,15,"NE",75,"Light Rain",59],["10",36,15,"NE",95,"Light Rain",59],["11",36,15,"NE",95,"Light Rain",59],["12",36,20,"NE",96,"Rain And Snow",59],["13",36,20,"NE",97,"Light Rain",59],["14",36,20,"NE",98,"Light Rain",59],["15",36,25,"NE",99,"Rain",59],["16",36,25,"NE",100,"Rain",59],["17",36,25,"NE",100,"Rain",59],["18",36,25,"NE",100,"Rain",59],["19",36,30,"NE",100,"Rain And Snow",59],["20",36,30,"NE",100,"Rain And Snow",59],["21",36,25,"NE",100,"Rain",59]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-anna","name":"Mount Anna","region":"belknap","belknap12":1,"elevFt":1670,"lat":43.5049,"lon":-71.3174,"town":"Gilmanton, NH","distMi":3.8,"gainFt":850,"estHrs":2.4,"diff":"Easy–Moderate","treeline":0,"exposure":"Wooded knob + marsh pond","aspect":"South–East","exposedDeg":150,"logistics":["Free Lot","Rough Dirt Rd"],"trailhead":"Alton Mountain Rd End","note":"Uncrowded eastern Belknap summit linked by the Red Trail near a scenic pond & cave spur.","wf":1.07,"grid":"GYX 39,44","gElev":1158,"gust24":52,"snow48":0.0,"sky":56,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,33,"0 to 10","NE",18,"Mostly Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Mostly cloudy, with a low around 33. Northeast wind 0 to 10 mph. Chance of precipitation is 20%."],["Monday",1,37,"10 to 25","NE",100,"Rain","Rain. Cloudy, with a high near 37. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,34,"15 to 30","NE",100,"Rain","Rain. Cloudy, with a low around 34. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,41,"15","NW",82,"Light Rain","Rain. Mostly cloudy, with a high near 41. Northwest wind around 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,27,"5 to 15","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 5 to 15 mph, with gusts as high as 25 mph."],["Wednesday",1,32,"10 to 15","W",10,"Partly Sunny","Partly sunny, with a high near 32. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,34,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 34."]],"hr":[["22",34,0,"",2,"M. Cloudy",56],["23",34,5,"NE",3,"M. Cloudy",56],["00",34,5,"NE",4,"Cloudy",56],["01",34,5,"NE",4,"M. Cloudy",56],["02",34,5,"NE",6,"M. Cloudy",56],["03",35,5,"NE",7,"Cloudy",56],["04",35,10,"NE",8,"Cloudy",56],["05",35,10,"NE",18,"Sl. Chc Light Rain",56],["06",35,10,"NE",28,"Chc Light Rain",56],["07",35,10,"NE",37,"Chc Light Rain",56],["08",35,15,"NE",57,"Light Rain Likely",56],["09",35,15,"NE",77,"Light Rain",56],["10",36,15,"NE",97,"Light Rain",56],["11",36,15,"NE",98,"Light Rain",56],["12",36,20,"NE",98,"Light Rain",56],["13",36,20,"NE",99,"Rain",56],["14",36,20,"NE",99,"Rain",56],["15",35,20,"NE",100,"Rain",56],["16",35,25,"NE",100,"Rain",56],["17",35,25,"NE",100,"Rain",56],["18",35,25,"NE",100,"Rain",56],["19",35,30,"NE",100,"Rain",56],["20",36,25,"NE",100,"Rain",56],["21",36,25,"NE",100,"Rain",56]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"whiteface-mtn","name":"Whiteface Mountain (Belknap)","region":"belknap","belknap12":1,"elevFt":1664,"lat":43.4883,"lon":-71.3864,"town":"Gilford, NH","distMi":2.9,"gainFt":685,"estHrs":2.0,"diff":"Easy–Moderate","treeline":0,"exposure":"Open western ledge","aspect":"West–North","exposedDeg":285,"logistics":["Free Lot","Roadside Parking"],"trailhead":"Belknap Mtn Rd End (Blue)","note":"Southwestern anchor of the Belknap 12; wide trail with great west views toward Piper Mtn.","wf":1.1,"grid":"GYX 36,43","gElev":869,"gust24":53,"snow48":0.0,"sky":56,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,33,"0 to 10","NE",18,"Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Cloudy, with a low around 33. Northeast wind 0 to 10 mph. Chance of precipitation is 20%."],["Monday",1,38,"10 to 25","NE",100,"Rain","Rain. Cloudy, with a high near 38. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,36,"15 to 30","NE",100,"Rain","Rain. Cloudy, with a low around 36. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,41,"10 to 15","NW",82,"Light Rain then Chance Light Snow","Rain before 4pm, then a chance of snow. Mostly cloudy, with a high near 41. Northwest wind 10 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"5 to 10","W",12,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 5 to 10 mph, with gusts as high as 25 mph. Little or no snow accumulation expected."],["Wednesday",1,33,"10 to 15","W",10,"Mostly Cloudy","Mostly cloudy, with a high near 33. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,21,"15","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 21."],["Thursday",1,35,"10","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,0,"",2,"M. Cloudy",56],["23",35,0,"",3,"M. Cloudy",56],["00",34,5,"NE",4,"M. Cloudy",56],["01",34,5,"NE",4,"M. Cloudy",56],["02",34,5,"NE",6,"M. Cloudy",56],["03",35,5,"NE",7,"Cloudy",56],["04",35,5,"NE",8,"Cloudy",56],["05",35,10,"NE",18,"Sl. Chc Light Rain",56],["06",35,10,"NE",28,"Chc Light Rain",56],["07",36,10,"NE",37,"Chc Light Rain",56],["08",36,15,"NE",57,"Light Rain Likely",56],["09",36,15,"NE",76,"Light Rain",56],["10",36,15,"NE",96,"Light Rain",56],["11",36,15,"NE",97,"Light Rain",56],["12",36,20,"NE",97,"Light Rain",56],["13",36,20,"NE",98,"Rain",56],["14",36,20,"NE",99,"Rain",56],["15",37,20,"NE",99,"Rain",56],["16",37,25,"NE",100,"Rain",56],["17",37,25,"NE",100,"Rain",56],["18",37,25,"NE",99,"Rain",56],["19",37,30,"NE",99,"Rain",56],["20",37,25,"NE",99,"Rain",56],["21",37,25,"NE",100,"Rain",56]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"lockes-hill","name":"Lockes Hill","region":"belknap","belknap12":0,"elevFt":1056,"lat":43.5836,"lon":-71.3794,"town":"Gilford, NH","distMi":1.9,"gainFt":470,"estHrs":1.2,"diff":"Easy","treeline":0,"exposure":"Low lakefront ledges","aspect":"North–West","exposedDeg":320,"logistics":["Free Lot","Bonus Peak"],"trailhead":"NH-11 Kimball Wildlife Lot","note":"Short Lakes Region loop overlooking Winnipesaukee. Stay on public conservation trails (castle parcel is private/posted).","wf":1.02,"grid":"GYX 36,48","gElev":505,"gust24":53,"snow48":0.0,"sky":64,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"5 to 15","E",16,"Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Cloudy, with a low around 32. East wind 5 to 15 mph, with gusts as high as 25 mph. Chance of precipitation is 20%."],["Monday",1,39,"15 to 35","NE",100,"Rain","Rain. Cloudy, with a high near 39. Northeast wind 15 to 35 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,37,"20 to 40","NE",100,"Rain","Rain. Cloudy, with a low around 37. Northeast wind 20 to 40 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,41,"15 to 20","NW",85,"Light Rain then Chance Light Snow","Rain before 4pm, then a chance of snow. Mostly cloudy, with a high near 41. Northwest wind 15 to 20 mph, with gusts as high as 35 mph. Chance of precipitation is 90%."],["Tuesday Night",0,27,"10 to 20","W",13,"Mostly Cloudy","Mostly cloudy, with a low around 27. West wind 10 to 20 mph, with gusts as high as 35 mph. Little or no snow accumulation expected."],["Wednesday",1,33,"15 to 20","W",11,"Mostly Cloudy","Mostly cloudy, with a high near 33. Little or no snow accumulation expected."],["Wednesday Night",0,22,"20 to 25","W",15,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow between 10pm and 11pm. Mostly cloudy, with a low around 22."],["Thursday",1,35,"15 to 20","W",0,"Mostly Sunny","Mostly sunny, with a high near 35."]],"hr":[["22",35,5,"E",2,"Cloudy",64],["23",34,5,"E",3,"M. Cloudy",64],["00",34,5,"E",3,"Cloudy",64],["01",33,5,"E",4,"M. Cloudy",64],["02",33,5,"E",5,"Cloudy",64],["03",33,10,"NE",6,"Cloudy",64],["04",33,10,"NE",7,"Cloudy",64],["05",34,15,"NE",16,"Sl. Chc Light Rain",64],["06",35,15,"NE",24,"Sl. Chc Light Rain",64],["07",36,15,"NE",33,"Chc Light Rain",64],["08",36,15,"NE",53,"Chc Light Rain",64],["09",37,20,"NE",73,"Light Rain Likely",64],["10",37,20,"NE",93,"Light Rain",64],["11",37,25,"NE",94,"Light Rain",64],["12",37,25,"NE",95,"Light Rain",64],["13",37,25,"NE",97,"Rain",64],["14",37,30,"NE",98,"Rain",64],["15",37,30,"NE",99,"Rain",64],["16",38,30,"NE",100,"Rain",64],["17",38,35,"NE",100,"Rain",64],["18",38,35,"NE",100,"Rain",64],["19",38,40,"NE",100,"Rain",64],["20",38,35,"NE",100,"Rain",64],["21",38,35,"NE",100,"Rain",64]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"laconia","name":"Laconia (Valley Base)","region":"belknap","belknap12":0,"elevFt":545,"lat":43.5279,"lon":-71.4703,"town":"Laconia, NH","distMi":0,"gainFt":0,"estHrs":0,"diff":"Town Base","treeline":0,"exposure":"Lakes Region valley","aspect":"Valley floor","exposedDeg":null,"logistics":["Town Base"],"trailhead":"Downtown Laconia","note":"Town baseline conditions (KLCI reference) to compare against summit lapse rate.","wf":1.0,"grid":"GYX 33,45","gElev":518,"gust24":47,"snow48":0.0,"sky":61,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,32,"0 to 5","NE",16,"Cloudy then Slight Chance Light Rain","A slight chance of rain after 5am. Cloudy, with a low around 32. Northeast wind 0 to 5 mph. Chance of precipitation is 20%."],["Monday",1,39,"5 to 20","NE",100,"Light Rain","Rain. Cloudy, with a high near 39. Northeast wind 5 to 20 mph, with gusts as high as 45 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."],["Monday Night",0,36,"10 to 25","NE",100,"Light Rain","Rain. Cloudy, with a low around 36. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New rainfall amounts between 1 and 2 inches possible."],["Tuesday",1,42,"10","NW",84,"Light Rain","Rain. Mostly cloudy, with a high near 42. Northwest wind around 10 mph, with gusts as high as 25 mph. Chance of precipitation is 80%."],["Tuesday Night",0,26,"0 to 5","W",13,"Mostly Cloudy","Mostly cloudy, with a low around 26. West wind 0 to 5 mph. Little or no snow accumulation expected."],["Wednesday",1,34,"5 to 10","W",11,"Mostly Cloudy","Mostly cloudy, with a high near 34. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,22,"5 to 10","W",1,"Mostly Cloudy","Mostly cloudy, with a low around 22."],["Thursday",1,36,"5 to 10","W",0,"Mostly Sunny","Mostly sunny, with a high near 36."]],"hr":[["22",34,0,"",2,"M. Cloudy",61],["23",34,0,"",3,"M. Cloudy",61],["00",33,0,"",3,"Cloudy",61],["01",33,0,"",4,"M. Cloudy",61],["02",33,0,"",5,"Cloudy",61],["03",33,0,"",6,"M. Cloudy",61],["04",33,5,"NE",7,"Cloudy",61],["05",34,5,"NE",16,"Sl. Chc Light Rain",61],["06",35,5,"NE",25,"Chc Light Rain",61],["07",36,5,"NE",34,"Chc Light Rain",61],["08",36,10,"NE",54,"Chc Light Rain",61],["09",37,10,"NE",74,"Light Rain Likely",61],["10",37,15,"NE",94,"Light Rain",61],["11",37,15,"NE",94,"Light Rain",61],["12",38,15,"NE",95,"Light Rain",61],["13",38,15,"NE",96,"Light Rain",61],["14",38,20,"NE",97,"Light Rain",61],["15",38,20,"NE",99,"Light Rain",61],["16",38,20,"NE",100,"Light Rain",61],["17",38,20,"NE",100,"Light Rain",61],["18",38,20,"NE",99,"Light Rain",61],["19",38,25,"NE",99,"Light Rain",61],["20",37,20,"NE",99,"Light Rain",61],["21",37,20,"NE",100,"Light Rain",61]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-washington","name":"Mount Washington","region":"whites","belknap12":0,"elevFt":6288,"lat":44.2706,"lon":-71.3033,"town":"Sargent's Purchase, NH","distMi":8.2,"gainFt":4240,"estHrs":7.5,"diff":"Extreme","treeline":1,"exposure":"Severe alpine cone","aspect":"360° alpine","exposedDeg":null,"logistics":["Winter Gate (Auto Rd)","WMNF / AMC Lot","Avy Zone"],"trailhead":"Pinkham Notch / Tuckerman","note":"Highest peak in the Northeast; extreme wind chill, rime ice & rapid whiteouts.","wf":1.9,"grid":"GYX 33,80","gElev":5650,"gust24":124,"snow48":16.2,"sky":61,"hasAlert":1,"alertHl":"Winter Weather Advisory issued December 27 at 7:37PM EST until December 29 at 10:00AM EST by NWS Gray ME","per":[["Tonight",0,21,"20 to 25","SE",9,"Cloudy","Cloudy, with a low around 21. Southeast wind 20 to 25 mph, with gusts as high as 35 mph."],["Monday",1,28,"30 to 75","E",97,"Snow","Snow after 7am. Cloudy, with a high near 28. East wind 30 to 75 mph, with gusts as high as 105 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible."],["Monday Night",0,25,"65 to 90","NE",100,"Snow","Snow before 11pm, then snow and a slight chance of sleet between 11pm and 3am, then snow and freezing rain. Cloudy, with a low around 25. Northeast wind 65 to 90 mph, with gusts as high as 125 mph. Chance of precipitation is 100%. New snow accumulation of 11 to 17 inches possible. New ice accumulation of less than half an inch possible."],["Tuesday",1,29,"40 to 60","N",98,"Light Snow","Snow and freezing rain. Cloudy, with a high near 29. Wind chill values as low as -5. North wind 40 to 60 mph, with gusts as high as 90 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible. New ice accumulation of less than half an inch possible."],["Tuesday Night",0,8,"35 to 50","NW",27,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 8. Northwest wind 35 to 50 mph, with gusts as high as 65 mph. Chance of precipitation is 30%. New snow accumulation of around one inch possible. Little or no ice accumulation expected."],["Wednesday",1,13,"35 to 65","NW",50,"Chance Light Snow","A chance of snow. Mostly cloudy, with a high near 13. Chance of precipitation is 50%. New snow accumulation of 1 to 3 inches possible."],["Wednesday Night",0,5,"75 to 85","W",19,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 5. New snow accumulation of less than one inch possible."],["Thursday",1,13,"60 to 85","W",10,"Mostly Cloudy","Mostly cloudy, with a high near 13."]],"hr":[["21",22,20,"S",7,"Cloudy",61],["22",22,20,"S",7,"Cloudy",61],["23",22,25,"S",6,"Cloudy",61],["00",22,25,"SE",5,"Cloudy",61],["01",22,25,"SE",4,"Cloudy",61],["02",22,25,"SE",5,"Cloudy",61],["03",22,25,"SE",5,"Cloudy",61],["04",22,25,"SE",6,"Cloudy",61],["05",23,25,"E",9,"Cloudy",61],["06",24,30,"E",12,"Cloudy",61],["07",25,30,"E",15,"Sl. Chc Light Snow",61],["08",25,30,"E",33,"Chc Light Snow",61],["09",25,35,"E",51,"Chc Light Snow",61],["10",26,35,"E",69,"Light Snow Likely",61],["11",26,40,"E",76,"Light Snow",61],["12",26,45,"NE",81,"Light Snow",61],["13",26,50,"NE",88,"Snow",61],["14",26,55,"NE",91,"Snow",61],["15",26,60,"NE",94,"Snow",61],["16",26,65,"NE",97,"Snow",61],["17",26,75,"NE",95,"Snow",61],["18",27,80,"NE",93,"Snow",61],["19",27,90,"NE",91,"Heavy Snow",61],["20",27,90,"NE",94,"Heavy Snow",61]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-adams","name":"Mount Adams","region":"whites","belknap12":0,"elevFt":5799,"lat":44.3206,"lon":-71.2914,"town":"Low & Burbank's Grant, NH","distMi":8.6,"gainFt":4450,"estHrs":7.8,"diff":"Extreme","treeline":1,"exposure":"Open rocky knife-edge","aspect":"North–West","exposedDeg":310,"logistics":["Free Lot (Appalachia)","Fills Early","Avy Zone"],"trailhead":"Appalachia Lot (US-2)","note":"Brutally exposed Northern Presidential via Air Line or Valley Way.","wf":1.82,"grid":"GYX 33,82","gElev":5197,"gust24":99,"snow48":17.2,"sky":60,"hasAlert":1,"alertHl":"Winter Weather Advisory issued December 27 at 7:37PM EST until December 29 at 10:00AM EST by NWS Gray ME","per":[["Tonight",0,22,"15 to 20","SE",9,"Cloudy","Cloudy, with a low around 22. Southeast wind 15 to 20 mph, with gusts as high as 30 mph."],["Monday",1,29,"25 to 55","E",98,"Snow","A chance of snow between 7am and 9am, then snow and a slight chance of freezing rain. Cloudy, with a high near 29. East wind 25 to 55 mph, with gusts as high as 80 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible."],["Monday Night",0,27,"45 to 70","NE",100,"Snow","Snow before 11pm, then snow and a slight chance of sleet between 11pm and 3am, then snow and freezing rain. Cloudy, with a low around 27. Northeast wind 45 to 70 mph, with gusts as high as 100 mph. Chance of precipitation is 100%. New snow accumulation of 12 to 18 inches possible. Little or no ice accumulation expected."],["Tuesday",1,31,"30 to 45","NW",98,"Light Snow","Snow before 7am, then snow and freezing rain. Cloudy, with a high near 31. Northwest wind 30 to 45 mph, with gusts as high as 60 mph. Chance of precipitation is 100%. New snow accumulation of 2 to 4 inches possible. Little or no ice accumulation expected."],["Tuesday Night",0,11,"25 to 40","W",28,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 11. West wind 25 to 40 mph, with gusts as high as 50 mph. Chance of precipitation is 30%. New snow accumulation of less than one inch possible. Little or no ice accumulation expected."],["Wednesday",1,15,"30 to 50","NW",50,"Chance Light Snow","A chance of snow. Mostly cloudy, with a high near 15. Chance of precipitation is 50%. New snow accumulation of 1 to 2 inches possible."],["Wednesday Night",0,5,"55 to 65","W",19,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 5. New snow accumulation of less than one inch possible."],["Thursday",1,15,"40 to 60","W",10,"Mostly Cloudy","Mostly cloudy, with a high near 15."]],"hr":[["22",25,15,"S",8,"Cloudy",60],["23",24,15,"SE",7,"Cloudy",60],["00",24,15,"SE",5,"Cloudy",60],["01",23,20,"SE",4,"Cloudy",60],["02",23,20,"SE",5,"Cloudy",60],["03",24,20,"SE",6,"Cloudy",60],["04",24,20,"E",6,"Cloudy",60],["05",25,20,"E",9,"Cloudy",60],["06",26,25,"E",12,"Cloudy",60],["07",26,25,"E",15,"Sl. Chc Light Snow",60],["08",27,25,"E",31,"Chc Light Snow",60],["09",27,25,"E",48,"Chc Light Snow",60],["10",27,30,"E",64,"Light Snow Likely",60],["11",27,30,"E",72,"Light Snow Likely",60],["12",27,35,"E",79,"Light Snow",60],["13",27,35,"E",88,"Snow",60],["14",28,40,"E",91,"Snow",60],["15",28,45,"E",94,"Snow",60],["16",28,50,"E",98,"Snow",60],["17",28,55,"E",96,"Snow",60],["18",28,65,"NE",94,"Snow",60],["19",28,70,"NE",92,"Heavy Snow",60],["20",28,70,"NE",94,"Heavy Snow",60],["21",28,70,"NE",97,"Heavy Snow",60]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-jefferson","name":"Mount Jefferson","region":"whites","belknap12":0,"elevFt":5716,"lat":44.3043,"lon":-71.3168,"town":"Thompson & Meserve's, NH","distMi":5.0,"gainFt":2700,"estHrs":5.0,"diff":"Strenuous","treeline":1,"exposure":"Exposed ridge scramble","aspect":"West–NW","exposedDeg":290,"logistics":["Winter Gate (Jefferson Notch)","WMNF Pass"],"trailhead":"Caps Ridge (seasonal gate)","note":"Jefferson Notch Rd closes seasonally in winter — approach via Appalachia/Jewell instead.","wf":1.78,"grid":"GYX 32,81","gElev":5299,"gust24":99,"snow48":15.6,"sky":59,"hasAlert":1,"alertHl":"Winter Weather Advisory issued December 27 at 7:37PM EST until December 29 at 10:00AM EST by NWS Gray ME","per":[["Tonight",0,24,"20","SE",9,"Cloudy","Cloudy, with a low around 24. Southeast wind around 20 mph, with gusts as high as 30 mph."],["Monday",1,29,"25 to 60","E",97,"Snow","Snow after 7am. Cloudy, with a high near 29. East wind 25 to 60 mph, with gusts as high as 80 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible."],["Monday Night",0,26,"50 to 70","NE",100,"Snow","Snow before 11pm, then snow and a slight chance of sleet between 11pm and 3am, then snow and a slight chance of freezing rain. Cloudy, with a low around 26. Northeast wind 50 to 70 mph, with gusts as high as 100 mph. Chance of precipitation is 100%. New snow accumulation of 11 to 17 inches possible. Little or no ice accumulation expected."],["Tuesday",1,30,"30 to 45","NW",98,"Light Snow","Snow and freezing rain. Cloudy, with a high near 30. Northwest wind 30 to 45 mph, with gusts as high as 65 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible. Little or no ice accumulation expected."],["Tuesday Night",0,11,"25 to 35","W",30,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 11. West wind 25 to 35 mph, with gusts as high as 50 mph. Chance of precipitation is 30%. New snow accumulation of 1 to 2 inches possible. Little or no ice accumulation expected."],["Wednesday",1,15,"30 to 45","NW",52,"Chance Light Snow","A chance of snow. Mostly cloudy, with a high near 15. Chance of precipitation is 50%. New snow accumulation of 1 to 3 inches possible."],["Wednesday Night",0,7,"50 to 55","W",21,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 7. New snow accumulation of less than one inch possible."],["Thursday",1,15,"35 to 50","W",10,"Mostly Cloudy","Mostly cloudy, with a high near 15."]],"hr":[["22",25,20,"S",7,"Cloudy",59],["23",25,20,"SE",6,"Cloudy",59],["00",25,20,"SE",5,"Cloudy",59],["01",25,20,"SE",4,"Cloudy",59],["02",25,20,"SE",5,"Cloudy",59],["03",25,20,"SE",5,"Cloudy",59],["04",25,20,"E",6,"Cloudy",59],["05",26,20,"E",9,"Cloudy",59],["06",26,25,"E",12,"Cloudy",59],["07",27,25,"E",15,"Sl. Chc Light Snow",59],["08",27,25,"E",31,"Chc Light Snow",59],["09",26,30,"E",48,"Chc Light Snow",59],["10",26,30,"E",65,"Light Snow Likely",59],["11",27,30,"E",73,"Light Snow Likely",59],["12",27,35,"E",79,"Light Snow",59],["13",27,40,"E",88,"Snow",59],["14",27,45,"E",91,"Snow",59],["15",28,45,"E",94,"Snow",59],["16",28,50,"E",97,"Snow",59],["17",28,60,"E",95,"Snow",59],["18",27,65,"E",93,"Snow",59],["19",27,70,"E",91,"Heavy Snow",59],["20",27,70,"E",94,"Heavy Snow",59],["21",28,70,"NE",97,"Heavy Snow",59]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-lafayette","name":"Mount Lafayette","region":"whites","belknap12":0,"elevFt":5249,"lat":44.1608,"lon":-71.6444,"town":"Franconia, NH","distMi":8.9,"gainFt":3850,"estHrs":7.0,"diff":"Strenuous","treeline":1,"exposure":"Franconia Ridge knife-edge","aspect":"West–NW","exposedDeg":285,"logistics":["Free Lot (I-93)","Fills Early"],"trailhead":"Falling Waters / Old Bridle","note":"Iconic 1.7 mi alpine ridge walk with zero windbreak between Little Haystack & Lafayette.","wf":1.7,"grid":"GYX 23,73","gElev":3579,"gust24":63,"snow48":5.0,"sky":66,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,26,"10","SE",9,"Cloudy","Cloudy, with a low around 26. Southeast wind around 10 mph."],["Monday",1,32,"10 to 30","E",98,"Light Snow","Snow between 8am and 2pm, then snow and a slight chance of freezing rain. Cloudy, with a high near 32. East wind 10 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible. Little or no ice accumulation expected."],["Monday Night",0,29,"25 to 35","NE",100,"Slight Chance Sleet","Snow before 10pm, then rain and snow between 10pm and 11pm, then a slight chance of sleet and rain and snow between 11pm and midnight, then freezing rain and a slight chance of sleet and rain and snow between midnight and 4am, then rain and snow between 4am and 5am, then freezing rain and rain and snow. Cloudy, with a low around 29. Northeast wind 25 to 35 mph, with gusts as high as 65 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible. Little or no ice accumulation expected."],["Tuesday",1,30,"15 to 20","NW",96,"Light Snow","Snow before 7am, then snow and freezing rain. Cloudy, with a high near 30. Northwest wind 15 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 100%. New snow accumulation of around one inch possible. Little or no ice accumulation expected."],["Tuesday Night",0,16,"10 to 15","NW",30,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 16. Northwest wind 10 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 30%. New snow accumulation of 1 to 2 inches possible."],["Wednesday",1,19,"15 to 20","NW",52,"Chance Light Snow","A chance of snow. Cloudy, with a high near 19. Chance of precipitation is 50%. New snow accumulation of 1 to 3 inches possible."],["Wednesday Night",0,11,"20 to 30","NW",20,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 11. New snow accumulation of less than one inch possible."],["Thursday",1,20,"15 to 25","NW",10,"Mostly Cloudy","Mostly cloudy, with a high near 20."]],"hr":[["21",28,10,"SE",9,"Cloudy",66],["22",28,10,"SE",8,"Cloudy",66],["23",28,10,"SE",7,"Cloudy",66],["00",27,10,"SE",5,"Cloudy",66],["01",27,10,"SE",4,"Cloudy",66],["02",27,10,"SE",4,"Cloudy",66],["03",27,10,"SE",5,"Cloudy",66],["04",27,10,"SE",6,"Cloudy",66],["05",28,10,"SE",9,"M. Cloudy",66],["06",29,10,"SE",11,"Cloudy",66],["07",30,10,"E",14,"Cloudy",66],["08",30,15,"E",32,"Chc Light Snow",66],["09",30,15,"E",49,"Chc Light Snow",66],["10",30,15,"E",66,"Light Snow Likely",66],["11",30,15,"E",72,"Light Snow Likely",66],["12",30,15,"E",77,"Light Snow",66],["13",30,20,"E",83,"Light Snow",66],["14",31,20,"E",88,"Light Snow",66],["15",31,25,"E",92,"Light Snow",66],["16",31,30,"E",98,"Light Snow",66],["17",31,30,"E",95,"Light Snow",66],["18",31,35,"NE",93,"Light Snow",66],["19",31,35,"NE",91,"Light Snow",66],["20",31,35,"NE",94,"Light Snow",66]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-moosilauke","name":"Mount Moosilauke","region":"whites","belknap12":0,"elevFt":4802,"lat":44.0244,"lon":-71.8309,"town":"Benton, NH","distMi":7.4,"gainFt":2500,"estHrs":5.2,"diff":"Strenuous","treeline":1,"exposure":"Bald alpine dome","aspect":"West–SW","exposedDeg":255,"logistics":["Free Lot","Winter Gate (Ravine Lodge Rd)"],"trailhead":"Gorge Brook / Ravine Lodge","note":"Massive treeless summit cone; Ravine Lodge Rd gated in winter adds ~1.4 mi each way.","wf":1.6,"grid":"GYX 17,65","gElev":3517,"gust24":43,"snow48":3.0,"sky":70,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,26,"10","E",10,"Cloudy","Cloudy, with a low around 26. East wind around 10 mph."],["Monday",1,34,"10 to 25","E",97,"Light Snow","Snow likely between 7am and 11am, then snow and a slight chance of freezing rain between 11am and 2pm, then a slight chance of freezing rain and rain and snow between 2pm and 5pm, then freezing rain and rain and snow. Cloudy, with a high near 34. East wind 10 to 25 mph, with gusts as high as 35 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 2 inches possible. Little or no ice accumulation expected."],["Monday Night",0,29,"25 to 30","NE",97,"Freezing Rain","Freezing rain and rain and snow before 1am, then freezing rain and a slight chance of sleet and rain and snow between 1am and 3am, then rain and snow between 3am and 5am, then freezing rain and rain and snow. Cloudy, with a low around 29. Northeast wind 25 to 30 mph, with gusts as high as 45 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible. Little or no ice accumulation expected."],["Tuesday",1,30,"15 to 20","NW",95,"Freezing Rain then Light Snow","Freezing rain and a slight chance of snow before 7am, then snow and freezing rain. Cloudy, with a high near 30. Northwest wind 15 to 20 mph, with gusts as high as 30 mph. Chance of precipitation is 100%. New snow accumulation of around one inch possible. Little or no ice accumulation expected."],["Tuesday Night",0,16,"15","NW",24,"Slight Chance Light Snow","A slight chance of snow. Mostly cloudy, with a low around 16. Northwest wind around 15 mph. New snow accumulation of less than one inch possible."],["Wednesday",1,18,"15 to 20","NW",42,"Chance Light Snow","A chance of snow before 5pm. Cloudy, with a high near 18. Chance of precipitation is 40%. New snow accumulation of 1 to 2 inches possible."],["Wednesday Night",0,11,"20 to 25","NW",15,"Slight Chance Light Snow","A slight chance of snow between 10pm and 5am. Mostly cloudy, with a low around 11. New snow accumulation of less than half an inch possible."],["Thursday",1,19,"10 to 20","NW",10,"Partly Sunny","Partly sunny, with a high near 19."]],"hr":[["21",27,10,"SE",7,"Cloudy",70],["22",27,10,"E",6,"Cloudy",70],["23",27,10,"E",5,"Cloudy",70],["00",27,10,"E",4,"Cloudy",70],["01",27,10,"E",3,"Cloudy",70],["02",27,10,"E",4,"Cloudy",70],["03",27,10,"E",6,"Cloudy",70],["04",27,10,"E",7,"Cloudy",70],["05",28,10,"E",10,"M. Cloudy",70],["06",29,10,"E",13,"M. Cloudy",70],["07",30,10,"E",16,"Sl. Chc Light Snow",70],["08",30,10,"E",35,"Chc Light Snow",70],["09",31,10,"E",54,"Chc Light Snow",70],["10",31,10,"E",72,"Light Snow Likely",70],["11",31,10,"E",77,"Light Snow",70],["12",31,15,"E",80,"Light Snow",70],["13",31,15,"E",85,"Light Snow",70],["14",32,15,"E",89,"Sl. Chc Freezing Rain",70],["15",32,15,"NE",92,"Sl. Chc Freezing Rain",70],["16",33,20,"NE",97,"Rain And Snow",70],["17",32,25,"NE",95,"Freezing Rain",70],["18",32,25,"NE",94,"Freezing Rain",70],["19",32,30,"NE",92,"Rain And Snow",70],["20",32,30,"NE",94,"Rain And Snow",70]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-pierce","name":"Mount Pierce","region":"whites","belknap12":0,"elevFt":4312,"lat":44.2269,"lon":-71.3658,"town":"Bean's Grant, NH","distMi":6.2,"gainFt":2400,"estHrs":4.5,"diff":"Moderate–Hard","treeline":0,"exposure":"Sheltered Crawford Path","aspect":"West–SW","exposedDeg":245,"logistics":["WMNF Pass / AMC","Fills Early"],"trailhead":"Crawford Notch Depot","note":"Best beginner winter NH 4,000-footer; trees shelter most of the climb to the summit.","wf":1.38,"grid":"GYX 31,77","gElev":3976,"gust24":81,"snow48":8.2,"sky":59,"hasAlert":1,"alertHl":"Winter Weather Advisory issued December 27 at 7:37PM EST until December 29 at 10:00AM EST by NWS Gray ME","per":[["Tonight",0,26,"10 to 15","SE",9,"Cloudy","Cloudy, with a low around 26. Southeast wind 10 to 15 mph, with gusts as high as 30 mph."],["Monday",1,31,"15 to 40","E",97,"Light Snow","Snow after 7am. Cloudy, with a high near 31. East wind 15 to 40 mph, with gusts as high as 70 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 7 inches possible. Little or no ice accumulation expected."],["Monday Night",0,29,"30 to 50","NE",100,"Snow","Snow and freezing rain before 11pm, then snow and a slight chance of sleet between 11pm and midnight, then snow and freezing rain and a slight chance of sleet between midnight and 3am, then freezing rain and rain and snow between 3am and 4am, then freezing rain and rain and snow. Cloudy, with a low around 29. Northeast wind 30 to 50 mph, with gusts as high as 85 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible. New ice accumulation of less than half an inch possible."],["Tuesday",1,31,"20 to 30","N",97,"Freezing Rain then Light Snow","Freezing rain and a slight chance of snow before 8am, then snow and freezing rain. Cloudy, with a high near 31. North wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of around one inch possible. Little or no ice accumulation expected."],["Tuesday Night",0,16,"15 to 25","NW",27,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 16. Northwest wind 15 to 25 mph, with gusts as high as 45 mph. Chance of precipitation is 30%. New snow accumulation of 1 to 2 inches possible."],["Wednesday",1,18,"20 to 35","NW",50,"Chance Light Snow","A chance of snow. Mostly cloudy, with a high near 18. Chance of precipitation is 50%. New snow accumulation of 1 to 3 inches possible."],["Wednesday Night",0,10,"35 to 40","NW",19,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 10. New snow accumulation of less than one inch possible."],["Thursday",1,18,"25 to 35","NW",10,"Mostly Cloudy","Mostly cloudy, with a high near 18."]],"hr":[["22",27,10,"SE",7,"Cloudy",59],["23",27,10,"SE",6,"Cloudy",59],["00",27,10,"SE",4,"Cloudy",59],["01",27,10,"SE",3,"Cloudy",59],["02",27,15,"SE",4,"Cloudy",59],["03",27,15,"E",5,"Cloudy",59],["04",27,15,"E",6,"Cloudy",59],["05",28,15,"E",9,"Cloudy",59],["06",29,15,"E",12,"Cloudy",59],["07",29,15,"E",15,"Sl. Chc Light Snow",59],["08",30,15,"E",33,"Chc Light Snow",59],["09",30,15,"E",50,"Chc Light Snow",59],["10",30,20,"E",68,"Light Snow Likely",59],["11",30,20,"E",75,"Light Snow",59],["12",30,20,"E",81,"Light Snow",59],["13",30,25,"E",88,"Light Snow",59],["14",30,30,"E",91,"Light Snow",59],["15",30,30,"E",94,"Light Snow",59],["16",30,35,"E",97,"Light Snow",59],["17",30,40,"E",95,"Light Snow",59],["18",30,45,"NE",93,"Light Snow",59],["19",30,45,"NE",91,"Snow",59],["20",30,45,"NE",94,"Light Snow",59],["21",30,45,"NE",97,"Snow",59]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-chocorua","name":"Mount Chocorua","region":"whites","belknap12":0,"elevFt":3490,"lat":43.9541,"lon":-71.2731,"town":"Albany, NH","distMi":8.7,"gainFt":2300,"estHrs":5.5,"diff":"Moderate–Hard","treeline":0,"exposure":"Bare granite horn","aspect":"360° ledge","exposedDeg":null,"logistics":["WMNF Pass","Fills Early"],"trailhead":"Piper Trail (NH-16)","note":"Famous 52 With a View granite horn; final cone gets icy and windy fast.","wf":1.35,"grid":"GYX 36,65","gElev":2503,"gust24":51,"snow48":5.0,"sky":58,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,30,"5 to 10","NE",12,"Cloudy","Cloudy, with a low around 30. Northeast wind 5 to 10 mph."],["Monday",1,33,"10 to 25","NE",99,"Rain And Snow","A chance of snow before 9am, then rain and snow. Cloudy, with a high near 33. Northeast wind 10 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible."],["Monday Night",0,31,"20 to 30","NE",100,"Slight Chance Sleet","Rain and snow before 11pm, then a slight chance of sleet and rain and snow between 11pm and midnight, then sleet and rain and snow between midnight and 1am, then a slight chance of sleet and rain and snow between 1am and 2am, then rain and snow. Cloudy, with a low around 31. Northeast wind 20 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible."],["Tuesday",1,38,"10 to 15","NW",92,"Light Rain","Rain before 1pm, then rain and snow likely. Mostly cloudy, with a high near 38. Northwest wind 10 to 15 mph, with gusts as high as 35 mph. Chance of precipitation is 90%."],["Tuesday Night",0,23,"5 to 10","W",19,"Slight Chance Light Snow","A slight chance of snow. Mostly cloudy, with a low around 23. West wind 5 to 10 mph, with gusts as high as 25 mph. New snow accumulation of less than half an inch possible."],["Wednesday",1,27,"5 to 15","W",18,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow before 11am. Mostly cloudy, with a high near 27. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,17,"15","W",1,"Mostly Cloudy","Mostly cloudy, with a low around 17."],["Thursday",1,28,"10 to 15","W",0,"Mostly Sunny","Mostly sunny, with a high near 28."]],"hr":[["22",32,5,"NE",3,"Cloudy",58],["23",32,5,"NE",3,"Cloudy",58],["00",31,5,"NE",3,"Cloudy",58],["01",31,5,"NE",3,"Cloudy",58],["02",31,5,"NE",4,"Cloudy",58],["03",31,5,"NE",5,"Cloudy",58],["04",31,5,"NE",7,"Cloudy",58],["05",31,10,"NE",12,"Cloudy",58],["06",32,10,"NE",17,"Sl. Chc Light Snow",58],["07",32,15,"NE",22,"Sl. Chc Light Snow",58],["08",32,15,"NE",42,"Chc Light Snow",58],["09",32,15,"NE",63,"Rain And Snow Likely",58],["10",32,15,"NE",84,"Light Snow",58],["11",32,15,"NE",88,"Light Snow",58],["12",32,15,"NE",91,"Rain And Snow",58],["13",32,15,"NE",95,"Light Snow",58],["14",32,15,"NE",96,"Rain And Snow",58],["15",32,20,"NE",97,"Rain And Snow",58],["16",32,20,"NE",99,"Rain And Snow",58],["17",32,25,"NE",99,"Rain And Snow",58],["18",32,25,"NE",99,"Rain And Snow",58],["19",32,30,"NE",100,"Rain And Snow",58],["20",32,30,"NE",100,"Rain And Snow",58],["21",33,30,"NE",100,"Rain And Snow",58]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"mount-willard","name":"Mount Willard","region":"whites","belknap12":0,"elevFt":2865,"lat":44.2052,"lon":-71.4044,"town":"Hart's Location, NH","distMi":3.1,"gainFt":900,"estHrs":2.0,"diff":"Easy–Moderate","treeline":0,"exposure":"Sheltered notch cliff","aspect":"South","exposedDeg":180,"logistics":["WMNF / AMC Lot","Fills Early"],"trailhead":"Crawford Depot (US-302)","note":"High-reward sheltered cliff overlook into Crawford Notch on windy winter days.","wf":1.18,"grid":"GYX 30,76","gElev":1699,"gust24":55,"snow48":4.4,"sky":59,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,29,"5 to 10","SE",9,"Cloudy","Cloudy, with a low around 29. Southeast wind 5 to 10 mph."],["Monday",1,34,"10 to 20","E",97,"Light Snow","Snow between 7am and 3pm, then rain and snow. Cloudy, with a high near 34. East wind 10 to 20 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of 2 to 4 inches possible."],["Monday Night",0,32,"20 to 25","NE",100,"Slight Chance Sleet","Rain and snow before 11pm, then a slight chance of sleet and rain and snow between 11pm and 1am, then sleet and rain and snow between 1am and 4am, then rain and snow. Cloudy, with a low around 32. Northeast wind 20 to 25 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible."],["Tuesday",1,36,"15 to 20","NW",97,"Rain And Snow","Rain before 8am, then rain and snow between 8am and 11am, then rain and snow. Cloudy, with a high near 36. Northwest wind 15 to 20 mph, with gusts as high as 35 mph. Chance of precipitation is 100%. Little or no snow accumulation expected."],["Tuesday Night",0,21,"10 to 20","NW",27,"Chance Light Snow","A chance of snow. Mostly cloudy, with a low around 21. Northwest wind 10 to 20 mph, with gusts as high as 35 mph. Chance of precipitation is 30%. New snow accumulation of around one inch possible."],["Wednesday",1,24,"10 to 25","NW",50,"Chance Light Snow","A chance of snow. Cloudy, with a high near 24. Chance of precipitation is 50%. New snow accumulation of 1 to 3 inches possible."],["Wednesday Night",0,14,"25 to 40","NW",19,"Slight Chance Light Snow","A slight chance of snow before 5am. Mostly cloudy, with a low around 14. New snow accumulation of less than one inch possible."],["Thursday",1,25,"25 to 35","NW",10,"Mostly Cloudy","Mostly cloudy, with a high near 25."]],"hr":[["22",31,5,"SE",7,"Cloudy",59],["23",31,5,"SE",6,"Cloudy",59],["00",30,5,"SE",4,"Cloudy",59],["01",30,5,"SE",3,"Cloudy",59],["02",30,5,"SE",4,"Cloudy",59],["03",30,10,"SE",5,"Cloudy",59],["04",30,10,"E",6,"Cloudy",59],["05",30,10,"E",9,"M. Cloudy",59],["06",30,10,"E",12,"Cloudy",59],["07",31,10,"E",16,"Sl. Chc Light Snow",59],["08",32,15,"E",33,"Chc Light Snow",59],["09",32,15,"E",50,"Chc Light Snow",59],["10",33,15,"E",68,"Light Snow Likely",59],["11",33,15,"E",74,"Light Snow Likely",59],["12",33,15,"E",81,"Light Snow",59],["13",33,15,"E",88,"Light Snow",59],["14",33,20,"E",91,"Light Snow",59],["15",33,20,"E",94,"Rain And Snow",59],["16",33,20,"E",97,"Rain And Snow",59],["17",33,20,"E",95,"Rain And Snow",59],["18",33,20,"NE",93,"Rain And Snow",59],["19",33,25,"NE",91,"Rain And Snow",59],["20",33,25,"NE",94,"Rain And Snow",59],["21",33,25,"NE",97,"Rain And Snow",59]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"flat-mountain-pond","name":"Flat Mountain Pond","region":"whites","belknap12":0,"elevFt":2338,"lat":43.9103,"lon":-71.4553,"town":"Sandwich, NH","distMi":9.2,"gainFt":1360,"estHrs":5.0,"diff":"Moderate","treeline":0,"exposure":"Sheltered pond basin & wilderness trail","aspect":"SW–W","exposedDeg":240,"logistics":["Free Lot (Bennett St)","Seasonal Road"],"trailhead":"Flat Mountain Pond (Bennett St)","note":"Remote Sandwich Range Wilderness pond & lean-to along Whiteface River/Pond Brook. Bennett St dirt access is unplowed in winter; pond sits below surrounding ridges.","wf":1.0,"grid":"GYX 31,62","gElev":2897,"gust24":64,"snow48":3.1,"sky":65,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,29,"5 to 15","NE",12,"Cloudy","Cloudy, with a low around 29. Northeast wind 5 to 15 mph, with gusts as high as 30 mph."],["Monday",1,33,"15 to 30","NE",100,"Rain And Snow","A chance of snow before 9am, then rain and snow. Cloudy, with a high near 33. Northeast wind 15 to 30 mph, with gusts as high as 60 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible."],["Monday Night",0,31,"30 to 35","NE",100,"Slight Chance Sleet","Rain and snow before 8pm, then rain and snow between 8pm and 10pm, then a slight chance of sleet and rain and snow between 10pm and 1am, then a slight chance of sleet and rain and snow. Cloudy, with a low around 31. Northeast wind 30 to 35 mph, with gusts as high as 65 mph. Chance of precipitation is 100%. New snow accumulation of 2 to 4 inches possible. Little or no ice accumulation expected."],["Tuesday",1,37,"15 to 25","NW",90,"Light Rain then Rain And Snow Likely","Rain before 1pm, then rain and snow likely. Mostly cloudy, with a high near 37. Northwest wind 15 to 25 mph, with gusts as high as 45 mph. Chance of precipitation is 90%."],["Tuesday Night",0,22,"10 to 25","W",19,"Slight Chance Light Snow","A slight chance of snow. Mostly cloudy, with a low around 22. West wind 10 to 25 mph, with gusts as high as 40 mph. New snow accumulation of less than half an inch possible."],["Wednesday",1,24,"15 to 30","W",23,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow before noon. Mostly cloudy, with a high near 24. New snow accumulation of less than one inch possible."],["Wednesday Night",0,16,"30 to 35","NW",3,"Mostly Cloudy","Mostly cloudy, with a low around 16."],["Thursday",1,25,"15 to 30","W",0,"Mostly Sunny","Mostly sunny, with a high near 25."]],"hr":[["22",30,5,"E",3,"Cloudy",65],["23",30,5,"E",3,"M. Cloudy",65],["00",30,10,"E",3,"Cloudy",65],["01",30,10,"E",3,"Cloudy",65],["02",30,10,"E",4,"Cloudy",65],["03",30,10,"NE",6,"Cloudy",65],["04",30,15,"NE",7,"Cloudy",65],["05",31,15,"NE",12,"M. Cloudy",65],["06",32,15,"E",16,"Sl. Chc Light Snow",65],["07",32,20,"E",21,"Sl. Chc Light Snow",65],["08",32,20,"E",42,"Chc Light Snow",65],["09",32,20,"NE",63,"Rain And Snow Likely",65],["10",32,25,"NE",83,"Rain And Snow",65],["11",32,20,"NE",87,"Rain And Snow",65],["12",32,20,"NE",90,"Rain And Snow",65],["13",32,20,"NE",93,"Rain And Snow",65],["14",32,25,"NE",95,"Rain And Snow",65],["15",32,25,"NE",97,"Rain And Snow",65],["16",32,30,"NE",100,"Rain And Snow",65],["17",32,30,"NE",99,"Rain And Snow",65],["18",32,35,"NE",99,"Rain And Snow",65],["19",32,35,"NE",99,"Rain And Snow",65],["20",32,35,"NE",99,"Rain And Snow",65],["21",32,35,"NE",100,"Rain And Snow",65]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"slippery-brook","name":"Slippery Brook","region":"whites","belknap12":0,"elevFt":1610,"lat":44.175,"lon":-71.08,"town":"Jackson / Chatham, NH","distMi":8.0,"gainFt":1904,"estHrs":4.5,"diff":"Moderate","treeline":0,"exposure":"Forested brook valley & FR 17","aspect":"S–SW","exposedDeg":210,"logistics":["Free Lot (FR 17)","Winter Gate"],"trailhead":"Slippery Brook / Town Hall Rd (FR 17)","note":"Quiet corridor off Town Hall Rd (FR 17, Jackson/Chatham) past Mountain Pond toward Eastman Mtn (2,939 ft) & S. Baldface. Gate closed/unplowed in winter; TH GPS approx. near Mountain Pond.","wf":1.0,"grid":"GYX 41,76","gElev":1657,"gust24":48,"snow48":4.0,"sky":56,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,30,"0 to 5","NE",11,"Cloudy","Cloudy, with a low around 30. Northeast wind 0 to 5 mph."],["Monday",1,34,"5 to 20","NE",94,"Slight Chance Sleet","Snow likely before 10am, then rain and snow between 10am and 5pm, then a slight chance of sleet and rain and snow. Cloudy, with a high near 34. Northeast wind 5 to 20 mph, with gusts as high as 45 mph. Chance of precipitation is 90%. New snow accumulation of 2 to 4 inches possible."],["Monday Night",0,32,"15 to 25","NE",100,"Slight Chance Sleet","Rain and snow before 11pm, then a slight chance of sleet and rain and snow between 11pm and midnight, then sleet and rain and snow. Cloudy, with a low around 32. Northeast wind 15 to 25 mph, with gusts as high as 50 mph. Chance of precipitation is 100%. New snow accumulation of 2 to 4 inches possible."],["Tuesday",1,40,"5 to 15","NW",95,"Light Rain then Chance Light Snow","Rain before 4pm, then a chance of snow. Mostly cloudy, with a high near 40. Northwest wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 100%. Little or no snow accumulation expected."],["Tuesday Night",0,24,"5","W",20,"Slight Chance Light Snow","A slight chance of snow. Mostly cloudy, with a low around 24. West wind around 5 mph. New snow accumulation of less than half an inch possible."],["Wednesday",1,30,"5","W",20,"Slight Chance Light Snow then Mostly Cloudy","A slight chance of snow before noon. Mostly cloudy, with a high near 30. New snow accumulation of less than half an inch possible."],["Wednesday Night",0,17,"5 to 10","W",2,"Mostly Cloudy","Mostly cloudy, with a low around 17."],["Thursday",1,30,"5 to 10","W",0,"Mostly Sunny","Mostly sunny, with a high near 30."]],"hr":[["22",32,0,"",6,"Cloudy",56],["23",32,0,"",5,"Cloudy",56],["00",31,0,"",4,"Cloudy",56],["01",31,0,"",3,"Cloudy",56],["02",31,5,"NE",4,"Cloudy",56],["03",31,5,"NE",6,"Cloudy",56],["04",31,5,"NE",7,"M. Cloudy",56],["05",31,5,"NE",11,"M. Cloudy",56],["06",32,5,"NE",15,"Sl. Chc Light Snow",56],["07",32,5,"NE",19,"Sl. Chc Light Snow",56],["08",32,10,"NE",37,"Chc Light Snow",56],["09",33,10,"NE",55,"Light Snow Likely",56],["10",33,10,"NE",73,"Rain And Snow Likely",56],["11",33,15,"NE",80,"Light Snow",56],["12",33,15,"NE",86,"Rain And Snow",56],["13",33,15,"NE",93,"Rain And Snow",56],["14",33,15,"NE",92,"Rain And Snow",56],["15",33,15,"NE",92,"Rain And Snow",56],["16",33,20,"NE",91,"Rain And Snow",56],["17",33,20,"NE",94,"Sl. Chc Sleet",56],["18",33,20,"NE",97,"Rain And Snow",56],["19",33,25,"NE",99,"Rain And Snow",56],["20",33,25,"NE",100,"Rain And Snow",56],["21",33,25,"NE",100,"Rain And Snow",56]],"upd":"2026-12-28T03:05:59.031816Z"},{"id":"sandwich-mountain-drakes-brook","name":"Sandwich Mountain (Drakes Brook)","region":"whites","belknap12":0,"elevFt":3983,"lat":43.9003,"lon":-71.4982,"town":"Waterville Valley / Sandwich, NH","distMi":8.7,"gainFt":2850,"estHrs":5.5,"diff":"Strenuous","treeline":0,"exposure":"Wooded dome; exposed Jennings ledges","aspect":"NW–N","exposedDeg":330,"logistics":["Free Lot (NH-49)","Stream Crossing"],"trailhead":"Sandwich Mtn / Drakes Brook (NH-49)","note":"Highest NH peak under 4,000 ft (#68 NE100). Classic loop climbs Sandwich Mtn Tr over Noon & Jennings Peaks, returning via Drakes Brook Tr (brook crossing ~0.5 mi from lot rises fast in thaw).","wf":1.25,"grid":"GYX 29,61","gElev":3232,"gust24":63,"snow48":2.7,"sky":66,"hasAlert":1,"alertHl":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","per":[["Tonight",0,28,"5 to 15","E",12,"Cloudy","Cloudy, with a low around 28. East wind 5 to 15 mph, with gusts as high as 30 mph."],["Monday",1,34,"15 to 30","NE",99,"Light Snow","Snow before noon, then rain and snow. Cloudy, with a high near 34. Northeast wind 15 to 30 mph, with gusts as high as 55 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible."],["Monday Night",0,31,"25 to 40","NE",100,"Slight Chance Sleet","Rain and snow before 7pm, then rain and snow between 7pm and 11pm, then a slight chance of sleet and rain and snow between 11pm and 1am, then rain and snow. Cloudy, with a low around 31. Northeast wind 25 to 40 mph, with gusts as high as 65 mph. Chance of precipitation is 100%. New snow accumulation of 1 to 3 inches possible. Little or no ice accumulation expected."],["Tuesday",1,36,"15 to 25","NW",89,"Light Rain then Rain And Snow Likely","Rain before noon, then rain and snow likely. Cloudy, with a high near 36. Northwest wind 15 to 25 mph, with gusts as high as 45 mph. Chance of precipitation is 90%."],["Tuesday Night",0,20,"10 to 20","W",19,"Slight Chance Light Snow","A slight chance of snow. Mostly cloudy, with a low around 20. West wind 10 to 20 mph, with gusts as high as 40 mph. New snow accumulation of less than one inch possible."],["Wednesday",1,22,"15 to 25","NW",25,"Chance Light Snow then Mostly Cloudy","A chance of snow before noon. Mostly cloudy, with a high near 22. Chance of precipitation is 30%. New snow accumulation of less than one inch possible."],["Wednesday Night",0,15,"25 to 30","NW",4,"Mostly Cloudy","Mostly cloudy, with a low around 15. Little or no snow accumulation expected."],["Thursday",1,23,"15 to 25","NW",0,"Mostly Sunny","Mostly sunny, with a high near 23."]],"hr":[["22",30,5,"E",3,"Cloudy",66],["23",30,10,"E",3,"Cloudy",66],["00",29,10,"E",3,"Cloudy",66],["01",29,10,"E",3,"Cloudy",66],["02",29,10,"E",4,"Cloudy",66],["03",30,10,"E",6,"Cloudy",66],["04",30,15,"E",7,"Cloudy",66],["05",31,15,"E",12,"M. Cloudy",66],["06",32,15,"E",16,"Sl. Chc Light Snow",66],["07",33,20,"E",21,"Sl. Chc Light Snow",66],["08",33,20,"E",41,"Chc Light Snow",66],["09",32,20,"E",62,"Light Snow Likely",66],["10",32,20,"E",82,"Light Snow",66],["11",32,20,"E",85,"Light Snow",66],["12",32,20,"NE",88,"Rain And Snow",66],["13",32,20,"NE",92,"Rain And Snow",66],["14",32,25,"NE",94,"Rain And Snow",66],["15",32,25,"NE",97,"Rain And Snow",66],["16",33,30,"NE",99,"Rain And Snow",66],["17",33,30,"NE",99,"Rain And Snow",66],["18",33,35,"NE",99,"Rain And Snow",66],["19",33,40,"NE",99,"Rain And Snow",66],["20",33,40,"NE",99,"Rain And Snow",66],["21",33,40,"NE",99,"Rain And Snow",66]],"upd":"2026-12-28T03:05:59.031816Z"}],"alerts":[{"event":"Flood Watch","severity":"Severe","headline":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","area":"Southern Oxford; Southern Franklin; Southern Somerset; Interior York; Central Interior Cumberland; Androscoggin; Kennebec; Interior Waldo; Coastal York; Coastal Cumberland; Sagadahoc; Lincoln; Knox; Coastal Waldo; Interior Cumberland Highlands; Northern Carroll; Southern Grafton; Southern Carroll; Sullivan; Merrimack; Belknap; Strafford; Cheshire; Eastern Hillsborough; Interior Rockingham; Coastal Rockingham; Western And Central Hillsborough","expires":"2026-12-28T01:30:00-05:00"},{"event":"Wind Advisory","severity":"Moderate","headline":"Wind Advisory issued December 27 at 1:23PM EST until December 29 at 1:00AM EST by NWS Gray ME","area":"Southern Oxford; Southern Franklin; Southern Somerset; Interior York; Central Interior Cumberland; Androscoggin; Kennebec; Interior Waldo; Interior Cumberland Highlands; Northern Carroll; Southern Carroll; Merrimack; Belknap; Western And Central Hillsborough","expires":"2026-12-28T01:30:00-05:00"},{"event":"Winter Weather Advisory","severity":"Moderate","headline":"Winter Weather Advisory issued December 27 at 7:37PM EST until December 29 at 10:00AM EST by NWS Gray ME","area":"Northern Oxford; Northern Franklin; Central Somerset; Northern Coos; Southern Coos","expires":"2026-12-28T03:45:00-05:00"},{"event":"Flood Watch","severity":"Severe","headline":"Flood Watch issued December 27 at 1:25PM EST until December 29 at 1:00PM EST by NWS Gray ME","area":"Northern Grafton","expires":"2026-12-28T01:30:00-05:00"}],"fetchedAt":"2026-12-28T03:05:59.031816Z"};
+    // Canonical peak & forecast snapshot loaded from ./data/peaks.js (generated from ./data/peaks.json)
+    const EMBEDDED_PAYLOAD = (window.HIKE_AID_PEAKS && Array.isArray(window.HIKE_AID_PEAKS.peaks))
+      ? window.HIKE_AID_PEAKS
+      : { peaks: [], alerts: [], fetchedAt: "" };
 
     // Snapshot of Mount Washington Observatory summit reading fetched Dec 27, 2026 11:10 AM EST
     const MWOBS_SNAPSHOT = {
@@ -427,6 +531,10 @@
       mwac: "https://www.mountwashingtonavalanchecenter.org/forecasts/",
       mwacHome: "https://www.mountwashingtonavalanchecenter.org/",
       kgyxRadar: "https://radar.weather.gov/station/kgyx/standard",
+      wmnfAlerts: "https://www.fs.usda.gov/r09/whitemountain/alerts",
+      usgsPemi: "https://waterdata.usgs.gov/monitoring-location/USGS-01076500/",
+      usgsSaco: "https://waterdata.usgs.gov/monitoring-location/USGS-01064500/",
+      hikesafe: "https://www.hikesafe.com/",
       mwobsSms: "603-356-2137"
     };
 
@@ -459,7 +567,20 @@
     };
 
     const LIVE_CACHE_KEY = "hike_aid_live_cache_v3";
+    const CUSTOM_PEAKS_KEY = "hike_aid_custom_peaks_v1";
     const THEME_KEY = "hike_aid_theme_v1";
+    const SUB_REGIONS = [
+      { id: "all", label: "All Areas" },
+      { id: "belknap12", label: "Belknap 12" },
+      { id: "lakes", label: "Lakes / Town" },
+      { id: "presidentials", label: "Presidentials" },
+      { id: "franconia", label: "Franconia" },
+      { id: "sandwich", label: "Sandwich Range" },
+      { id: "baldfaces", label: "Baldfaces / East" },
+      { id: "other-whites", label: "Other Whites" }
+    ];
+    const VALID_SUB_REGIONS = new Set(SUB_REGIONS.map(s => s.id).filter(id => id !== "all"));
+    const VALID_WATER_FILTERS = new Set(["Sawyer OK", "GRAYL Recommended", "Carry Only (Winter)"]);
 
     // ---- Astronomical Sunrise/Sunset (NOAA approximation, accurate ±2 min for NH year-round) ----
     function getEasternOffsetHours(date) {
@@ -650,15 +771,122 @@
       return Object.hasOwn(profs, email) ? { email, name: String(profs[email].name || "Hiker") } : null;
     }
 
+    function makeDefaultPeriods(noteTime) {
+      const names = ["Tonight", "Day 1", "Night 1", "Day 2", "Night 2", "Day 3", "Night 3", "Day 4"];
+      return names.map((n, i) => [n, i % 2 === 1 ? 1 : 0, 32, "5 to 15", "W", 20, "Refresh Live", noteTime || "Offline custom spot — click Refresh Live when online to fetch NWS forecast."]);
+    }
+
+    function sanitizeCustomPeak(raw, existingIds = new Set()) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      const name = String(raw.name || "").trim().slice(0, 80);
+      if (!name) return null;
+      const lat = Number(raw.lat);
+      const lon = Number(raw.lon);
+      const elevFt = Math.round(Number(raw.elevFt));
+      if (!Number.isFinite(lat) || lat < 42.5 || lat > 45.6) return null;
+      if (!Number.isFinite(lon) || lon < -73.0 || lon > -70.0) return null;
+      if (!Number.isFinite(elevFt) || elevFt < 0 || elevFt > 7000) return null;
+      let id = typeof raw.id === "string" ? raw.id.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-") : "";
+      if (!id || BANNED_KEYS.has(id) || !id.startsWith("custom-")) {
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36) || "spot";
+        id = `custom-${slug}`;
+      }
+      if (existingIds.has(id)) return null;
+      const region = raw.region === "belknap" ? "belknap" : "whites";
+      const subRegion = VALID_SUB_REGIONS.has(raw.subRegion) ? raw.subRegion : (region === "belknap" ? "lakes" : "other-whites");
+      const distMi = Number.isFinite(Number(raw.distMi)) && Number(raw.distMi) >= 0 ? Math.min(50, Math.round(Number(raw.distMi) * 10) / 10) : 0;
+      const gainFt = Number.isFinite(Number(raw.gainFt)) && Number(raw.gainFt) >= 0 ? Math.min(15000, Math.round(Number(raw.gainFt))) : 0;
+      const estHrs = distMi > 0 ? Math.max(0.5, Math.round(((distMi / 2) + (gainFt / 2000)) * 10) / 10) : 2.0;
+      const waterFilter = VALID_WATER_FILTERS.has(raw.waterFilter) ? raw.waterFilter : "Sawyer OK";
+      const per = Array.isArray(raw.per) && raw.per.length >= 1 ? raw.per.slice(0, 8) : makeDefaultPeriods();
+      const hr = Array.isArray(raw.hr) && raw.hr.length >= 1 ? raw.hr.slice(0, 24) : Array.from({ length: 24 }, (_, h) => [String(h).padStart(2, "0"), 32, 8, "W", 20, "Refresh Live", 55]);
+      return {
+        id,
+        name,
+        region,
+        subRegion,
+        belknap12: 0,
+        isCustom: true,
+        elevFt,
+        lat: Math.round(lat * 10000) / 10000,
+        lon: Math.round(lon * 10000) / 10000,
+        town: String(raw.town || "NH (Custom)").trim().slice(0, 60),
+        distMi,
+        gainFt,
+        estHrs,
+        diff: elevFt >= 4000 ? "Strenuous" : distMi >= 6 ? "Moderate" : "Custom",
+        treeline: elevFt >= 4500 ? 1 : 0,
+        exposure: "Custom waypoint",
+        aspect: "Verify on map",
+        exposedDeg: null,
+        logistics: ["Custom Spot"],
+        trailhead: String(raw.trailhead || "Custom Coordinates").trim().slice(0, 80),
+        note: String(raw.note || "User-added NH waypoint. Click Refresh Live when online to pull NWS forecast.").trim().slice(0, 240),
+        waterFilter,
+        waterNote: String(raw.waterNote || "Check local streams/ponds and carry extra water.").trim().slice(0, 200),
+        fishing: String(raw.fishing || "").trim().slice(0, 200),
+        wf: elevFt >= 4000 ? 1.35 : elevFt >= 2500 ? 1.2 : 1.1,
+        grid: typeof raw.grid === "string" ? raw.grid.slice(0, 20) : "",
+        gElev: Number.isFinite(Number(raw.gElev)) ? Math.round(Number(raw.gElev)) : Math.max(0, elevFt - 400),
+        gust24: Number.isFinite(Number(raw.gust24)) ? Math.round(Number(raw.gust24)) : 0,
+        snow48: Number.isFinite(Number(raw.snow48)) ? Math.round(Number(raw.snow48) * 10) / 10 : 0,
+        sky: Number.isFinite(Number(raw.sky)) ? Math.round(Number(raw.sky)) : 50,
+        hasAlert: raw.hasAlert ? 1 : 0,
+        alertHl: String(raw.alertHl || "").slice(0, 200),
+        per,
+        hr,
+        upd: typeof raw.upd === "string" ? raw.upd : null
+      };
+    }
+
+    function loadCustomPeaks(baseIds = new Set()) {
+      const raw = safeJsonGet(CUSTOM_PEAKS_KEY, []);
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      const seen = new Set(baseIds);
+      for (const item of raw) {
+        const clean = sanitizeCustomPeak(item, seen);
+        if (clean) { seen.add(clean.id); out.push(clean); }
+      }
+      return out;
+    }
+
+    function saveCustomPeaks(list) {
+      safeJsonSet(CUSTOM_PEAKS_KEY, list);
+    }
+
     function initForecastData() {
       const base = EMBEDDED_PAYLOAD && Array.isArray(EMBEDDED_PAYLOAD.peaks)
         ? EMBEDDED_PAYLOAD
         : { peaks: [], alerts: [], fetchedAt: "" };
+      const baseIds = new Set(base.peaks.map(p => p.id));
       const cached = safeJsonGet(LIVE_CACHE_KEY, null);
-      if (cached && Array.isArray(cached.peaks) && cached.peaks.length === base.peaks.length && cached.fetchedAt > (base.fetchedAt || "")) {
-        return { peaks: cached.peaks, alerts: cached.alerts || [], fetchedAt: cached.fetchedAt, source: "cached" };
+      let corePeaks = base.peaks;
+      let alerts = base.alerts || [];
+      let fetchedAt = base.fetchedAt || "";
+      let source = "snapshot";
+      if (cached && Array.isArray(cached.peaks) && cached.fetchedAt > (base.fetchedAt || "")) {
+        const byId = new Map(cached.peaks.filter(p => p && p.id && !p.isCustom).map(p => [p.id, p]));
+        if (base.peaks.every(p => byId.has(p.id))) {
+          // Overlay live forecast fields onto canonical base metadata so new fields (water/subRegion) always stay fresh
+          corePeaks = base.peaks.map(bp => {
+            const cp = byId.get(bp.id);
+            return Object.assign({}, bp, {
+              grid: cp.grid || bp.grid, gElev: cp.gElev || bp.gElev, gust24: cp.gust24 ?? bp.gust24,
+              snow48: cp.snow48 ?? bp.snow48, sky: cp.sky ?? bp.sky,
+              hasAlert: cp.hasAlert ?? bp.hasAlert, alertHl: cp.alertHl ?? bp.alertHl,
+              per: Array.isArray(cp.per) && cp.per.length ? cp.per : bp.per,
+              hr: Array.isArray(cp.hr) && cp.hr.length ? cp.hr : bp.hr,
+              upd: cp.upd || bp.upd
+            });
+          });
+          alerts = cached.alerts || [];
+          fetchedAt = cached.fetchedAt;
+          source = "cached";
+        }
       }
-      return { peaks: base.peaks, alerts: base.alerts || [], fetchedAt: base.fetchedAt || "", source: "snapshot" };
+      const customPeaks = loadCustomPeaks(baseIds);
+      return { peaks: [...corePeaks, ...customPeaks], customPeaks, baseIds, alerts, fetchedAt, source };
     }
 
     const initialData = initForecastData();
@@ -666,10 +894,13 @@
 
     const state = {
       peaks: initialData.peaks,
+      customPeaks: initialData.customPeaks,
+      baseIds: initialData.baseIds,
       alerts: initialData.alerts,
       fetchedAt: initialData.fetchedAt,
       dataSource: initialData.source, // 'snapshot' | 'cached' | 'live'
       region: "all",
+      subRegion: "all",
       quickFilters: [],
       winIdx: 0,
       lapseEnabled: true,
@@ -929,11 +1160,70 @@
       if (clr) clr.addEventListener("click", () => { state.quickFilters = []; renderQuickFilters(); renderPeakList(); });
     }
 
+    function renderSubRegionFilters() {
+      const el = document.getElementById("subregion-filters");
+      if (!el) return;
+      const baseList = state.peaks.filter(p => {
+        if (state.region === "saved") return state.savedIds.includes(p.id);
+        if (state.region !== "all") return p.region === state.region;
+        return true;
+      });
+      el.innerHTML = SUB_REGIONS.map(sr => {
+        const cnt = sr.id === "all" ? baseList.length : baseList.filter(p => p.subRegion === sr.id).length;
+        if (sr.id !== "all" && cnt === 0) return "";
+        const active = state.subRegion === sr.id;
+        return `<button type="button" data-sr="${sr.id}" class="shrink-0 px-2.5 py-1 rounded-full border font-medium whitespace-nowrap transition ${active ? "bg-[var(--primary)]/15 border-[var(--primary)] text-[var(--primary)]" : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]/50 hover:text-[var(--foreground)]"}">${esc(sr.label)} <span class="opacity-70 tabular-nums">${cnt}</span></button>`;
+      }).join("");
+      el.querySelectorAll("[data-sr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.subRegion = btn.dataset.sr;
+          renderSubRegionFilters();
+          renderPeakList();
+        });
+      });
+    }
+
+    function renderAccessStatusCard() {
+      const el = document.getElementById("access-status-card");
+      if (!el) return;
+      const flagged = state.peaks.filter(p => Array.isArray(p.logistics) && p.logistics.some(t => /winter gate|seasonal road|stream crossing/i.test(t)));
+      el.innerHTML = `
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-semibold text-[var(--foreground)]">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--warning)]" aria-hidden="true"></span>
+              <span>Road Gates, Stream Gauges &amp; Trailhead Status</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <a href="${TRAIL_HUBS.wmnfAlerts}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--link)] font-medium">WMNF Alerts &amp; Roads &rarr;</a>
+              <a href="${TRAIL_HUBS.usgsPemi}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--link)] font-medium">USGS Pemi (01076500) &rarr;</a>
+              <a href="${TRAIL_HUBS.usgsSaco}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--link)] font-medium">USGS Saco (01064500) &rarr;</a>
+              <a href="${TRAIL_HUBS.mwac}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border border-[var(--warning)]/40 bg-[var(--warning)]/10 hover:opacity-90 text-[var(--warning)] font-medium">MWAC &rarr;</a>
+              <a href="${TRAIL_HUBS.hikesafe}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium">HikeSafe &rarr;</a>
+            </div>
+          </div>
+          ${flagged.length ? `
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Verify before driving:</span>
+              ${flagged.map(p => {
+                const tag = p.logistics.find(t => /winter gate|seasonal road|stream crossing/i.test(t));
+                return `<button type="button" data-access-jump="${p.id}" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[var(--foreground)] transition"><span class="font-medium">${esc(p.name.replace(" Mountain", " Mtn").replace(" (Drakes Brook)", ""))}</span> <span class="text-[var(--muted-foreground)]">&middot; ${esc(tag)}</span></button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+      el.querySelectorAll("[data-access-jump]").forEach(btn => {
+        btn.addEventListener("click", () => selectPeak(btn.dataset.accessJump, true));
+      });
+    }
+
     function getFilteredPeaks() {
       const q = state.query.trim().toLowerCase();
       let list = state.peaks.filter(p => {
         if (state.region === "saved" && !state.savedIds.includes(p.id)) return false;
         if (state.region !== "all" && state.region !== "saved" && p.region !== state.region) return false;
+        if (state.subRegion !== "all" && p.subRegion !== state.subRegion) return false;
         if (q && !(p.name.toLowerCase().includes(q) || p.town.toLowerCase().includes(q) || p.trailhead.toLowerCase().includes(q))) return false;
         if (!matchesQuickFilters(p)) return false;
         return true;
@@ -1079,7 +1369,8 @@
         hikedIds: [...state.hikedIds],
         hikedLog: plainLog,
         notes: plainNotes,
-        checkedGear: plainGear
+        checkedGear: plainGear,
+        customPeaks: state.customPeaks
       };
     }
 
@@ -1092,6 +1383,20 @@
       }
       if (!data || typeof data !== "object" || Array.isArray(data) || data.app !== "Hike-Aid") {
         return { ok: false, error: "Not a valid Hike-Aid backup file (missing app header)." };
+      }
+      let mergedCustom = state.customPeaks;
+      if (Array.isArray(data.customPeaks)) {
+        const seen = new Set(state.baseIds);
+        const cleanList = [];
+        for (const cp of data.customPeaks.slice(0, 50)) {
+          const clean = sanitizeCustomPeak(cp, seen);
+          if (clean) { seen.add(clean.id); cleanList.push(clean); }
+        }
+        mergedCustom = cleanList;
+        state.customPeaks = mergedCustom;
+        saveCustomPeaks(mergedCustom);
+        const basePeaks = state.peaks.filter(p => state.baseIds.has(p.id));
+        state.peaks = [...basePeaks, ...mergedCustom];
       }
       const validIds = new Set(state.peaks.map(p => p.id));
       const newSaved = Array.isArray(data.savedIds) ? [...new Set(data.savedIds.filter(id => typeof id === "string" && validIds.has(id)))] : [];
@@ -1127,6 +1432,7 @@
       state.hikedLog = newLog;
       state.notes = newNotes;
       state.checkedGear = newGear;
+      if (!validIds.has(state.selectedId)) state.selectedId = state.peaks[0]?.id || "belknap-mtn";
       persistSavedIds();
       saveHikedIds();
       saveHikedLog();
@@ -1135,7 +1441,7 @@
       renderAll();
       return {
         ok: true,
-        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, and ${Object.keys(newNotes).length} notes.`
+        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, ${Object.keys(newNotes).length} notes, and ${state.customPeaks.length} custom spot(s).`
       };
     }
 
@@ -1252,6 +1558,8 @@
         `Schedule: Start ${fmtClock(startMin)} · Turnaround ${fmtClock(summitMin)} · Out ${fmtClock(endMin)} (Sunset ${sun.sunsetLabel} ${sun.tzLabel})`,
         `Outlook (${m.per[0]}): ${m.label} (${m.score}/100) · ${fmtTemp(m.summitTemp)} (WC ${fmtTemp(m.chill)}) · Gusts ${fmtWind(m.gustEst)} · ${fmtSnow(p.snow48)} 48h snow`,
         `Freezing Level: ${fc.freezeLabel} · Summit Fog Risk: ${fc.fogLabel} (${fc.fogSub})`,
+        `Water/Filter: ${p.waterFilter || "Verify"} — ${p.waterNote || "Check local water."}`,
+        ...(p.fishing ? [`Fishing: ${p.fishing}`] : []),
         `Key Gear: ${topGear}`
       ].join("\n");
     }
@@ -1417,6 +1725,7 @@
                   ${isHiked ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] shrink-0" title="${logEntry ? `Hiked ${esc(logEntry.date)} · ${esc(tractionLabel(logEntry.traction))}` : "Marked Hiked"}"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>` : ""}
                   ${isWinLog ? `<span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--chart-2)]/40 bg-[var(--chart-2)]/12 text-[var(--primary)] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
                   ${isSaved ? `<svg class="w-3.5 h-3.5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Saved"><path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6z"/></svg>` : ""}
+                  ${p.isCustom ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/35 font-medium" title="Custom user waypoint">Custom</span>` : ""}
                   ${p.belknap12 ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)] font-medium" title="Official Belknap 12 Peak">B12</span>` : ""}
                   ${p.treeline ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]" title="Above treeline">Alpine</span>` : ""}
                   ${p.hasAlert ? `<span class="w-2 h-2 rounded-full bg-[var(--warning)]" title="Active NWS alert"></span>` : ""}
@@ -1734,6 +2043,25 @@
       const gear = getGearItems(p, m, sun);
       const gearPreset = (m.summitTemp <= 32 || m.chill <= 25) ? "winter_day" : m.summitTemp <= 55 ? "shoulder_day" : "summer_day";
       const gearPresetLabel = gearPreset === "winter_day" ? "Winter Day" : gearPreset === "shoulder_day" ? "Shoulder Day" : "Summer Day";
+      const filterKey = /carry/i.test(p.waterFilter || "") ? "carry" : /grayl/i.test(p.waterFilter || "") ? "grayl" : "sawyer";
+      const iceRisk = (m.summitTemp <= 34 || /snow|ice|frzg|freezing|sleet/i.test(m.short || "") || (p.snow48 || 0) >= 0.5) ? 1 : 0;
+      const gearParams = new URLSearchParams({
+        preset: gearPreset,
+        peak: p.id,
+        name: p.name,
+        temp: String(Math.round(m.summitTemp)),
+        chill: String(Math.round(m.chill)),
+        wind: String(Math.round(m.gustEst)),
+        ice: String(iceRisk),
+        snow: String(Number(p.snow48 || 0).toFixed(1)),
+        filter: filterKey
+      });
+      const gearLinkUrl = `./gear.html?${gearParams.toString()}`;
+      const wfBadgeCls = filterKey === "carry"
+        ? "border-[var(--chart-2)]/45 bg-[var(--chart-2)]/12 text-[var(--primary)]"
+        : filterKey === "grayl"
+          ? "border-[var(--warning)]/45 bg-[var(--warning)]/10 text-[var(--warning)]"
+          : "border-[var(--success)]/45 bg-[var(--success)]/12 text-[var(--success)]";
       const bestWin = findBestWindow(p);
       const deg = dirToDeg(m.windDir);
       const winName = m.per[0];
@@ -1765,6 +2093,7 @@
                     <span>${isHiked ? "Hiked" : "Mark Hiked"}</span>
                   </button>
                 ` : ""}
+                ${p.isCustom ? `<button id="btn-delete-spot" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[var(--error)]/40 bg-[var(--error)]/10 text-[var(--error)] hover:opacity-90 text-xs font-medium transition">Delete Spot</button>` : ""}
               </div>
               <p class="text-xs text-[var(--muted-foreground)] mt-1">
                 ${p.belknap12 ? "Belknap 12" : p.region === "belknap" ? "Lakes Region" : "White Mountains"} &middot; ${esc(p.town)} &middot;
@@ -1981,6 +2310,16 @@
 
         ${buildDaylightPlanner(p, sun)}
 
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-semibold">Water, Filter &amp; Fishing</h3>
+            <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${wfBadgeCls}">${esc(p.waterFilter || "Verify Source")}</span>
+          </div>
+          <p class="text-[var(--foreground)]/90 leading-relaxed">${esc(p.waterNote || "Carry adequate water and confirm seasonal stream flow before hiking.")}</p>
+          ${m.summitTemp <= 32 && filterKey !== "carry" ? `<p class="text-[var(--warning)] font-medium">Freeze alert (${fmtTemp(m.summitTemp)}): Sawyer &amp; hollow-fiber filters can freeze and crack below 32&deg;F — carry insulated wide-mouth bottles instead.</p>` : ""}
+          ${p.fishing ? `<div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3 py-2 text-[var(--foreground)]/90"><strong class="font-semibold">Fishing / Tenkara:</strong> ${esc(p.fishing)}</div>` : ""}
+        </div>
+
         <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
@@ -1988,7 +2327,7 @@
               <p class="text-xs text-[var(--muted-foreground)]">Adapted to ${esc(p.name)} &middot; ${esc(winName)} conditions</p>
             </div>
             <div class="flex items-center gap-3">
-              <a href="./gear.html?preset=${gearPreset}" class="text-xs font-medium text-[var(--primary)] hover:underline whitespace-nowrap" title="Open Pack Builder preloaded with ${gearPresetLabel}">Full Pack Builder (${gearPresetLabel}) &rarr;</a>
+              <a href="${esc(gearLinkUrl)}" class="text-xs font-medium text-[var(--primary)] hover:underline whitespace-nowrap" title="Open Pack Builder preloaded with ${gearPresetLabel} + live weather alerts">Full Pack Builder (${gearPresetLabel}) &rarr;</a>
               <button id="btn-reset-gear" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">Reset</button>
             </div>
           </div>
@@ -2026,6 +2365,21 @@
 
       const hikedBtn = document.getElementById("btn-hiked-peak");
       if (hikedBtn) hikedBtn.addEventListener("click", () => toggleHikedPeak(p.id));
+      const delSpotBtn = document.getElementById("btn-delete-spot");
+      if (delSpotBtn) {
+        delSpotBtn.addEventListener("click", () => {
+          if (!confirm(`Delete custom spot "${p.name}"?`)) return;
+          state.customPeaks = state.customPeaks.filter(cp => cp.id !== p.id);
+          state.peaks = state.peaks.filter(x => x.id !== p.id);
+          state.savedIds = state.savedIds.filter(id => id !== p.id);
+          state.hikedIds = state.hikedIds.filter(id => id !== p.id);
+          delete state.hikedLog[p.id];
+          delete state.notes[p.id];
+          saveCustomPeaks(state.customPeaks); persistSavedIds(); saveHikedIds(); saveHikedLog(); saveNotesState();
+          state.selectedId = state.peaks[0]?.id || "belknap-mtn";
+          renderAll();
+        });
+      }
 
       const tripBtn = document.getElementById("btn-copy-trip-plan");
       if (tripBtn) {
@@ -2250,12 +2604,19 @@
         belknap: { minLat: 43.475, maxLat: 43.595, minLon: -71.495, maxLon: -71.255, label: "Belknap Range 12 & Lakes Region" },
         whites:  { minLat: 43.84, maxLat: 44.36, minLon: -71.89, maxLon: -70.98, label: "White Mountains, Sandwich Range & Baldfaces" }
       };
-      const b = scopeBounds[scope] || scopeBounds.all;
+      const baseB = scopeBounds[scope] || scopeBounds.all;
       const list = state.peaks.filter(p => {
         if (scope === "belknap") return p.region === "belknap";
         if (scope === "whites") return p.region === "whites";
         return true;
       });
+      const b = { ...baseB };
+      for (const pk of list) {
+        if (pk.lat - 0.02 < b.minLat) b.minLat = pk.lat - 0.02;
+        if (pk.lat + 0.02 > b.maxLat) b.maxLat = pk.lat + 0.02;
+        if (pk.lon - 0.03 < b.minLon) b.minLon = pk.lon - 0.03;
+        if (pk.lon + 0.03 > b.maxLon) b.maxLon = pk.lon + 0.03;
+      }
 
       const w = 720, h = 420;
       const padL = 48, padR = 32, padT = 28, padB = 34;
@@ -2643,8 +3004,10 @@
     function renderAll() {
       renderAlertBanner();
       renderHeaderControls();
+      renderAccessStatusCard();
       renderBestPicks();
       renderSummitProgress();
+      renderSubRegionFilters();
       renderQuickFilters();
       renderPeakList();
       renderDetail();
@@ -2776,7 +3139,8 @@
         }
         state.fetchedAt = new Date().toISOString();
         state.dataSource = "live";
-        safeJsonSet(LIVE_CACHE_KEY, { peaks: state.peaks, alerts: state.alerts, fetchedAt: state.fetchedAt });
+        safeJsonSet(LIVE_CACHE_KEY, { peaks: state.peaks.filter(p => !p.isCustom), alerts: state.alerts, fetchedAt: state.fetchedAt });
+        saveCustomPeaks(state.customPeaks);
         if (!silent) {
           note.textContent = failedGrids === 0
             ? `Updated live NWS forecasts, gusts, snowfall & alerts for all ${updatedPeaks} peaks (${entries.length} grids).`
@@ -2812,10 +3176,95 @@
     document.querySelectorAll(".region-tab").forEach(btn => {
       btn.addEventListener("click", () => {
         state.region = btn.dataset.region;
+        if (state.subRegion !== "all") {
+          const hasAny = state.peaks.some(p => p.subRegion === state.subRegion && (state.region === "all" || (state.region === "saved" ? state.savedIds.includes(p.id) : p.region === state.region)));
+          if (!hasAny) state.subRegion = "all";
+        }
         const vis = getFilteredPeaks();
         if (vis.length && !vis.some(x => x.id === state.selectedId)) state.selectedId = vis[0].id;
         renderAll();
       });
+    });
+    async function fetchSinglePeakNWS(pk) {
+      try {
+        const pt = await fetchJsonRetry(`https://api.weather.gov/points/${pk.lat},${pk.lon}`);
+        const pr = pt.properties;
+        const base = `https://api.weather.gov/gridpoints/${pr.gridId}/${pr.gridX},${pr.gridY}`;
+        const [fc, hr, gd, al] = await Promise.all([
+          fetchJsonRetry(`${base}/forecast`),
+          fetchJsonRetry(`${base}/forecast/hourly`),
+          fetchJsonRetry(base),
+          fetchJsonRetry(`https://api.weather.gov/alerts/active?point=${pk.lat},${pk.lon}`)
+        ]);
+        const gp = gd?.properties || {};
+        const gv = (gp.windGust?.values || []).slice(0, 14).map(v => v.value).filter(v => typeof v === "number");
+        const sv = (gp.snowfallAmount?.values || []).slice(0, 10).map(v => v.value || 0);
+        const sk = gp.skyCover?.values?.[0]?.value;
+        const feats = al?.features || [];
+        Object.assign(pk, {
+          grid: `${pr.gridId} ${pr.gridX},${pr.gridY}`,
+          gElev: Math.round(((gp.elevation?.value) || 0) * 3.28084) || pk.gElev,
+          gust24: gv.length ? Math.round(Math.max(...gv) * 0.621371) : 0,
+          snow48: Math.round((sv.reduce((a, b) => a + b, 0) / 25.4) * 10) / 10,
+          sky: typeof sk === "number" ? Math.round(sk) : pk.sky,
+          hasAlert: feats.length > 0 ? 1 : 0,
+          alertHl: feats[0]?.properties?.headline || "",
+          per: (fc?.properties?.periods || []).slice(0, 8).map(x => [x.name, x.isDaytime ? 1 : 0, x.temperature, String(x.windSpeed || "").replace(" mph", ""), x.windDirection, x.probabilityOfPrecipitation?.value || 0, x.shortForecast, (x.detailedForecast || "").slice(0, 240)]),
+          hr: (hr?.properties?.periods || []).slice(0, 24).map(h => [h.startTime.slice(11, 13), h.temperature, parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10), h.windDirection, h.probabilityOfPrecipitation?.value || 0, shortCondition(h.shortForecast), h.relativeHumidity?.value || 0]),
+          upd: new Date().toISOString()
+        });
+        saveCustomPeaks(state.customPeaks);
+        renderAll();
+      } catch {}
+    }
+    const spotModal = document.getElementById("custom-spot-modal");
+    const closeSpotModal = () => spotModal.classList.add("hidden");
+    document.getElementById("btn-add-spot").addEventListener("click", () => {
+      document.getElementById("custom-spot-err").classList.add("hidden");
+      spotModal.classList.remove("hidden");
+      document.getElementById("spot-name").focus();
+    });
+    document.getElementById("btn-spot-close").addEventListener("click", closeSpotModal);
+    document.getElementById("btn-spot-cancel").addEventListener("click", closeSpotModal);
+    spotModal.addEventListener("click", e => { if (e.target.id === "custom-spot-modal") closeSpotModal(); });
+    document.getElementById("spot-region").addEventListener("change", e => {
+      document.getElementById("spot-subregion").value = e.target.value === "belknap" ? "belknap12" : "sandwich";
+    });
+    document.getElementById("custom-spot-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const errBox = document.getElementById("custom-spot-err");
+      const existing = new Set(state.peaks.map(p => p.id));
+      const clean = sanitizeCustomPeak({
+        name: document.getElementById("spot-name").value,
+        region: document.getElementById("spot-region").value,
+        subRegion: document.getElementById("spot-subregion").value,
+        elevFt: document.getElementById("spot-elev").value,
+        town: document.getElementById("spot-town").value,
+        lat: document.getElementById("spot-lat").value,
+        lon: document.getElementById("spot-lon").value,
+        distMi: document.getElementById("spot-dist").value,
+        gainFt: document.getElementById("spot-gain").value,
+        trailhead: document.getElementById("spot-th").value,
+        waterFilter: document.getElementById("spot-filter").value,
+        waterNote: document.getElementById("spot-water-note").value,
+        fishing: document.getElementById("spot-fishing").value,
+        note: document.getElementById("spot-note").value
+      }, existing);
+      if (!clean) {
+        errBox.textContent = "Please enter a unique name, valid NH coordinates (lat 42.5–45.6, lon -73.0 to -70.0), and elevation (0–7,000 ft).";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      state.customPeaks.push(clean);
+      state.peaks.push(clean);
+      saveCustomPeaks(state.customPeaks);
+      state.region = "all";
+      state.subRegion = "all";
+      state.selectedId = clean.id;
+      e.target.reset();
+      closeSpotModal();
+      renderAll();
+      if (location.protocol === "https:" || location.protocol === "http:") fetchSinglePeakNWS(clean);
     });
     document.querySelectorAll(".win-pill").forEach(btn => {
       btn.addEventListener("click", () => { state.winIdx = Number(btn.dataset.win); renderAll(); });
@@ -2861,6 +3310,7 @@
         document.getElementById("map-modal").classList.add("hidden");
         document.getElementById("compare-modal").classList.add("hidden");
         document.getElementById("login-modal").classList.add("hidden");
+        document.getElementById("custom-spot-modal").classList.add("hidden");
         document.getElementById("maps-popover").classList.add("hidden");
       } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""))) {
         e.preventDefault();
