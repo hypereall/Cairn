@@ -200,6 +200,9 @@
           <button id="btn-compare" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap">
             Compare All
           </button>
+          <a href="./gear.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap no-underline text-[var(--foreground)]" title="Open offline Gear &amp; Trip Checklist Builder">
+            Gear List
+          </a>
           <button id="btn-refresh" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
             <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -1726,6 +1729,8 @@
       const sun = computeSunTimes(p.lat, p.lon);
       const chart = buildHourlyChartSvg(p);
       const gear = getGearItems(p, m, sun);
+      const gearPreset = (m.summitTemp <= 32 || m.chill <= 25) ? "winter_day" : m.summitTemp <= 55 ? "shoulder_day" : "summer_day";
+      const gearPresetLabel = gearPreset === "winter_day" ? "Winter Day" : gearPreset === "shoulder_day" ? "Shoulder Day" : "Summer Day";
       const bestWin = findBestWindow(p);
       const deg = dirToDeg(m.windDir);
       const winName = m.per[0];
@@ -1974,12 +1979,15 @@
         ${buildDaylightPlanner(p, sun)}
 
         <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 class="text-sm font-semibold">Recommended Gear Checklist</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Adapted to ${esc(p.name)} &middot; ${esc(winName)} conditions</p>
             </div>
-            <button id="btn-reset-gear" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">Reset</button>
+            <div class="flex items-center gap-3">
+              <a href="./gear.html?preset=${gearPreset}" class="text-xs font-medium text-[var(--primary)] hover:underline whitespace-nowrap" title="Open Pack Builder preloaded with ${gearPresetLabel}">Full Pack Builder (${gearPresetLabel}) &rarr;</a>
+              <button id="btn-reset-gear" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">Reset</button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
             ${gear.map(item => {

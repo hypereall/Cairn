@@ -1,5 +1,5 @@
-const CACHE_NAME = "hike-aid-shell-v7";
-const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "hike-aid-shell-v8";
+const SHELL_ASSETS = ["./", "./index.html", "./gear.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
