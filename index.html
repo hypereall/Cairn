@@ -68,6 +68,19 @@
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    body.high-contrast.theme-light {
+      --background: #ffffff; --card: #f8fafc; --border: #0f172a; --card-border: #0f172a;
+      --foreground: #000000; --muted-foreground: #1e293b; --primary: #004e6b; --link: #003e57;
+      --success: #065f46; --warning: #9a3412; --error: #991b1b;
+    }
+    body.high-contrast.theme-dark {
+      --background: #000000; --card: #0a1017; --border: #e2e8f0; --card-border: #e2e8f0;
+      --foreground: #ffffff; --muted-foreground: #e2e8f0; --primary: #38bdf8; --link: #7dd3fc;
+      --success: #5eead4; --warning: #fdba74; --error: #fca5a5;
+    }
+    body.high-contrast :focus-visible { outline: 3px solid var(--primary) !important; outline-offset: 2px !important; }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .status-go {
@@ -118,7 +131,7 @@
     @media print {
       @page { margin: 0.45in; }
       body { background: #fff !important; color: #111 !important; font-size: 11px !important; }
-      .no-print, #corner-dock, #peak-list-pane, #best-picks, #alert-banner, #compare-modal, #map-modal, #login-modal, #custom-spot-modal, #btn-mobile-back, header, footer {
+      .no-print, #corner-dock, #peak-list-pane, #best-picks, #alert-banner, #compare-modal, #map-modal, #login-modal, #custom-spot-modal, #a11y-modal, #stats-modal, #photo-lightbox-modal, #btn-mobile-back, header, footer {
         display: none !important;
       }
       .print-only { display: block !important; }
@@ -153,6 +166,7 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div id="app" class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
     <!-- Header -->
@@ -190,6 +204,9 @@
           </span>
           <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap" title="Switch light / dark theme">
             Theme
+          </button>
+          <button id="btn-a11y" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium whitespace-nowrap" title="Accessibility &amp; keyboard shortcuts (?)" aria-label="Accessibility and keyboard shortcuts">
+            Aa
           </button>
           <button id="btn-units" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition font-medium tabular-nums whitespace-nowrap">
             &deg;F / mph
@@ -409,6 +426,77 @@
     </div>
   </div>
 
+  <!-- Accessibility & Keyboard Shortcuts Modal -->
+  <div id="a11y-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="a11y-modal-title">
+    <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
+        <div>
+          <h2 id="a11y-modal-title" class="text-base font-semibold">Accessibility &amp; Shortcuts</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Synced across Weather Guide &amp; Gear Builder</p>
+        </div>
+        <button id="btn-a11y-close" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Text Size</div>
+          <div id="a11y-font-group" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-font="normal" class="a11y-font-btn px-2.5 py-2 rounded-lg border font-medium transition">Normal</button>
+            <button type="button" data-font="large" class="a11y-font-btn px-2.5 py-2 rounded-lg border font-medium transition">Large</button>
+            <button type="button" data-font="xlarge" class="a11y-font-btn px-2.5 py-2 rounded-lg border font-medium transition">XL</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 cursor-pointer">
+            <span><strong class="block text-[var(--foreground)]">High Contrast Mode</strong><span class="text-[var(--muted-foreground)]">Stronger borders, text contrast &amp; focus rings</span></span>
+            <input id="chk-high-contrast" type="checkbox" class="accent-[var(--primary)] w-4 h-4 shrink-0" />
+          </label>
+          <label class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 cursor-pointer">
+            <span><strong class="block text-[var(--foreground)]">Reduce Motion</strong><span class="text-[var(--muted-foreground)]">Minimizes animations &amp; smooth scrolling</span></span>
+            <input id="chk-reduce-motion" type="checkbox" class="accent-[var(--primary)] w-4 h-4 shrink-0" />
+          </label>
+        </div>
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="font-semibold text-[var(--foreground)]">Keyboard Shortcuts</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[var(--muted-foreground)]">
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">/</kbd> Search peaks</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">?</kbd> This panel</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">m</kbd> Open map</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">c</kbd> Compare all</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">t</kbd> Trip stats</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono">Esc</kbd> Close modal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trip History Stats Modal -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="w-full max-w-4xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
+        <div>
+          <h2 id="stats-modal-title" class="text-base font-semibold">Trip History &amp; Summit Stats</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Computed live from your logged hikes (zero sample data)</p>
+        </div>
+        <button id="btn-stats-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
+      </div>
+      <div id="stats-modal-body" class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photo-lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[2px] p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Trail photo preview">
+    <div class="w-full max-w-2xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+        <span id="lightbox-meta" class="font-medium text-[var(--foreground)] truncate"></span>
+        <button id="btn-lightbox-close" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Close</button>
+      </div>
+      <div class="p-3 flex items-center justify-center bg-[var(--background)]">
+        <img id="lightbox-img" src="" alt="" class="max-h-[70vh] w-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Peak / Waypoint Modal -->
   <div id="custom-spot-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
     <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
@@ -568,6 +656,12 @@
 
     const LIVE_CACHE_KEY = "hike_aid_live_cache_v3";
     const CUSTOM_PEAKS_KEY = "hike_aid_custom_peaks_v1";
+    const A11Y_KEY = "hike_aid_a11y_v1";
+    const PARTY_KEY = "hike_aid_party_v1";
+    const PHOTOS_KEY = "hike_aid_photos_v1";
+    const PHOTO_MAX_BYTES = 2500000;
+    const SAFE_PHOTO_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+    const VALID_PARTY_ROLES = new Set(["Partner", "Lead", "Sweep", "First Aid"]);
     const THEME_KEY = "hike_aid_theme_v1";
     const SUB_REGIONS = [
       { id: "all", label: "All Areas" },
@@ -855,6 +949,109 @@
       safeJsonSet(CUSTOM_PEAKS_KEY, list);
     }
 
+    function announce(msg) {
+      const el = document.getElementById("sr-announce");
+      if (!el) return;
+      el.textContent = "";
+      setTimeout(() => { el.textContent = String(msg || ""); }, 20);
+    }
+
+    function loadA11yPrefs() {
+      const raw = safeJsonGet(A11Y_KEY, null);
+      const font = (raw && ["normal", "large", "xlarge"].includes(raw.font)) ? raw.font : "normal";
+      return { font, highContrast: Boolean(raw?.highContrast), reduceMotion: Boolean(raw?.reduceMotion) };
+    }
+
+    function saveA11yPrefs(prefs) { safeJsonSet(A11Y_KEY, prefs); }
+
+    function applyA11yPrefs(prefs) {
+      const scale = prefs.font === "xlarge" ? "120%" : prefs.font === "large" ? "110%" : "100%";
+      if (document.documentElement?.style) document.documentElement.style.fontSize = scale;
+      document.body.classList.toggle("high-contrast", !!prefs.highContrast);
+      document.body.classList.toggle("reduce-motion", !!prefs.reduceMotion);
+      const hc = document.getElementById("chk-high-contrast");
+      if (hc) hc.checked = !!prefs.highContrast;
+      const rm = document.getElementById("chk-reduce-motion");
+      if (rm) rm.checked = !!prefs.reduceMotion;
+      document.querySelectorAll(".a11y-font-btn").forEach(btn => {
+        const active = btn.dataset.font === prefs.font;
+        btn.className = "a11y-font-btn px-2.5 py-2 rounded-lg border font-medium transition " +
+          (active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]");
+      });
+    }
+
+    function sanitizePartyMember(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      const name = String(raw.name || "").trim().slice(0, 50);
+      if (!name) return null;
+      const role = VALID_PARTY_ROLES.has(raw.role) ? raw.role : "Partner";
+      const sharedGear = String(raw.sharedGear || "").trim().slice(0, 80);
+      const id = (typeof raw.id === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(raw.id) && !BANNED_KEYS.has(raw.id))
+        ? raw.id
+        : `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      return { id, name, role, sharedGear };
+    }
+
+    function loadParty() {
+      const raw = safeJsonGet(PARTY_KEY, []);
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(0, 20).map(sanitizePartyMember).filter(Boolean);
+    }
+
+    function saveParty(list) { safeJsonSet(PARTY_KEY, list); }
+
+    function sanitizePhotosMap(raw, validIds = null) {
+      const out = Object.create(null);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      let totalBytes = 0;
+      for (const pid of Object.keys(raw)) {
+        if (BANNED_KEYS.has(pid) || (validIds && !validIds.has(pid))) continue;
+        if (!Array.isArray(raw[pid])) continue;
+        const arr = [];
+        for (const item of raw[pid].slice(0, 12)) {
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+          const dataUrl = typeof item.dataUrl === "string" ? item.dataUrl : "";
+          if (!SAFE_PHOTO_RE.test(dataUrl)) continue;
+          if (totalBytes + dataUrl.length > PHOTO_MAX_BYTES) break;
+          totalBytes += dataUrl.length;
+          const id = (typeof item.id === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(item.id))
+            ? item.id
+            : `ph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          const date = (typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) ? item.date : todayIsoLocal();
+          arr.push({ id, dataUrl, caption: String(item.caption || "").trim().slice(0, 120), date });
+        }
+        if (arr.length) out[pid] = arr;
+      }
+      return out;
+    }
+
+    function loadPhotos() { return sanitizePhotosMap(safeJsonGet(PHOTOS_KEY, {})); }
+
+    function savePhotos(map) {
+      const plain = {};
+      for (const k of Object.keys(map)) { if (!BANNED_KEYS.has(k) && Array.isArray(map[k]) && map[k].length) plain[k] = map[k]; }
+      try { localStorage.setItem(PHOTOS_KEY, JSON.stringify(plain)); return true; } catch { return false; }
+    }
+
+    function getPhotoBytes(map) {
+      let n = 0;
+      for (const k of Object.keys(map)) {
+        if (BANNED_KEYS.has(k) || !Array.isArray(map[k])) continue;
+        for (const ph of map[k]) n += (ph?.dataUrl?.length || 0);
+      }
+      return n;
+    }
+
+    function seasonFromIsoDate(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return "Unknown";
+      if (isWinterDate(dateStr)) return "Winter";
+      const m = Number((dateStr.match(/^\d{4}-(\d{2})-\d{2}$/) || [])[1]);
+      if (m >= 3 && m <= 5) return "Spring";
+      if (m >= 6 && m <= 8) return "Summer";
+      if (m >= 9 && m <= 11) return "Fall";
+      return "Unknown";
+    }
+
     function initForecastData() {
       const base = EMBEDDED_PAYLOAD && Array.isArray(EMBEDDED_PAYLOAD.peaks)
         ? EMBEDDED_PAYLOAD
@@ -914,6 +1111,9 @@
       paceMult: 1.0,
       expandedPeriod: null,
       alertExpanded: false,
+      a11y: loadA11yPrefs(),
+      party: loadParty(),
+      photos: loadPhotos(),
       user: initUser(),
       savedIds: loadSavedIds(),
       hikedIds: loadHikedIds(),
@@ -1370,7 +1570,13 @@
         hikedLog: plainLog,
         notes: plainNotes,
         checkedGear: plainGear,
-        customPeaks: state.customPeaks
+        customPeaks: state.customPeaks,
+        party: state.party,
+        photos: (() => {
+          const o = {};
+          for (const k of Object.keys(state.photos)) { if (!BANNED_KEYS.has(k) && state.photos[k]?.length) o[k] = state.photos[k]; }
+          return o;
+        })()
       };
     }
 
@@ -1432,6 +1638,14 @@
       state.hikedLog = newLog;
       state.notes = newNotes;
       state.checkedGear = newGear;
+      if (Array.isArray(data.party)) {
+        state.party = data.party.slice(0, 20).map(sanitizePartyMember).filter(Boolean);
+        saveParty(state.party);
+      }
+      if (data.photos && typeof data.photos === "object" && !Array.isArray(data.photos)) {
+        state.photos = sanitizePhotosMap(data.photos, validIds);
+        savePhotos(state.photos);
+      }
       if (!validIds.has(state.selectedId)) state.selectedId = state.peaks[0]?.id || "belknap-mtn";
       persistSavedIds();
       saveHikedIds();
@@ -1441,7 +1655,7 @@
       renderAll();
       return {
         ok: true,
-        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, ${Object.keys(newNotes).length} notes, and ${state.customPeaks.length} custom spot(s).`
+        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, ${Object.keys(newNotes).length} notes, ${state.party.length} party member(s), and ${state.customPeaks.length} custom spot(s).`
       };
     }
 
@@ -1538,7 +1752,111 @@
             </div>
           </div>
         </div>
+        <div class="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-[var(--muted-foreground)] tabular-nums">${state.hikedIds.length} total hiked${state.party.length ? ` &middot; Party: ${state.party.length + 1}` : ""}</span>
+          <button id="btn-open-stats" type="button" class="font-medium text-[var(--primary)] hover:underline">Trip Stats &rarr;</button>
+        </div>
       `;
+      const sb = document.getElementById("btn-open-stats");
+      if (sb) sb.addEventListener("click", () => {
+        renderStatsModal();
+        document.getElementById("stats-modal").classList.remove("hidden");
+        announce("Opened trip history stats");
+      });
+    }
+
+    function renderStatsModal() {
+      const body = document.getElementById("stats-modal-body");
+      if (!body) return;
+      const hikedPeaks = state.peaks.filter(p => state.hikedIds.includes(p.id) && p.id !== "laconia");
+      const b12 = state.peaks.filter(p => p.belknap12);
+      const bDone = b12.filter(p => state.hikedIds.includes(p.id)).length;
+      const whites = state.peaks.filter(p => p.region === "whites");
+      const wDone = whites.filter(p => state.hikedIds.includes(p.id)).length;
+      if (!hikedPeaks.length) {
+        body.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-8 text-center space-y-2">
+          <div class="text-sm font-semibold text-[var(--foreground)]">No hikes logged yet</div>
+          <p class="text-[var(--muted-foreground)] max-w-md mx-auto">Open any peak and click <strong>Mark Hiked</strong> to record the date, traction used, a 1-line memory, and optional trail photos. Your real miles, elevation gain, and seasonal stats will appear here automatically.</p>
+        </div>`;
+        return;
+      }
+      let totalMi = 0, totalGain = 0, totalHrs = 0, winterCnt = 0;
+      const bySeason = { Winter: 0, Spring: 0, Summer: 0, Fall: 0, Unknown: 0 };
+      const byTraction = { bare: 0, spikes: 0, snowshoes: 0, crampons: 0 };
+      const bySub = Object.create(null);
+      const rows = hikedPeaks.map(p => {
+        const log = Object.hasOwn(state.hikedLog, p.id) ? state.hikedLog[p.id] : null;
+        const d = log?.date || "";
+        const sea = seasonFromIsoDate(d);
+        const tr = (log?.traction && Object.hasOwn(byTraction, log.traction)) ? log.traction : "bare";
+        bySeason[sea] = (bySeason[sea] || 0) + 1;
+        byTraction[tr] = (byTraction[tr] || 0) + 1;
+        if (sea === "Winter") winterCnt++;
+        const sr = p.subRegion || "other-whites";
+        bySub[sr] = (bySub[sr] || 0) + 1;
+        totalMi += Number(p.distMi || 0);
+        totalGain += Number(p.gainFt || 0);
+        totalHrs += Number(p.estHrs || 0);
+        const phCnt = Array.isArray(state.photos[p.id]) ? state.photos[p.id].length : 0;
+        return { p, log, d, sea, tr, phCnt };
+      }).sort((a, b) => (b.d || "").localeCompare(a.d || "") || a.p.name.localeCompare(b.p.name));
+      const subLabel = id => (SUB_REGIONS.find(s => s.id === id)?.label || id);
+      const barRow = (lbl, cnt, max) => `<div class="flex items-center gap-2"><span class="w-24 text-[var(--muted-foreground)] truncate">${esc(lbl)}</span><div class="flex-1 h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full bg-[var(--primary)]" style="width:${max ? Math.round((cnt/max)*100) : 0}%"></div></div><span class="w-6 text-right tabular-nums font-medium">${cnt}</span></div>`;
+      const maxSea = Math.max(1, ...Object.values(bySeason));
+      const maxTr = Math.max(1, ...Object.values(byTraction));
+      const maxSub = Math.max(1, ...Object.values(bySub));
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 tabular-nums">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Summits</div><div class="text-lg font-semibold mt-0.5">${hikedPeaks.length}</div></div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Est. Miles RT</div><div class="text-lg font-semibold mt-0.5">${totalMi.toFixed(1)} mi</div></div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Elev. Gain</div><div class="text-lg font-semibold mt-0.5">${state.metric ? `${mFromFt(totalGain).toLocaleString()} m` : `${totalGain.toLocaleString()} ft`}</div></div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Est. Hours</div><div class="text-lg font-semibold mt-0.5">${totalHrs.toFixed(1)} h</div></div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">AMC Winter</div><div class="text-lg font-semibold mt-0.5">${winterCnt}</div></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <div class="font-semibold text-[var(--foreground)] mb-1">By Season</div>
+            ${["Winter","Spring","Summer","Fall"].map(s => barRow(s, bySeason[s], maxSea)).join("")}
+            ${bySeason.Unknown ? barRow("Undated", bySeason.Unknown, maxSea) : ""}
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <div class="font-semibold text-[var(--foreground)] mb-1">By Traction</div>
+            ${[["bare","Bare Boots"],["spikes","Microspikes"],["snowshoes","Snowshoes"],["crampons","Crampons"]].map(([k,l]) => barRow(l, byTraction[k], maxTr)).join("")}
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <div class="font-semibold text-[var(--foreground)] mb-1">By Sub-Area</div>
+            ${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,v]) => barRow(subLabel(k), v, maxSub)).join("")}
+          </div>
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] flex flex-wrap gap-3 tabular-nums">
+          <span>Belknap 12: <strong class="text-[var(--foreground)]">${bDone} / ${b12.length}</strong></span>
+          <span>White Mountains: <strong class="text-[var(--foreground)]">${wDone} / ${whites.length}</strong></span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+          <table class="w-full text-left border-collapse text-xs tabular-nums">
+            <thead class="bg-[var(--secondary)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <tr><th class="px-3 py-2 font-medium">Peak</th><th class="px-2.5 py-2 font-medium">Date</th><th class="px-2.5 py-2 font-medium">Season</th><th class="px-2.5 py-2 font-medium">Traction</th><th class="px-2.5 py-2 font-medium text-right">Elev</th><th class="px-2.5 py-2 font-medium text-right">RT</th><th class="px-3 py-2 font-medium">Note</th></tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              ${rows.map(r => `<tr class="hover:bg-[var(--secondary)]/40">
+                <td class="px-3 py-2 font-medium"><button type="button" data-stats-jump="${r.p.id}" class="text-[var(--link)] hover:underline text-left">${esc(r.p.name)}</button>${r.phCnt ? ` <span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${r.phCnt} pic</span>` : ""}</td>
+                <td class="px-2.5 py-2 whitespace-nowrap">${esc(r.d || "—")}</td>
+                <td class="px-2.5 py-2">${esc(r.sea)}</td>
+                <td class="px-2.5 py-2 whitespace-nowrap">${esc(tractionLabel(r.tr))}</td>
+                <td class="px-2.5 py-2 text-right whitespace-nowrap">${fmtElev(r.p.elevFt)}</td>
+                <td class="px-2.5 py-2 text-right whitespace-nowrap">${r.p.distMi ? `${r.p.distMi} mi` : "—"}</td>
+                <td class="px-3 py-2 text-[var(--muted-foreground)] max-w-[240px] truncate" title="${esc(r.log?.note || "")}">${esc(r.log?.note || "—")}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      body.querySelectorAll("[data-stats-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("stats-modal").classList.add("hidden");
+          selectPeak(btn.dataset.statsJump, true);
+        });
+      });
     }
 
     function buildTripPlanText(p, m, sun, fc, gear) {
@@ -1560,6 +1878,7 @@
         `Freezing Level: ${fc.freezeLabel} · Summit Fog Risk: ${fc.fogLabel} (${fc.fogSub})`,
         `Water/Filter: ${p.waterFilter || "Verify"} — ${p.waterNote || "Check local water."}`,
         ...(p.fishing ? [`Fishing: ${p.fishing}`] : []),
+        ...(state.party.length ? [`Party (${state.party.length + 1}): You, ${state.party.map(m => `${m.name} (${m.role}${m.sharedGear ? ": " + m.sharedGear : ""})`).join("; ")}`] : []),
         `Key Gear: ${topGear}`
       ].join("\n");
     }
@@ -2348,6 +2667,70 @@
           </div>
         </div>
 
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-semibold">Group / Party &amp; Shared Gear</h3>
+              <p class="text-[var(--muted-foreground)]">${state.party.length ? `Total party: ${state.party.length + 1} hikers (included in SMS Trip Plan &amp; print sheet)` : "Hiking solo — add companions to track roles &amp; shared gear"}</p>
+            </div>
+            ${state.party.length ? `<a href="${esc(gearLinkUrl)}" class="no-print text-[var(--primary)] hover:underline font-medium whitespace-nowrap">Split &divide;2 in Pack Builder &rarr;</a>` : ""}
+          </div>
+          ${state.party.length ? `
+            <div class="space-y-1.5">
+              ${state.party.map(mem => `
+                <div class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5">
+                  <div class="min-w-0">
+                    <strong class="font-medium text-[var(--foreground)]">${esc(mem.name)}</strong>
+                    <span class="ml-1.5 px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[10px]">${esc(mem.role)}</span>
+                    ${mem.sharedGear ? `<span class="block text-[var(--muted-foreground)] truncate">Carrying: ${esc(mem.sharedGear)}</span>` : ""}
+                  </div>
+                  <button type="button" data-del-party="${esc(mem.id)}" class="no-print px-1.5 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--error)]" aria-label="Remove ${esc(mem.name)}" title="Remove">&times;</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          <form id="party-add-form" class="no-print grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+            <input id="party-name" type="text" required maxlength="50" placeholder="Partner name" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            <select id="party-role" aria-label="Party role" class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="Partner">Partner</option>
+              <option value="Lead">Lead</option>
+              <option value="Sweep">Sweep</option>
+              <option value="First Aid">First Aid</option>
+            </select>
+            <input id="party-gear" type="text" maxlength="80" placeholder="Shared gear (optional)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            <button type="submit" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Add</button>
+          </form>
+        </div>
+
+        <div class="no-print rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-semibold">Local Trail Photos</h3>
+              <p class="text-[var(--muted-foreground)]">Auto-compressed JPEG thumbnails stored locally &middot; <span class="tabular-nums">${Math.round(getPhotoBytes(state.photos) / 1024)} / ${Math.round(PHOTO_MAX_BYTES / 1024)} KB used</span></p>
+            </div>
+          </div>
+          <div id="photo-status" class="hidden rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10 text-[var(--warning)] px-3 py-1.5"></div>
+          ${(Array.isArray(state.photos[p.id]) && state.photos[p.id].length) ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${state.photos[p.id].map(ph => `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden flex flex-col">
+                  <button type="button" data-open-photo="${esc(ph.id)}" class="block w-full aspect-[4/3] overflow-hidden bg-[var(--secondary)] focus:outline-none">
+                    <img src="${ph.dataUrl}" alt="${esc(ph.caption || p.name + " trail photo")}" class="w-full h-full object-cover" />
+                  </button>
+                  <div class="px-2 py-1.5 flex items-center justify-between gap-1 text-[11px]">
+                    <span class="truncate text-[var(--muted-foreground)]" title="${esc(ph.caption || ph.date)}">${esc(ph.caption || ph.date)}</span>
+                    <button type="button" data-del-photo="${esc(ph.id)}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] shrink-0 px-1" aria-label="Delete photo" title="Delete">&times;</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<p class="text-[var(--muted-foreground)]">No photos saved for ${esc(p.name)} yet. Add a snapshot to remember trail conditions, views, or crossings.</p>`}
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+            <input id="photo-caption" type="text" maxlength="120" placeholder="Caption (e.g. Icy slab at 1,500 ft)" class="sm:col-span-8 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            <label class="sm:col-span-4 text-center px-3 py-1.5 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] font-medium cursor-pointer hover:bg-[var(--primary)]/18 transition">+ Add Photo<input id="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" /></label>
+          </div>
+        </div>
+
         <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -2365,6 +2748,102 @@
 
       const hikedBtn = document.getElementById("btn-hiked-peak");
       if (hikedBtn) hikedBtn.addEventListener("click", () => toggleHikedPeak(p.id));
+      const partyForm = document.getElementById("party-add-form");
+      if (partyForm) {
+        partyForm.addEventListener("submit", e => {
+          e.preventDefault();
+          if (state.party.length >= 20) return;
+          const clean = sanitizePartyMember({
+            name: document.getElementById("party-name").value,
+            role: document.getElementById("party-role").value,
+            sharedGear: document.getElementById("party-gear").value
+          });
+          if (!clean) return;
+          state.party.push(clean);
+          saveParty(state.party);
+          announce(`Added ${clean.name} to party`);
+          renderSummitProgress();
+          renderDetail();
+        });
+      }
+      container.querySelectorAll("[data-del-party]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.party = state.party.filter(m => m.id !== btn.dataset.delParty);
+          saveParty(state.party);
+          announce("Removed party member");
+          renderSummitProgress();
+          renderDetail();
+        });
+      });
+      container.querySelectorAll("[data-del-photo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!Array.isArray(state.photos[p.id])) return;
+          state.photos[p.id] = state.photos[p.id].filter(ph => ph.id !== btn.dataset.delPhoto);
+          if (!state.photos[p.id].length) delete state.photos[p.id];
+          savePhotos(state.photos);
+          announce("Deleted trail photo");
+          renderDetail();
+        });
+      });
+      container.querySelectorAll("[data-open-photo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ph = (state.photos[p.id] || []).find(x => x.id === btn.dataset.openPhoto);
+          if (!ph || !SAFE_PHOTO_RE.test(ph.dataUrl)) return;
+          document.getElementById("lightbox-img").src = ph.dataUrl;
+          document.getElementById("lightbox-img").alt = ph.caption || p.name;
+          document.getElementById("lightbox-meta").textContent = `${p.name} · ${ph.caption || "Trail photo"} (${ph.date})`;
+          document.getElementById("photo-lightbox-modal").classList.remove("hidden");
+        });
+      });
+      const phInput = document.getElementById("photo-file-input");
+      if (phInput) {
+        phInput.addEventListener("change", e => {
+          const file = e.target.files?.[0];
+          const statusEl = document.getElementById("photo-status");
+          const showErr = msg => { if (statusEl) { statusEl.textContent = msg; statusEl.classList.remove("hidden"); } };
+          if (!file) return;
+          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            showErr("Only JPEG, PNG, or WebP photos are supported (SVG blocked for security).");
+            return;
+          }
+          if ((state.photos[p.id] || []).length >= 12) {
+            showErr("Maximum 12 photos per peak. Delete an older thumbnail first.");
+            return;
+          }
+          const caption = String(document.getElementById("photo-caption")?.value || "").trim().slice(0, 120);
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 480;
+              const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+              const cv = document.createElement("canvas");
+              cv.width = Math.max(1, Math.round(img.width * scale));
+              cv.height = Math.max(1, Math.round(img.height * scale));
+              cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+              const dataUrl = cv.toDataURL("image/jpeg", 0.72);
+              if (!SAFE_PHOTO_RE.test(dataUrl)) { showErr("Could not process image."); return; }
+              if (getPhotoBytes(state.photos) + dataUrl.length > PHOTO_MAX_BYTES) {
+                showErr("Local photo storage limit (~2.5 MB) reached. Delete an older photo first.");
+                return;
+              }
+              if (!Array.isArray(state.photos[p.id])) state.photos[p.id] = [];
+              state.photos[p.id].push({ id: `ph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, dataUrl, caption, date: todayIsoLocal() });
+              if (!savePhotos(state.photos)) {
+                state.photos[p.id].pop();
+                showErr("Browser storage is full. Delete older photos or export a backup.");
+                return;
+              }
+              announce("Saved trail photo");
+              renderDetail();
+            };
+            img.onerror = () => showErr("Could not decode image file.");
+            img.src = String(reader.result);
+          };
+          reader.onerror = () => showErr("Could not read selected file.");
+          reader.readAsDataURL(file);
+        });
+      }
       const delSpotBtn = document.getElementById("btn-delete-spot");
       if (delSpotBtn) {
         delSpotBtn.addEventListener("click", () => {
@@ -3305,22 +3784,64 @@
       const pop = document.getElementById("maps-popover");
       if (dock && pop && !pop.classList.contains("hidden") && !dock.contains(e.target)) pop.classList.add("hidden");
     });
+    const a11yModal = document.getElementById("a11y-modal");
+    const openA11y = () => { applyA11yPrefs(state.a11y); a11yModal.classList.remove("hidden"); };
+    document.getElementById("btn-a11y").addEventListener("click", openA11y);
+    document.getElementById("btn-a11y-close").addEventListener("click", () => a11yModal.classList.add("hidden"));
+    a11yModal.addEventListener("click", e => { if (e.target.id === "a11y-modal") a11yModal.classList.add("hidden"); });
+    document.querySelectorAll(".a11y-font-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.a11y.font = btn.dataset.font;
+        saveA11yPrefs(state.a11y); applyA11yPrefs(state.a11y);
+        announce(`Text size set to ${state.a11y.font}`);
+      });
+    });
+    document.getElementById("chk-high-contrast").addEventListener("change", e => {
+      state.a11y.highContrast = e.target.checked;
+      saveA11yPrefs(state.a11y); applyA11yPrefs(state.a11y);
+      announce(e.target.checked ? "High contrast enabled" : "High contrast disabled");
+    });
+    document.getElementById("chk-reduce-motion").addEventListener("change", e => {
+      state.a11y.reduceMotion = e.target.checked;
+      saveA11yPrefs(state.a11y); applyA11yPrefs(state.a11y);
+      announce(e.target.checked ? "Reduced motion enabled" : "Reduced motion disabled");
+    });
+    const statsModal = document.getElementById("stats-modal");
+    document.getElementById("btn-stats-close").addEventListener("click", () => statsModal.classList.add("hidden"));
+    statsModal.addEventListener("click", e => { if (e.target.id === "stats-modal") statsModal.classList.add("hidden"); });
+    const lightboxModal = document.getElementById("photo-lightbox-modal");
+    document.getElementById("btn-lightbox-close").addEventListener("click", () => lightboxModal.classList.add("hidden"));
+    lightboxModal.addEventListener("click", e => { if (e.target.id === "photo-lightbox-modal") lightboxModal.classList.add("hidden"); });
     document.addEventListener("keydown", e => {
+      const inField = ["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""));
       if (e.key === "Escape") {
         document.getElementById("map-modal").classList.add("hidden");
         document.getElementById("compare-modal").classList.add("hidden");
         document.getElementById("login-modal").classList.add("hidden");
         document.getElementById("custom-spot-modal").classList.add("hidden");
+        document.getElementById("a11y-modal").classList.add("hidden");
+        document.getElementById("stats-modal").classList.add("hidden");
+        document.getElementById("photo-lightbox-modal").classList.add("hidden");
         document.getElementById("maps-popover").classList.add("hidden");
-      } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""))) {
+      } else if (!inField && e.key === "/") {
         e.preventDefault();
         document.getElementById("search-input").focus();
+      } else if (!inField && e.key === "?") {
+        e.preventDefault();
+        openA11y();
+      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "m") {
+        renderMapModal(); document.getElementById("map-modal").classList.remove("hidden");
+      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "c") {
+        renderCompareTable(); document.getElementById("compare-modal").classList.remove("hidden");
+      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "t") {
+        renderStatsModal(); statsModal.classList.remove("hidden");
       }
     });
     document.getElementById("btn-refresh").addEventListener("click", () => refreshLiveNWS(false));
     window.addEventListener("themechange", () => { applyTheme(); renderDetail(); });
 
-    // Initial render
+    // Apply accessibility prefs & initial render
+    applyA11yPrefs(state.a11y);
     renderAll();
 
     // Register Service Worker for offline PWA support on HTTPS/localhost
