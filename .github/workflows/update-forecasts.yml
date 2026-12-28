@@ -6,9 +6,6 @@ on:
     - cron: "0 11 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: update-forecasts
   cancel-in-progress: false
@@ -17,6 +14,8 @@ jobs:
   refresh-nws:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

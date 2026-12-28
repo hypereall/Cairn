@@ -1,15 +1,31 @@
-const CACHE_NAME = "hike-aid-shell-v14";
+const CACHE_NAME = "hike-aid-shell-v15";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./gear.html",
+  "./styles.css",
   "./manifest.json",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./apple-touch-icon-180.png",
   "./data/peaks.js",
   "./data/peaks.json",
   "./data/gear.js",
   "./data/gear.json"
 ];
+
+function canonicalCacheKey(req) {
+  const u = new URL(req.url);
+  return u.origin + u.pathname;
+}
+
+function safeCachePut(key, res) {
+  if (!res || res.status !== 200 || res.type !== "basic") return;
+  const copy = res.clone();
+  caches.open(CACHE_NAME).then(cache => cache.put(key, copy)).catch(() => {});
+}
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -30,34 +46,29 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Only handle same-origin http(s) requests; let NWS API & external CDNs go straight to network
+  // Only handle same-origin http(s) requests; let NWS API go straight to network
   if (!url.protocol.startsWith("http") || url.origin !== self.location.origin) {
     return;
   }
 
+  const key = canonicalCacheKey(req);
   const isDailyData = /\/data\/peaks\.(js|json)$/.test(url.pathname);
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || isDailyData) {
     event.respondWith(
       fetch(req)
         .then(res => {
-          if (res && res.status === 200 && res.type === "basic") {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-          }
+          safeCachePut(key, res);
           return res;
         })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || (req.mode === "navigate" ? caches.match("./index.html") : undefined)))
+        .catch(() => caches.match(key, { ignoreSearch: true }).then(m => m || (req.mode === "navigate" ? caches.match("./index.html", { ignoreSearch: true }) : undefined)))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then(cached => {
+    caches.match(key, { ignoreSearch: true }).then(cached => {
       const netFetch = fetch(req).then(res => {
-        if (res && res.status === 200 && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-        }
+        safeCachePut(key, res);
         return res;
       }).catch(() => cached);
       return cached || netFetch;

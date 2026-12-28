@@ -9,6 +9,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -58,16 +59,18 @@
       --sunrise-c: rgba(244, 162, 97, 0.13);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body.high-contrast.theme-light { --bg:#ffffff; --card:#f8fafc; --border:#0f172a; --card-border:#0f172a; --fg:#000000; --muted:#1e293b; --primary:#004e6b; --link:#003e57; --success:#065f46; --warning:#9a3412; --error:#991b1b; }
-    body.high-contrast.theme-dark { --bg:#000000; --card:#0a1017; --border:#e2e8f0; --card-border:#e2e8f0; --fg:#ffffff; --muted:#e2e8f0; --primary:#38bdf8; --link:#7dd3fc; --success:#5eead4; --warning:#fdba74; --error:#fca5a5; }
+    body.high-contrast.theme-light { --bg:#ffffff; --card:#f8fafc; --border:#0f172a; --card-border:#0f172a; --fg:#000000; --muted:#1e293b; --placeholder:#334155; --primary:#004e6b; --primary-fg:#ffffff; --secondary:#e2e8f0; --secondary-fg:#000000; --link:#003e57; --success:#065f46; --warning:#9a3412; --error:#991b1b; --c1:#004e6b; --c2:#0e7490; --c3:#9a3412; --c4:#1d4ed8; --c5:#334155; --c6:#0f766e; }
+    body.high-contrast.theme-dark { --bg:#000000; --card:#0a1017; --border:#e2e8f0; --card-border:#e2e8f0; --fg:#ffffff; --muted:#e2e8f0; --placeholder:#cbd5e1; --primary:#38bdf8; --primary-fg:#000000; --secondary:#1e293b; --secondary-fg:#ffffff; --link:#7dd3fc; --success:#5eead4; --warning:#fdba74; --error:#fca5a5; --c1:#7dd3fc; --c2:#5eead4; --c3:#fdba74; --c4:#93c5fd; --c5:#e2e8f0; --c6:#22d3ee; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     body.high-contrast :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     body {
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--fg);
-      font-size: 14px;
+      font-size: 0.875rem;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
@@ -99,8 +102,8 @@
       background: linear-gradient(155deg, #1e3a5f 0%, #0e6b8a 58%, #22b8cf 100%);
       color: #f0f9ff; display: flex; align-items: center; justify-content: center;
     }
-    h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
-    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    h1 { margin: 0; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+    .sub { margin: 2px 0 0; font-size: 0.75rem; color: var(--muted); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .card {
       background: var(--card);
@@ -110,7 +113,7 @@
     }
     .btn, .seg button, select, input[type="text"], input[type="search"], input[type="number"] {
       font: inherit;
-      font-size: 12px;
+      font-size: 0.75rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -121,7 +124,7 @@
     .btn:hover { background: var(--secondary); text-decoration: none; }
     .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .btn-primary:hover { opacity: 0.9; background: var(--primary); }
-    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
     .btn-active { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
     .btn-success-on { border-color: var(--success); color: var(--success); }
     .btn-warn-on { border-color: var(--warning); color: var(--warning); }
@@ -133,40 +136,40 @@
 
     .grid-trip { display: flex; flex-direction: column; gap: 8px; }
     @media (min-width: 900px) { .grid-trip-top { flex-direction: row; align-items: center; } }
-    .trip-input { flex: 1; min-width: 190px; font-size: 13px !important; }
+    .trip-input { flex: 1; min-width: 190px; font-size: 0.8125rem !important; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 1024px) { .grid-2-wide { grid-template-columns: 2fr 1fr; } .grid-2-even { grid-template-columns: 1fr 1fr; } }
     .grid-swaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 640px) { .grid-swaps { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); } }
-    .grid-swaps label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+    .grid-swaps label { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; color: var(--muted); }
     .grid-swaps select { width: 100%; }
 
     .grid-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 640px) { .grid-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (min-width: 1024px) { .grid-kpi { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-    .kpi-lbl { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 18px; font-weight: 650; margin-top: 2px; }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1.125rem; font-weight: 650; margin-top: 2px; }
     .kpi-val.accent { color: var(--primary); }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
 
-    .slider-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .slider-row { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
     .slider-row span.sl-lbl { width: 64px; color: var(--muted); flex-shrink: 0; }
     .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
     .slider-row span.sl-val { width: 46px; text-align: right; }
 
     .bar-track { width: 100%; height: 11px; border-radius: 999px; background: var(--secondary); overflow: hidden; display: flex; }
     .bar-seg { height: 100%; transition: width .2s ease; }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.75rem; color: var(--muted); }
     .legend strong { color: var(--fg); }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 
-    .alert { font-size: 12px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+    .alert { font-size: 0.75rem; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
     .alert-err { border-color: color-mix(in srgb, var(--error) 45%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
     .alert-warn { border-color: color-mix(in srgb, var(--warning) 45%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); }
     .alert-tip { border-color: color-mix(in srgb, var(--primary) 42%, transparent); background: color-mix(in srgb, var(--primary) 9%, transparent); }
 
-    .section-h { margin: 0 0 8px; font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-h { margin: 0 0 8px; font-size: 0.7188rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .group-hdr {
       width: 100%; border: 0; background: var(--secondary); color: var(--fg);
@@ -174,10 +177,10 @@
       cursor: pointer; font: inherit; text-align: left;
     }
     .group-hdr:hover { opacity: 0.92; }
-    .group-title { font-weight: 600; font-size: 13.5px; }
+    .group-title { font-weight: 600; font-size: 0.8438rem; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { text-align: left; font-weight: 550; font-size: 11.5px; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.7812rem; }
+    th { text-align: left; font-weight: 550; font-size: 0.7188rem; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     td { padding: 8px 10px; border-top: 1px solid var(--card-border); vertical-align: middle; }
     tr.packed { background: color-mix(in srgb, var(--primary) 5%, transparent); }
     tr.unpacked { opacity: 0.68; }
@@ -187,32 +190,48 @@
     .item-name { font-weight: 550; }
     .item-name.gap { font-style: italic; }
     .item-name.bagged { text-decoration: line-through; opacity: 0.65; }
-    .item-note { font-size: 11.5px; color: var(--muted); max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge { display: inline-flex; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+    .item-note { font-size: 0.7188rem; color: var(--muted); max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: inline-flex; padding: 1px 6px; border-radius: 5px; font-size: 0.6875rem; font-weight: 600; }
     .b-p1 { color: var(--primary); background: color-mix(in srgb, var(--primary) 15%, transparent); }
     .b-p2 { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
     .b-p3 { color: var(--muted); background: var(--secondary); }
     .b-rev { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); margin-left: 5px; }
     .b-ok { color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); margin-left: 5px; }
-    .qty-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 13px; line-height: 1; }
+    .qty-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 0.8125rem; line-height: 1; }
     .qty-btn:hover { background: var(--secondary); }
     .cb { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
     .cb-bag { accent-color: var(--success); }
-    .wx-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--border)); background: color-mix(in srgb, var(--primary) 9%, var(--card)); font-size: 12.5px; }
+    .wx-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--border)); background: color-mix(in srgb, var(--primary) 9%, var(--card)); font-size: 0.7812rem; }
     .wx-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-    .wx-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .wx-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
     .wx-link { color: var(--link); font-weight: 600; text-decoration: none; white-space: nowrap; }
     .wx-link:hover { text-decoration: underline; }
     .hidden { display: none !important; }
     .add-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
     @media (min-width: 768px) { .add-grid { grid-template-columns: 2.2fr 1fr 1fr 1fr auto; } }
-    .add-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); padding-top: 4px; }
-    .toast { font-size: 12px; font-weight: 550; color: var(--success); margin-left: auto; }
+    .add-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; color: var(--muted); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--muted); padding-top: 4px; }
+    .toast { font-size: 0.75rem; font-weight: 550; color: var(--success); margin-left: auto; }
+    .a11y-wrap { position: relative; display: inline-flex; }
+    .a11y-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 8px; font-size: 0.75rem; }
+    .a11y-pop label { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .del-btn { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; line-height: 1; padding: 0 4px; margin-left: 4px; }
+    .del-btn:hover { color: var(--error); }
+    .wrap-main { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .wrap-main { gap: 14px; } }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #111 !important; }
-      .card, .group-card, .topo-header { border-color: #cbd5e1 !important; background: #fff !important; }
+      .no-print, .wt-edit { display: none !important; }
+      body, body.theme-dark, body.theme-light {
+        --bg: #fff; --card: #fff; --border: #cbd5e1; --card-border: #cbd5e1;
+        --fg: #111827; --muted: #475569; --primary: #0e6b8a; --primary-fg: #fff;
+        --secondary: #f1f5f9; --secondary-fg: #0f172a; --link: #0b5d7a;
+        --success: #0b7285; --warning: #b85d19; --error: #b4233a;
+        background: #fff !important; color: #111827 !important;
+      }
+      .card, .group-card, .topo-header, .wx-banner { border-color: #cbd5e1 !important; background: #fff !important; break-inside: avoid; }
+      .table-wrap { overflow: visible !important; }
+      tr { break-inside: avoid; }
+      .item-note { white-space: normal; max-width: none; }
     }
   </style>
 </head>
@@ -236,33 +255,49 @@
 
       <div class="no-print row">
         <a href="./index.html" class="btn">&larr; Weather Guide</a>
+        <div class="a11y-wrap">
+          <button id="btn-a11y" type="button" class="btn" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility settings">Aa</button>
+          <div id="a11y-panel" class="a11y-pop hidden" role="dialog" aria-label="Accessibility settings">
+            <strong style="color:var(--fg)">Accessibility</strong>
+            <div class="seg" role="group" aria-label="Text size" style="width:100%">
+              <button data-a11y-font="normal" type="button" style="flex:1">Normal</button>
+              <button data-a11y-font="large" type="button" style="flex:1">Large</button>
+              <button data-a11y-font="xlarge" type="button" style="flex:1">XL</button>
+            </div>
+            <label><span>High Contrast</span><input id="chk-a11y-hc" type="checkbox" style="accent-color:var(--primary)" /></label>
+            <label><span>Reduce Motion</span><input id="chk-a11y-rm" type="checkbox" style="accent-color:var(--primary)" /></label>
+            <span style="color:var(--muted);font-size:0.6875rem">Synced with Weather Guide</span>
+          </div>
+        </div>
         <button id="btn-theme" type="button" class="btn" title="Switch light / dark theme">Auto</button>
         <div class="seg" role="group" aria-label="Weight units">
           <button data-unit="lb" type="button">lb</button>
           <button data-unit="oz" type="button">oz</button>
           <button data-unit="g" type="button">g</button>
         </div>
-        <button id="btnPrepMode" type="button" class="btn">Prep: Off</button>
-        <button id="btnEditMode" type="button" class="btn">Edit Weights</button>
+        <button id="btnPrepMode" type="button" class="btn" aria-pressed="false">Prep: Off</button>
+        <button id="btnEditMode" type="button" class="btn" aria-pressed="false">Edit Weights</button>
         <button id="btnExportCsv" type="button" class="btn btn-primary">CSV</button>
         <button id="btnExportJson" type="button" class="btn">Backup</button>
-        <label class="btn" style="cursor:pointer">Import<input id="inputImportJson" type="file" accept=".json" class="hidden" /></label>
+        <button id="btnImportJson" type="button" class="btn">Import</button><input id="inputImportJson" type="file" accept=".json,application/json" class="sr-only" tabindex="-1" aria-label="Import gear backup JSON file" />
         <button id="btnPrint" type="button" class="btn">Print</button>
       </div>
     </header>
+    <div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <main class="wrap-main">
 
     <!-- Trip Bar & Seasonal Presets -->
     <section class="no-print card grid-trip">
       <div class="row grid-trip-top" style="gap:8px">
-        <input id="tripName" type="text" class="trip-input" value="Custom NH Trip" placeholder="Trip name (e.g. Mt. Chocorua Day Hike)" />
+        <input id="tripName" type="text" class="trip-input" value="Custom NH Trip" aria-label="Trip name" placeholder="Trip name (e.g. Mt. Chocorua Day Hike)" />
         <div class="row">
           <button id="btnSaveTrip" type="button" class="btn btn-primary">Save Trip</button>
-          <select id="savedTrips" style="min-width:155px"><option value="">Load saved trip&hellip;</option></select>
+          <select id="savedTrips" aria-label="Load saved trip" style="min-width:155px"><option value="">Load saved trip&hellip;</option></select>
           <button id="btnDeleteTrip" type="button" class="btn">Delete</button>
         </div>
       </div>
       <div class="row">
-        <span style="font-size:12px;color:var(--muted);font-weight:550;margin-right:2px">Presets:</span>
+        <span style="font-size:0.75rem;color:var(--muted);font-weight:550;margin-right:2px">Presets:</span>
         <button data-preset="blank" type="button" class="btn btn-sm preset-btn">Clear</button>
         <button data-preset="summer_day" type="button" class="btn btn-sm preset-btn">Summer Day</button>
         <button data-preset="summer_on" type="button" class="btn btn-sm preset-btn">Summer ON</button>
@@ -270,7 +305,7 @@
         <button data-preset="shoulder_on" type="button" class="btn btn-sm preset-btn">Shoulder ON</button>
         <button data-preset="winter_day" type="button" class="btn btn-sm preset-btn">Winter Day</button>
         <button data-preset="winter_on" type="button" class="btn btn-sm preset-btn">Winter ON</button>
-        <span id="toast" class="toast"></span>
+        <span id="toast" class="toast" role="status" aria-live="polite"></span>
       </div>
     </section>
 
@@ -296,9 +331,9 @@
             <input id="chkWinterCal" type="checkbox" style="accent-color:var(--primary)" /> Winter +25% food
           </label>
         </h2>
-        <div class="slider-row"><span class="sl-lbl">Days</span><input id="slDays" type="range" min="1" max="5" step="1" value="1" /><span id="lblDays" class="sl-val mono tabular">1</span></div>
-        <div class="slider-row"><span class="sl-lbl">Nights</span><input id="slNights" type="range" min="0" max="4" step="1" value="0" /><span id="lblNights" class="sl-val mono tabular">0</span></div>
-        <div class="slider-row"><span class="sl-lbl">Water (L)</span><input id="slWater" type="range" min="0" max="4" step="0.5" value="2" /><span id="lblWater" class="sl-val mono tabular">2.0 L</span></div>
+        <div class="slider-row"><span class="sl-lbl">Days</span><input id="slDays" type="range" min="1" max="5" step="1" value="1" aria-label="Trip days" /><span id="lblDays" class="sl-val mono tabular">1</span></div>
+        <div class="slider-row"><span class="sl-lbl">Nights</span><input id="slNights" type="range" min="0" max="4" step="1" value="0" aria-label="Trip nights" /><span id="lblNights" class="sl-val mono tabular">0</span></div>
+        <div class="slider-row"><span class="sl-lbl">Water (L)</span><input id="slWater" type="range" min="0" max="4" step="0.5" value="2" aria-label="Water volume in liters" /><span id="lblWater" class="sl-val mono tabular">2.0 L</span></div>
         <div style="display:flex;justify-content:flex-end">
           <button id="btnApplyScale" type="button" class="btn btn-sm">Apply Water / Food / Fuel</button>
         </div>
@@ -324,12 +359,12 @@
     <!-- Visual Bars -->
     <section class="grid-2 grid-2-even">
       <div class="card" style="display:flex;flex-direction:column;gap:7px">
-        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Category Breakdown (On Shoulders)</strong><span id="kpiCount" class="tabular" style="color:var(--muted)">0 checked</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem"><strong>Category Breakdown (On Shoulders)</strong><span id="kpiCount" class="tabular" style="color:var(--muted)">0 checked</span></div>
         <div id="catBar" class="bar-track"></div>
         <div id="catLegend" class="legend"></div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:7px">
-        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Priority Breakdown (Non-Worn)</strong><span id="kpiReviewCount" class="tabular" style="color:var(--muted)">0 REVIEW checked</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem"><strong>Priority Breakdown (Non-Worn)</strong><span id="kpiReviewCount" class="tabular" style="color:var(--muted)">0 REVIEW checked</span></div>
         <div class="bar-track">
           <div id="barP1" class="bar-seg" style="background:var(--primary);width:0%"></div>
           <div id="barP2" class="bar-seg" style="background:var(--warning);width:0%"></div>
@@ -352,15 +387,15 @@
         <button data-view="unchecked" type="button">Unpacked</button>
         <button data-view="review" type="button">Needs Scale</button>
       </div>
-      <input id="searchInput" type="search" placeholder="Search gear, category, notes&hellip;" style="flex:1;min-width:160px" />
-      <select id="filterRole">
+      <input id="searchInput" type="search" aria-label="Search gear items" placeholder="Search gear, category, notes&hellip;" style="flex:1;min-width:160px" />
+      <select id="filterRole" aria-label="Filter by role">
         <option value="ALL">All Roles</option>
         <option value="Carried-Day">Carried-Day</option>
         <option value="Carried-ON">Carried-ON</option>
         <option value="Consumable">Consumable</option>
         <option value="Worn">Worn</option>
       </select>
-      <select id="filterPri">
+      <select id="filterPri" aria-label="Filter by priority">
         <option value="ALL">All Pri</option>
         <option value="P1">P1</option>
         <option value="P2">P2</option>
@@ -383,9 +418,11 @@
     <!-- Collapsible Categories -->
     <section id="groupsContainer" style="display:flex;flex-direction:column;gap:10px"></section>
 
+    </main>
+
     <footer class="foot">
       <span>Saved trips &amp; edited weights stay locally in your browser &middot; Use <strong>Backup</strong> to move between devices &middot; <a href="https://www.hikesafe.com/" target="_blank" rel="noopener noreferrer" class="wx-link">NH HikeSafe Card &rarr;</a></span>
-      <button id="btnClearOverrides" type="button" class="no-print" style="border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px">Reset edited weights</button>
+      <button id="btnClearOverrides" type="button" class="no-print" style="border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:0.75rem">Reset edited weights</button>
     </footer>
   </div>
 
@@ -400,6 +437,10 @@
     const THEME_KEY = "hike_aid_theme_v1";
     const LS_TRIPS = "hike_aid_custom_trips_v2";
     const LS_OVERRIDES = "hike_aid_weight_overrides_v1";
+    const LS_DRAFT = "hike_aid_gear_draft_v1";
+    const A11Y_KEY = "hike_aid_a11y_v1";
+    let customSeq = 0;
+    let lastFocusKey = null;
     const BANNED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
     const OZ_PER_G = 1 / 28.34952;
     const LB_PER_G = 1 / 453.59237;
@@ -429,8 +470,9 @@
       const ice = params.get("ice") === "1";
       const rawFilter = (params.get("filter") || "").trim().toLowerCase();
       const filter = ["sawyer", "grayl", "carry"].includes(rawFilter) ? rawFilter : "";
-      if (!rawName && temp === null && wind === null && !filter) return null;
-      return { peak: rawPeak, name: rawName || "Selected Peak", temp, chill, wind, snow, ice, filter };
+      const wxUnit = (params.get("unit") || "").toLowerCase() === "metric" ? "metric" : "imperial";
+      if (!rawName && temp === null && chill === null && wind === null && snow === null && !ice && !filter) return null;
+      return { peak: rawPeak, name: rawName || "Selected Peak", temp, chill, wind, snow, ice, filter, wxUnit };
     }
 
     function renderWeatherCtx() {
@@ -439,10 +481,14 @@
       if (!weatherCtx) { box.classList.add("hidden"); return; }
       const backHref = weatherCtx.peak ? `./index.html#${encodeURIComponent(weatherCtx.peak)}` : "./index.html";
       const pills = [];
-      if (weatherCtx.temp !== null) pills.push(`<span class="wx-pill tabular">Summit ${Math.round(weatherCtx.temp)}&deg;F</span>`);
-      if (weatherCtx.chill !== null) pills.push(`<span class="wx-pill tabular">WC ${Math.round(weatherCtx.chill)}&deg;F</span>`);
-      if (weatherCtx.wind !== null) pills.push(`<span class="wx-pill tabular">Gusts ${Math.round(weatherCtx.wind)} mph</span>`);
-      if (weatherCtx.snow !== null && weatherCtx.snow > 0) pills.push(`<span class="wx-pill tabular">${weatherCtx.snow.toFixed(1)} in 48h snow</span>`);
+      const isMet = weatherCtx.wxUnit === "metric";
+      const fmtT = f => isMet ? `${Math.round((f - 32) * 5 / 9)}&deg;C` : `${Math.round(f)}&deg;F`;
+      const fmtW = mph => isMet ? `${Math.round(mph * 1.60934)} km/h` : `${Math.round(mph)} mph`;
+      const fmtS = inc => isMet ? `${(inc * 2.54).toFixed(1)} cm` : `${inc.toFixed(1)} in`;
+      if (weatherCtx.temp !== null) pills.push(`<span class="wx-pill tabular">Summit ${fmtT(weatherCtx.temp)}</span>`);
+      if (weatherCtx.chill !== null) pills.push(`<span class="wx-pill tabular">WC ${fmtT(weatherCtx.chill)}</span>`);
+      if (weatherCtx.wind !== null) pills.push(`<span class="wx-pill tabular">Gusts ${fmtW(weatherCtx.wind)}</span>`);
+      if (weatherCtx.snow !== null && weatherCtx.snow > 0) pills.push(`<span class="wx-pill tabular">${fmtS(weatherCtx.snow)} 48h snow</span>`);
       if (weatherCtx.ice) pills.push(`<span class="wx-pill" style="color:var(--warning);border-color:color-mix(in srgb, var(--warning) 45%, transparent)">Ice / Freeze Risk</span>`);
       if (weatherCtx.filter) {
         const fl = weatherCtx.filter === "grayl" ? "GRAYL Rec." : weatherCtx.filter === "carry" ? "Carry Only" : "Sawyer OK";
@@ -490,14 +536,45 @@
       const out = Object.create(null);
       if (src && typeof src === "object" && !Array.isArray(src)) {
         for (const k of Object.keys(src)) {
-          if (!BANNED_KEYS.has(k)) out[k] = src[k];
+          if (!BANNED_KEYS.has(k) && src[k]) out[k] = true;
         }
       }
       return out;
     }
+    function copySafeNumMap(src, minVal = 0.1) {
+      const out = Object.create(null);
+      if (src && typeof src === "object" && !Array.isArray(src)) {
+        for (const k of Object.keys(src)) {
+          const v = src[k];
+          if (!BANNED_KEYS.has(k) && typeof v === "number" && Number.isFinite(v) && v >= minVal) {
+            out[k] = Number(v.toFixed(2));
+          }
+        }
+      }
+      return out;
+    }
+    function isValidNonNegNum(v) {
+      return typeof v === "number" && Number.isFinite(v) && v >= 0;
+    }
+    function sanitizeSavedTrip(t) {
+      if (!t || typeof t !== "object" || Array.isArray(t)) return null;
+      return {
+        checked: { ...copySafeMap(t.checked) },
+        qtys: { ...copySafeNumMap(t.qtys, 0.1) },
+        inBag: { ...copySafeMap(t.inBag) },
+        splits: { ...copySafeMap(t.splits) },
+        customItems: sanitizeCustomItems(t.customItems),
+        season: typeof t.season === "string" ? t.season.slice(0, 24) : "custom",
+        days: Math.max(1, Math.min(5, Number(t.days) || 1)),
+        nights: Math.max(0, Math.min(4, Number(t.nights) || 0)),
+        water: Math.max(0, Math.min(4, Number.isFinite(Number(t.water)) ? Number(t.water) : 2)),
+        winterCal: Boolean(t.winterCal),
+        savedAt: typeof t.savedAt === "string" ? t.savedAt : new Date().toISOString()
+      };
+    }
     function sanitizeCustomItems(arr) {
       if (!Array.isArray(arr)) return [];
-      return arr.filter(x => x && typeof x === "object" && typeof x.id === "string" && x.id.trim() && !BANNED_KEYS.has(x.id.trim()) && typeof x.item === "string" && Number.isFinite(Number(x.g))).map(x => ({
+      return arr.filter(x => x && typeof x === "object" && !Array.isArray(x) && typeof x.id === "string" && x.id.trim() && !BANNED_KEYS.has(x.id.trim()) && typeof x.item === "string" && isValidNonNegNum(x.g)).map(x => ({
         id: x.id.trim().slice(0, 40),
         cat: String(x.cat || "Custom").slice(0, 40),
         item: String(x.item).slice(0, 120),
@@ -522,28 +599,73 @@
       $("btn-theme").textContent = themePref === "dark" ? "Dark" : themePref === "light" ? "Light" : "Auto";
     }
     applyTheme();
-    (function applySharedA11y() {
+    function loadA11y() {
       try {
-        const a = JSON.parse(localStorage.getItem("hike_aid_a11y_v1") || "null");
-        if (!a || typeof a !== "object") return;
-        if (document.documentElement?.style) {
-          document.documentElement.style.fontSize = a.font === "xlarge" ? "120%" : a.font === "large" ? "110%" : "100%";
-        }
-        document.body.classList.toggle("high-contrast", Boolean(a.highContrast));
-        document.body.classList.toggle("reduce-motion", Boolean(a.reduceMotion));
-      } catch {}
-    })();
+        const a = JSON.parse(localStorage.getItem(A11Y_KEY) || "null");
+        if (!a || typeof a !== "object") return { font: "normal", highContrast: false, reduceMotion: false };
+        return {
+          font: ["normal", "large", "xlarge"].includes(a.font) ? a.font : "normal",
+          highContrast: Boolean(a.highContrast),
+          reduceMotion: Boolean(a.reduceMotion)
+        };
+      } catch { return { font: "normal", highContrast: false, reduceMotion: false }; }
+    }
+    let a11y = loadA11y();
+    function applyA11y() {
+      if (document.documentElement?.style) {
+        document.documentElement.style.fontSize = a11y.font === "xlarge" ? "120%" : a11y.font === "large" ? "110%" : "100%";
+      }
+      document.body.classList.toggle("high-contrast", Boolean(a11y.highContrast));
+      document.body.classList.toggle("reduce-motion", Boolean(a11y.reduceMotion));
+      const hc = $("chk-a11y-hc"); if (hc) hc.checked = Boolean(a11y.highContrast);
+      const rm = $("chk-a11y-rm"); if (rm) rm.checked = Boolean(a11y.reduceMotion);
+      document.querySelectorAll("[data-a11y-font]").forEach(b => b.classList.toggle("active", b.dataset.a11yFont === a11y.font));
+    }
+    function saveA11y() { try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch { toast("Storage full — preference not saved"); } }
+    applyA11y();
+    window.addEventListener("storage", e => {
+      if (e.key === THEME_KEY) { themePref = e.newValue || "auto"; applyTheme(); }
+      else if (e.key === A11Y_KEY) { a11y = loadA11y(); applyA11y(); }
+    });
     if (window.matchMedia) {
       try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themePref === "auto") applyTheme(); }); } catch {}
     }
 
-    function saveOverrides() { try { localStorage.setItem(LS_OVERRIDES, JSON.stringify(overrides)); } catch {} }
+    function saveOverrides() { try { localStorage.setItem(LS_OVERRIDES, JSON.stringify(overrides)); } catch { toast("Storage full — weight override not saved"); } }
+    function saveDraft() {
+      const draft = {
+        tripName: $("tripName")?.value || "Custom NH Trip",
+        checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits },
+        customItems, season: activeSeasonHint,
+        days: Number($("slDays")?.value) || 1,
+        nights: Number($("slNights")?.value) || 0,
+        water: Number.isFinite(Number($("slWater")?.value)) ? Number($("slWater").value) : 2,
+        winterCal: Boolean($("chkWinterCal")?.checked)
+      };
+      try { localStorage.setItem(LS_DRAFT, JSON.stringify(draft)); } catch {}
+    }
+    function loadDraft() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_DRAFT) || "null");
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+        checked = copySafeMap(raw.checked); qtys = copySafeNumMap(raw.qtys, 0.1);
+        inBag = copySafeMap(raw.inBag); splits = copySafeMap(raw.splits);
+        customItems = sanitizeCustomItems(raw.customItems);
+        activeSeasonHint = typeof raw.season === "string" ? raw.season : "custom";
+        if (typeof raw.tripName === "string") $("tripName").value = raw.tripName.slice(0, 120);
+        $("slDays").value = Math.max(1, Math.min(5, Number(raw.days) || 1));
+        $("slNights").value = Math.max(0, Math.min(4, Number(raw.nights) || 0));
+        $("slWater").value = Math.max(0, Math.min(4, Number.isFinite(Number(raw.water)) ? Number(raw.water) : 2));
+        $("chkWinterCal").checked = Boolean(raw.winterCal);
+        return true;
+      } catch { return false; }
+    }
     function getSavedTrips() { return loadSafeObj(LS_TRIPS); }
 
     function allItems() {
       return [...BASE_ITEMS, ...customItems].map(it => {
         const ov = Object.hasOwn(overrides, it.id) ? overrides[it.id] : null;
-        if (ov && Number.isFinite(Number(ov.g)) && Number(ov.g) >= 0) {
+        if (ov && typeof ov === 'object' && isValidNonNegNum(ov.g)) {
           return { ...it, g: Number(ov.g), flag: "OK — Scale Verified" };
         }
         return it;
@@ -609,7 +731,7 @@
       checked.G_DAYFOOD = true; qtys.G_DAYFOOD = Number((days * mult).toFixed(2));
       if (nights > 0) {
         checked.G_ONFOOD = true; qtys.G_ONFOOD = Number((nights * mult).toFixed(2));
-        if (activeSeasonHint === "winter") { checked.G_FUEL230 = true; delete checked.G_FUEL110; }
+        if (activeSeasonHint === "winter" || $("chkWinterCal").checked) { checked.G_FUEL230 = true; delete checked.G_FUEL110; }
         else { checked.G_FUEL110 = true; delete checked.G_FUEL230; }
       } else {
         delete checked.G_ONFOOD; delete checked.G_FUEL110; delete checked.G_FUEL230;
@@ -620,6 +742,7 @@
 
     function applyPreset(key) {
       checked = Object.create(null); qtys = Object.create(null); inBag = Object.create(null); splits = Object.create(null);
+      $("savedTrips").value = "";
       if (key === "blank") {
         activeSeasonHint = "custom";
         $("tripName").value = "Custom NH Trip";
@@ -652,15 +775,21 @@
       if (cnt("shelter") > 1) alerts.push({ type: "warn", text: "Multiple shelters checked — use Quick Kit Picker to avoid double-packing." });
       if (cnt("bag") > 1) alerts.push({ type: "warn", text: "Multiple sleeping bags checked — verify you meant to carry more than one." });
       if (cnt("filter") > 1) alerts.push({ type: "warn", text: "Multiple water filters checked — GRAYL and Sawyer are usually one or the other." });
+      if (cnt("stove") > 1) alerts.push({ type: "warn", text: "Multiple stoves checked — use Quick Kit Picker to choose one." });
+      if (cnt("pot") > 1) alerts.push({ type: "warn", text: "Multiple pots checked — use Quick Kit Picker to choose one." });
       if (cnt("footwear") > 1) alerts.push({ type: "warn", text: "Multiple pairs of shoes/boots checked." });
       if (has("R13") && !has("R11")) alerts.push({ type: "tip", text: "Bag swap tip: Therm-a-Rest Parsec 0°F Long (1,194 g) is 916 g (2.02 lb) lighter and warmer than Wasatch 20°F Long (2,110 g)." });
       if (isW && has("R49")) alerts.push({ type: "err", text: "Winter warning: Sawyer Squeeze can freeze and fail below 32°F — carry wide-mouth bottles (Nalgene R54) instead." });
       if (isW && !has("R24")) alerts.push({ type: "err", text: "Winter safety: Rab Infinity GTX down parka (R24) is unchecked — essential stop layer above treeline in NH." });
-      if (isW && !has("R56") && !has("R33")) alerts.push({ type: "warn", text: "Winter traction: Neither Distance Spikes (R56) nor MSR Snowshoes (R33) are checked." });
-      if (!isW && has("R17") && !has("R26")) alerts.push({ type: "tip", text: "Rain shell tip: Marmot PreCip Eco (R26) is unchecked — NH ridge weather shifts fast." });
+      let tractionAlerted = false;
+      if (isW && !has("R56") && !has("R33")) {
+        alerts.push({ type: "warn", text: "Winter traction: Neither Distance Spikes (R56) nor MSR Snowshoes (R33) are checked." });
+        tractionAlerted = true;
+      }
+      if (!isW && SWAP_GROUPS.pack.some(has) && !has("R26")) alerts.push({ type: "tip", text: "Rain shell tip: Marmot PreCip Eco (R26) is unchecked — NH ridge weather shifts fast." });
       if (has("R56")) alerts.push({ type: "tip", text: "Distance Spikes (R56): Black Diamond sizing puts Men's 10 trail runners & boots in Size L (weigh pair to confirm 200–230 g)." });
       if (wx) {
-        if (wx.wind !== null && wx.wind >= 40) {
+        if (wx.wind !== null && wx.wind >= 40 && !has("G_BUFF")) {
           alerts.push({ type: "err", text: `High wind alert (${Math.round(wx.wind)} mph gusts on ${wx.name}): bring ski goggles/balaclava (G_BUFF) and windproof shell.` });
         } else if (wx.wind !== null && wx.wind >= 25 && !has("R25") && !has("R26")) {
           alerts.push({ type: "tip", text: `Breezy ridge (${Math.round(wx.wind)} mph gusts on ${wx.name}): consider adding High Coast Wind Jacket (R25) or PreCip Eco (R26).` });
@@ -668,7 +797,7 @@
         if (wx.chill !== null && wx.chill <= 0 && (!has("G_MITTS") || !has("G_BUFF"))) {
           alerts.push({ type: "err", text: `Extreme wind chill (${Math.round(wx.chill)}°F on ${wx.name}): shell mitts (G_MITTS) and balaclava/goggles (G_BUFF) strongly recommended.` });
         }
-        if ((wx.ice || (wx.snow !== null && wx.snow >= 0.5)) && !has("R56") && !has("R33")) {
+        if (!tractionAlerted && (wx.ice || (wx.snow !== null && wx.snow >= 0.5)) && !has("R56") && !has("R33")) {
           alerts.push({ type: "warn", text: `Ice/snow forecast for ${wx.name}: Distance Spikes (R56) are currently unchecked.` });
         }
         if (wx.snow !== null && wx.snow >= 6 && !has("R33")) {
@@ -698,7 +827,7 @@
       let day = 0, on = 0, cons = 0, worn = 0, p1 = 0, p2 = 0, p3 = 0, count = 0, bagCount = 0, revCnt = 0, big3 = 0;
       const catSums = Object.create(null);
       const bucket = it => {
-        if (["Backpacks", "Tents & Shelters", "Sleep System"].includes(it.cat)) return "Big 3";
+        if (["Backpacks", "Tents & Shelters", "Sleep System", "Shelter & Sleep"].includes(it.cat)) return "Big 3";
         if (["Clothing", "Base Layers", "Insulation & Midlayers", "Outerwear", "Pants", "Accessories", "Footwear"].includes(it.cat)) return "Clothing";
         if (it.cat === "Water & Food") return it.id === "G_WATER" ? "Water" : "Food";
         if (["Water Filtration", "Water Bottles"].includes(it.cat)) return "Hydration";
@@ -776,12 +905,23 @@
       syncSwapPickers();
       updateDashboard(items);
 
-      document.querySelectorAll("[data-unit]").forEach(b => b.classList.toggle("active", b.dataset.unit === unit));
-      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === viewMode));
+      document.querySelectorAll("[data-unit]").forEach(b => {
+        const on = b.dataset.unit === unit;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.querySelectorAll("[data-view]").forEach(b => {
+        const on = b.dataset.view === viewMode;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       $("btnPrepMode").textContent = prepMode ? "Prep: On" : "Prep: Off";
       $("btnPrepMode").classList.toggle("btn-success-on", prepMode);
+      $("btnPrepMode").setAttribute("aria-pressed", prepMode ? "true" : "false");
       $("btnEditMode").textContent = editMode ? "Done Editing" : "Edit Weights";
       $("btnEditMode").classList.toggle("btn-warn-on", editMode);
+      $("btnEditMode").setAttribute("aria-pressed", editMode ? "true" : "false");
+      saveDraft();
 
       const q = $("searchInput").value.trim().toLowerCase();
       const fr = $("filterRole").value;
@@ -812,38 +952,38 @@
         const rowsHtml = list.map(it => {
           const pack = isPacked(it), qty = getQty(it), tot = effTotal(it), bag = Boolean(inBag[it.id]), spl = isSplit(it);
           return `<tr class="${pack ? "packed" : "unpacked"}">
-            <td><input type="checkbox" data-id="${esc(it.id)}" ${pack ? "checked" : ""} aria-label="Pack ${esc(it.item)}" class="cb pack-cb" /></td>
-            ${prepMode ? `<td class="c">${pack ? `<input type="checkbox" data-bag="${esc(it.id)}" ${bag ? "checked" : ""} aria-label="In bag ${esc(it.item)}" class="cb cb-bag bag-cb" />` : `&mdash;`}</td>` : ""}
+            <td><input type="checkbox" data-focus-key="pk:${esc(it.id)}" data-id="${esc(it.id)}" ${pack ? "checked" : ""} aria-label="Pack ${esc(it.item)}" class="cb pack-cb" /></td>
+            ${prepMode ? `<td class="c">${pack ? `<input type="checkbox" data-focus-key="bg:${esc(it.id)}" data-bag="${esc(it.id)}" ${bag ? "checked" : ""} aria-label="In bag ${esc(it.item)}" class="cb cb-bag bag-cb" />` : `&mdash;`}</td>` : ""}
             <td>${priBadge(it.pri)}</td>
             <td style="min-width:200px">
-              <div class="item-name${it.ref === "Gap" ? " gap" : ""}${bag && prepMode ? " bagged" : ""}">${esc(it.item)}${flagBadge(it.flag)}</div>
+              <div class="item-name${it.ref === "Gap" ? " gap" : ""}${bag && prepMode ? " bagged" : ""}">${esc(it.item)}${flagBadge(it.flag)}${it.ref === "Custom" ? `<button type="button" class="del-btn no-print" data-del-custom="${esc(it.id)}" aria-label="Delete custom item ${esc(it.item)}" title="Delete custom item">&times;</button>` : ""}</div>
               ${it.note ? `<div class="item-note" title="${esc(it.note)}">${esc(it.note)}</div>` : ""}
             </td>
             <td class="r tabular" style="white-space:nowrap">
               ${editMode
-                ? `<input type="number" step="0.1" min="0" data-edit="${esc(it.id)}" value="${it.g}" class="wt-edit tabular" style="width:74px;text-align:right;padding:3px 6px" />`
+                ? `<input type="number" step="0.1" min="0" data-focus-key="ed:${esc(it.id)}" data-edit="${esc(it.id)}" value="${it.g}" aria-label="Weight in grams for ${esc(it.item)}" class="wt-edit tabular" style="width:74px;text-align:right;padding:3px 6px" />`
                 : `<span style="color:var(--muted)">${it.g.toFixed(it.g % 1 ? 1 : 0)} g</span>`}
             </td>
             <td class="c" style="white-space:nowrap">
-              <button data-q="-1" data-id="${esc(it.id)}" type="button" class="qty-btn no-print">&minus;</button>
+              <button data-q="-1" data-focus-key="qm:${esc(it.id)}" data-id="${esc(it.id)}" type="button" aria-label="Decrease quantity of ${esc(it.item)}" class="qty-btn no-print">&minus;</button>
               <span class="tabular" style="display:inline-block;width:28px;text-align:center;font-weight:550">${qty}</span>
-              <button data-q="1" data-id="${esc(it.id)}" type="button" class="qty-btn no-print">+</button>
+              <button data-q="1" data-focus-key="qp:${esc(it.id)}" data-id="${esc(it.id)}" type="button" aria-label="Increase quantity of ${esc(it.item)}" class="qty-btn no-print">+</button>
             </td>
-            <td class="c no-print"><button data-split="${esc(it.id)}" type="button" class="btn btn-sm split-btn${spl ? " btn-active" : ""}" title="Split weight ÷2 with hiking partner">&divide;2</button></td>
+            <td class="c no-print"><button data-focus-key="sp:${esc(it.id)}" data-split="${esc(it.id)}" type="button" aria-pressed="${spl ? "true" : "false"}" aria-label="Split weight of ${esc(it.item)}" class="btn btn-sm split-btn${spl ? " btn-active" : ""}" title="Split weight ÷2 with hiking partner">&divide;2</button></td>
             <td class="r tabular" style="font-weight:600;white-space:nowrap">${pack ? esc(fmtWt(tot)) : "&mdash;"}</td>
-            <td style="font-size:12px;color:var(--muted);white-space:nowrap">${esc(it.role)}</td>
-            <td class="mono" style="font-size:11.5px;color:var(--muted);white-space:nowrap">${esc(it.ref)}</td>
+            <td style="font-size:0.75rem;color:var(--muted);white-space:nowrap">${esc(it.role)}</td>
+            <td class="mono" style="font-size:0.7188rem;color:var(--muted);white-space:nowrap">${esc(it.ref)}</td>
           </tr>`;
         }).join("");
 
         return `<div class="group-card">
-          <button type="button" data-cat="${esc(cat)}" class="group-hdr">
+          <button type="button" data-focus-key="cat:${esc(cat)}" data-cat="${esc(cat)}" aria-expanded="${isOpen ? "true" : "false"}" class="group-hdr">
             <span style="display:flex;align-items:center;gap:8px;min-width:0">
-              <span style="font-size:12px;color:var(--muted);width:12px">${isOpen ? "▾" : "▸"}</span>
+              <span style="font-size:0.75rem;color:var(--muted);width:12px">${isOpen ? "▾" : "▸"}</span>
               <span class="group-title">${esc(cat)}</span>
-              <span class="tabular" style="font-size:12px;color:var(--muted)">${pCnt}/${list.length} packed</span>
+              <span class="tabular" style="font-size:0.75rem;color:var(--muted)">${pCnt}/${list.length} packed</span>
             </span>
-            <span class="tabular" style="font-size:12px;font-weight:650;color:${cTot > 0 ? "var(--primary)" : "var(--muted)"}">${cTot > 0 ? esc(fmtWt(cTot)) : "&mdash;"}</span>
+            <span class="tabular" style="font-size:0.75rem;font-weight:650;color:${cTot > 0 ? "var(--primary)" : "var(--muted)"}">${cTot > 0 ? esc(fmtWt(cTot)) : "&mdash;"}</span>
           </button>
           ${isOpen ? `<div class="table-wrap"><table>
             <thead><tr>
@@ -857,18 +997,22 @@
       }).join("");
 
       document.querySelectorAll(".group-hdr").forEach(b => b.addEventListener("click", () => {
+        lastFocusKey = b.dataset.focusKey;
         const c = b.dataset.cat; collapsed[c] = !collapsed[c]; render();
       }));
       document.querySelectorAll(".pack-cb").forEach(cb => cb.addEventListener("change", e => {
+        lastFocusKey = e.target.dataset.focusKey;
         const id = e.target.dataset.id;
         if (e.target.checked) checked[id] = true; else { delete checked[id]; delete inBag[id]; }
         render();
       }));
       document.querySelectorAll(".bag-cb").forEach(cb => cb.addEventListener("change", e => {
+        lastFocusKey = e.target.dataset.focusKey;
         if (e.target.checked) inBag[e.target.dataset.bag] = true; else delete inBag[e.target.dataset.bag];
         render();
       }));
       document.querySelectorAll(".qty-btn").forEach(btn => btn.addEventListener("click", e => {
+        lastFocusKey = e.currentTarget.dataset.focusKey;
         const id = e.currentTarget.dataset.id;
         const it = allItems().find(x => x.id === id);
         if (!it) return;
@@ -877,18 +1021,44 @@
         render();
       }));
       document.querySelectorAll(".split-btn").forEach(btn => btn.addEventListener("click", e => {
+        lastFocusKey = e.currentTarget.dataset.focusKey;
         const id = e.currentTarget.dataset.split;
         if (splits[id]) delete splits[id]; else splits[id] = true;
         render();
       }));
+      document.querySelectorAll("[data-del-custom]").forEach(btn => btn.addEventListener("click", () => {
+        const id = btn.dataset.delCustom;
+        const it = customItems.find(x => x.id === id);
+        if (!it || !confirm(`Delete custom item "${it.item}"?`)) return;
+        customItems = customItems.filter(x => x.id !== id);
+        delete checked[id]; delete qtys[id]; delete inBag[id]; delete splits[id];
+        toast(`Deleted "${it.item}"`); render();
+      }));
       document.querySelectorAll(".wt-edit").forEach(inp => inp.addEventListener("change", e => {
+        lastFocusKey = e.target.dataset.focusKey;
         const id = e.target.dataset.edit, val = parseFloat(e.target.value);
         if (BANNED_KEYS.has(id) || !Number.isFinite(val) || val < 0) return;
         overrides[id] = { g: val, flag: "OK — Scale Verified" };
         saveOverrides(); toast(`Saved ${val} g (Scale Verified)`); render();
       }));
+      if (lastFocusKey) {
+        const target = Array.from(document.querySelectorAll("[data-focus-key]")).find(el => el.dataset.focusKey === lastFocusKey);
+        if (target && typeof target.focus === "function") try { target.focus(); } catch {}
+        lastFocusKey = null;
+      }
     }
 
+    const setA11yOpen = open => {
+      $("a11y-panel").classList.toggle("hidden", !open);
+      $("btn-a11y").setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    $("btn-a11y").addEventListener("click", e => { e.stopPropagation(); setA11yOpen($("a11y-panel").classList.contains("hidden")); });
+    document.addEventListener("click", e => { if (!$("a11y-panel").classList.contains("hidden") && !e.target.closest?.(".a11y-wrap")) setA11yOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setA11yOpen(false); });
+    document.querySelectorAll("[data-a11y-font]").forEach(b => b.addEventListener("click", () => { a11y.font = b.dataset.a11yFont; saveA11y(); applyA11y(); }));
+    $("chk-a11y-hc").addEventListener("change", e => { a11y.highContrast = e.target.checked; saveA11y(); applyA11y(); });
+    $("chk-a11y-rm").addEventListener("change", e => { a11y.reduceMotion = e.target.checked; saveA11y(); applyA11y(); });
+    $("tripName").addEventListener("input", () => saveDraft());
     $("btn-theme").addEventListener("click", () => {
       themePref = themePref === "auto" ? "dark" : themePref === "dark" ? "light" : "auto";
       try { localStorage.setItem(THEME_KEY, themePref); } catch {}
@@ -915,9 +1085,10 @@
       const name = $("tripName").value.trim() || "Untitled Trip";
       if (BANNED_KEYS.has(name)) return;
       const trips = getSavedTrips();
+      if (Object.hasOwn(trips, name) && !confirm(`Overwrite saved trip "${name}"?`)) return;
       trips[name] = { checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, season: activeSeasonHint, days: $("slDays").value, nights: $("slNights").value, water: $("slWater").value, winterCal: $("chkWinterCal").checked, savedAt: new Date().toISOString() };
-      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); } catch {}
-      refreshTripDropdown(name); toast(`Saved "${name}"`);
+      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); refreshTripDropdown(name); toast(`Saved "${name}"`); }
+      catch { toast("Storage full — trip could not be saved"); }
     });
     $("savedTrips").addEventListener("change", e => {
       const name = e.target.value; if (!name) return;
@@ -925,7 +1096,7 @@
       if (!Object.hasOwn(trips, name)) return;
       const t = trips[name];
       $("tripName").value = name;
-      checked = copySafeMap(t.checked); qtys = copySafeMap(t.qtys); inBag = copySafeMap(t.inBag); splits = copySafeMap(t.splits);
+      checked = copySafeMap(t.checked); qtys = copySafeNumMap(t.qtys, 0.1); inBag = copySafeMap(t.inBag); splits = copySafeMap(t.splits);
       customItems = sanitizeCustomItems(t.customItems);
       activeSeasonHint = typeof t.season === "string" ? t.season : "custom";
       $("slDays").value = Number(t.days) || 1; $("slNights").value = Number(t.nights) || 0;
@@ -940,14 +1111,19 @@
       refreshTripDropdown(""); toast(`Deleted "${name}"`);
     });
     $("btnClearOverrides").addEventListener("click", () => {
+      if (!Object.keys(overrides).length) { toast("No edited weights to reset"); return; }
+      if (!confirm("Reset all kitchen-scale weight overrides back to default weights?")) return;
       overrides = Object.create(null); saveOverrides(); toast("Reset edited weights"); render();
     });
     $("btnToggleAdd").addEventListener("click", () => $("addPanel").classList.toggle("hidden"));
     $("btnAddCustom").addEventListener("click", () => {
       const item = $("customName").value.trim().slice(0, 120);
       const g = parseFloat($("customG").value);
-      if (!item || !Number.isFinite(g) || g < 0) return;
-      const id = "C" + Date.now();
+      if (!item || !Number.isFinite(g) || g < 0) {
+        toast("Enter an item name and non-negative weight (g)");
+        return;
+      }
+      const id = `C_${Date.now()}_${++customSeq}`;
       customItems.push({ id, cat: "Custom", item, pri: $("customPri").value, g, qty: 1, role: $("customRole").value, ref: "Custom", flag: "OK — Scale Verified", note: "Added manually" });
       checked[id] = true;
       $("customName").value = ""; $("customG").value = "";
@@ -962,62 +1138,80 @@
         return `"${s.replace(/"/g, '""')}"`;
       };
       const lines = [["Packed", "InBag", "Priority", "Category", "Item", "Unit(g)", "Qty", "Split", "Packed(g)", "Packed(oz)", "Role", "Ref", "Flag"].map(q).join(",")];
+      let sumShoulders = 0, sumWorn = 0;
       for (const it of allItems()) {
         if (!isPacked(it)) continue;
         const tot = effTotal(it);
+        if (it.role === "Worn") sumWorn += tot; else sumShoulders += tot;
         lines.push(["TRUE", inBag[it.id] ? "TRUE" : "FALSE", it.pri, it.cat, it.item, it.g, getQty(it), isSplit(it) ? "/2" : "1", tot.toFixed(1), (tot * OZ_PER_G).toFixed(1), it.role, it.ref, it.flag].map(q).join(","));
       }
+      const sumSkinOut = sumShoulders + sumWorn;
+      lines.push(["TOTAL", "", "", "", "On Shoulders (excl. Worn)", "", "", "", sumShoulders.toFixed(1), (sumShoulders * OZ_PER_G).toFixed(1), "Carried+Cons", "", ""].map(q).join(","));
+      lines.push(["TOTAL", "", "", "", "Worn Weight", "", "", "", sumWorn.toFixed(1), (sumWorn * OZ_PER_G).toFixed(1), "Worn", "", ""].map(q).join(","));
+      lines.push(["TOTAL", "", "", "", "Skin-Out Total", "", "", "", sumSkinOut.toFixed(1), (sumSkinOut * OZ_PER_G).toFixed(1), "All", "", ""].map(q).join(","));
       const slug = ($("tripName").value.trim() || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
-      a.download = `hike_aid_${slug}.csv`; a.click(); URL.revokeObjectURL(a.href);
+      a.href = url; a.download = `hike_aid_${slug}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     $("btnExportJson").addEventListener("click", () => {
       const payload = { app: "hike-aid-gear", version: 6, tripName: $("tripName").value.trim(), checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, overrides: { ...overrides }, savedTrips: { ...getSavedTrips() } };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      a.download = "hike_aid_gear_backup.json"; a.click(); URL.revokeObjectURL(a.href);
+      a.href = url; a.download = "hike_aid_gear_backup.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+    $("btnImportJson").addEventListener("click", () => { $("inputImportJson").value = ""; $("inputImportJson").click(); });
     $("inputImportJson").addEventListener("change", e => {
-      const file = e.target.files?.[0]; if (!file) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { toast("Backup file too large (max 4 MB)"); e.target.value = ""; return; }
       const r = new FileReader();
       r.onload = () => {
         try {
           const p = JSON.parse(String(r.result));
-          if (!p || typeof p !== "object") throw new Error("bad");
-          if (p.savedTrips && typeof p.savedTrips === "object") {
+          if (!p || typeof p !== "object" || Array.isArray(p) || p.app !== "hike-aid-gear") throw new Error("bad_app");
+          if (p.savedTrips && typeof p.savedTrips === "object" && !Array.isArray(p.savedTrips)) {
             const merged = getSavedTrips();
             for (const k of Object.keys(p.savedTrips)) {
-              if (!BANNED_KEYS.has(k) && p.savedTrips[k] && typeof p.savedTrips[k] === "object") merged[k] = p.savedTrips[k];
+              if (BANNED_KEYS.has(k)) continue;
+              const clean = sanitizeSavedTrip(p.savedTrips[k]);
+              if (clean) merged[k.slice(0, 120)] = clean;
             }
             localStorage.setItem(LS_TRIPS, JSON.stringify(merged));
           }
-          if (p.overrides && typeof p.overrides === "object") {
+          if (p.overrides && typeof p.overrides === "object" && !Array.isArray(p.overrides)) {
             for (const k of Object.keys(p.overrides)) {
-              if (!BANNED_KEYS.has(k) && p.overrides[k] && Number.isFinite(Number(p.overrides[k].g))) {
-                overrides[k] = { g: Math.max(0, Number(p.overrides[k].g)), flag: "OK — Scale Verified" };
+              if (!BANNED_KEYS.has(k) && p.overrides[k] && typeof p.overrides[k] === "object" && isValidNonNegNum(p.overrides[k].g)) {
+                overrides[k] = { g: p.overrides[k].g, flag: "OK — Scale Verified" };
               }
             }
             saveOverrides();
           }
           if (typeof p.tripName === "string") $("tripName").value = p.tripName.slice(0, 120);
-          checked = copySafeMap(p.checked); qtys = copySafeMap(p.qtys); inBag = copySafeMap(p.inBag); splits = copySafeMap(p.splits);
+          checked = copySafeMap(p.checked); qtys = copySafeNumMap(p.qtys, 0.1); inBag = copySafeMap(p.inBag); splits = copySafeMap(p.splits);
           customItems = sanitizeCustomItems(p.customItems);
-          refreshTripDropdown($("tripName").value); toast("Imported backup"); render();
-        } catch { toast("Invalid JSON file"); }
+          refreshTripDropdown($("tripName").value); toast("Imported gear backup"); render();
+        } catch (err) {
+          toast(err && err.message === "bad_app" ? "Not a Hike-Aid Gear backup file" : "Invalid JSON file");
+        } finally {
+          e.target.value = "";
+        }
       };
+      r.onerror = () => { toast("Could not read selected file"); e.target.value = ""; };
       r.readAsText(file);
     });
     $("btnPrint").addEventListener("click", () => window.print());
 
-    // Service worker registration (offline PWA support)
-    if ("serviceWorker" in navigator) {
+    // Service worker registration (offline PWA support on HTTPS/localhost)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Optional URL preset + live weather context handoff from index.html
+    // Optional URL preset + live weather context handoff from index.html (otherwise restore autosaved draft)
     refreshTripDropdown("");
     weatherCtx = parseWeatherCtx(window.location.search);
     const urlPreset = new URLSearchParams(window.location.search).get("preset");
@@ -1025,6 +1219,7 @@
       applyPreset(urlPreset);
       if (weatherCtx?.name) $("tripName").value = `${weatherCtx.name} — ${PRESETS[urlPreset].name}`;
     } else {
+      loadDraft();
       syncSliderLabels();
       render();
     }

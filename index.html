@@ -7,13 +7,14 @@
   <meta name="description" content="Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, dynamic sunrise/sunset, onX/AllTrails links, and offline PWA support." />
   <meta name="theme-color" content="#0e6b8a" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hike-Aid" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
   <style>
     /* Grey, slate-blue & cyan mountain sunrise palette */
     body.theme-light {
@@ -71,13 +72,19 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     body.high-contrast.theme-light {
       --background: #ffffff; --card: #f8fafc; --border: #0f172a; --card-border: #0f172a;
-      --foreground: #000000; --muted-foreground: #1e293b; --primary: #004e6b; --link: #003e57;
+      --foreground: #000000; --muted-foreground: #1e293b; --placeholder: #334155;
+      --primary: #004e6b; --primary-foreground: #ffffff; --secondary: #e2e8f0;
+      --secondary-foreground: #000000; --accent: #cbd5e1; --link: #003e57;
       --success: #065f46; --warning: #9a3412; --error: #991b1b;
+      --chart-1: #004e6b; --chart-2: #0e7490; --chart-3: #9a3412;
     }
     body.high-contrast.theme-dark {
       --background: #000000; --card: #0a1017; --border: #e2e8f0; --card-border: #e2e8f0;
-      --foreground: #ffffff; --muted-foreground: #e2e8f0; --primary: #38bdf8; --link: #7dd3fc;
+      --foreground: #ffffff; --muted-foreground: #e2e8f0; --placeholder: #cbd5e1;
+      --primary: #38bdf8; --primary-foreground: #000000; --secondary: #1e293b;
+      --secondary-foreground: #ffffff; --accent: #334155; --link: #7dd3fc;
       --success: #5eead4; --warning: #fdba74; --error: #fca5a5;
+      --chart-1: #7dd3fc; --chart-2: #5eead4; --chart-3: #fdba74;
     }
     body.high-contrast :focus-visible { outline: 3px solid var(--primary) !important; outline-offset: 2px !important; }
     body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -342,7 +349,7 @@
     </div>
 
     <div class="flex items-center gap-1.5 p-1 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-lg">
-      <button id="btn-maps-dock" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition text-xs font-medium whitespace-nowrap">
+      <button id="btn-maps-dock" type="button" aria-expanded="false" aria-controls="maps-popover" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition text-xs font-medium whitespace-nowrap">
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
           <line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>
@@ -360,17 +367,17 @@
   </div>
 
   <!-- Interactive Offline SVG Peak Map Modal -->
-  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+  <div id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-modal-title" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
     <div class="w-full max-w-4xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
       <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
         <div>
-          <h2 class="text-base font-semibold">Interactive NH Peak Map</h2>
+          <h2 id="map-modal-title" class="text-base font-semibold">Interactive NH Peak Map</h2>
           <p id="map-subtitle" class="text-xs text-[var(--muted-foreground)]">Offline SVG plot color-coded by hikeability &middot; Click any peak to open</p>
         </div>
         <div class="flex items-center gap-1.5 text-xs">
           <div id="map-scope-pills" class="flex items-center gap-0.5 bg-[var(--secondary)] p-0.5 rounded-lg border border-[var(--border)]">
             <button data-map-scope="all" type="button" class="px-2.5 py-1 rounded-md font-medium transition">All NH</button>
-            <button data-map-scope="belknap" type="button" class="px-2.5 py-1 rounded-md font-medium transition">Belknap 12</button>
+            <button data-map-scope="belknap" type="button" class="px-2.5 py-1 rounded-md font-medium transition">Belknap Range</button>
             <button data-map-scope="whites" type="button" class="px-2.5 py-1 rounded-md font-medium transition">White Mtns</button>
           </div>
           <button id="btn-map-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Close</button>
@@ -381,11 +388,11 @@
   </div>
 
   <!-- Compare All Peaks Modal -->
-  <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+  <div id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
     <div class="w-full max-w-5xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
       <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold">Side-by-Side Peak Comparison</h2>
+          <h2 id="compare-modal-title" class="text-base font-semibold">Side-by-Side Peak Comparison</h2>
           <p id="compare-subtitle" class="text-xs text-[var(--muted-foreground)]"></p>
         </div>
         <button id="btn-compare-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
@@ -413,7 +420,7 @@
   </div>
 
   <!-- Hiker Profile / Local Demo Sign-In Modal -->
-  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+  <div id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
         <div>
@@ -498,11 +505,11 @@
   </div>
 
   <!-- Custom Peak / Waypoint Modal -->
-  <div id="custom-spot-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+  <div id="custom-spot-modal" role="dialog" aria-modal="true" aria-labelledby="spot-modal-title" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
     <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold">Add Custom Peak / Waypoint</h2>
+          <h2 id="spot-modal-title" class="text-base font-semibold">Add Custom Peak / Waypoint</h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Saved locally in your browser &amp; included in JSON backups</p>
         </div>
         <button id="btn-spot-close" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
@@ -543,11 +550,11 @@
           </label>
           <label class="block space-y-1">
             <span class="font-medium text-[var(--foreground)]">Latitude *</span>
-            <input id="spot-lat" type="number" required min="42.5" max="45.6" step="0.0001" placeholder="43.9500" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            <input id="spot-lat" type="number" required min="42.5" max="45.6" step="any" placeholder="43.9500" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
           </label>
           <label class="block space-y-1">
             <span class="font-medium text-[var(--foreground)]">Longitude *</span>
-            <input id="spot-lon" type="number" required min="-73.0" max="-70.0" step="0.0001" placeholder="-71.4000" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            <input id="spot-lon" type="number" required min="-73.0" max="-70.0" step="any" placeholder="-71.4000" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
           </label>
           <label class="block space-y-1">
             <span class="font-medium text-[var(--foreground)]">Distance RT (mi)</span>
@@ -555,7 +562,7 @@
           </label>
           <label class="block space-y-1">
             <span class="font-medium text-[var(--foreground)]">Elev Gain (ft)</span>
-            <input id="spot-gain" type="number" min="0" max="15000" step="10" placeholder="1800" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            <input id="spot-gain" type="number" min="0" max="15000" step="any" placeholder="1800" class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
           </label>
           <label class="sm:col-span-2 block space-y-1">
             <span class="font-medium text-[var(--foreground)]">Trailhead</span>
@@ -659,7 +666,7 @@
     const A11Y_KEY = "hike_aid_a11y_v1";
     const PARTY_KEY = "hike_aid_party_v1";
     const PHOTOS_KEY = "hike_aid_photos_v1";
-    const PHOTO_MAX_BYTES = 2500000;
+    const PHOTO_MAX_BYTES = 1200000; // UTF-16 chars (~2.4 MB in localStorage)
     const SAFE_PHOTO_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     const VALID_PARTY_ROLES = new Set(["Partner", "Lead", "Sweep", "First Aid"]);
     const THEME_KEY = "hike_aid_theme_v1";
@@ -775,6 +782,9 @@
     function notesStorageKey(email) { return email ? `nh_hike_notes_u_${email}` : "nh_hike_notes_v1"; }
     function hikedStorageKey(email) { return email ? `nh_hike_hiked_u_${email}` : "nh_hike_hiked_v1"; }
     function hikedLogStorageKey(email) { return email ? `nh_hike_hiked_log_u_${email}` : "nh_hike_hiked_log_v1"; }
+    function customPeaksStorageKey(email) { return email ? `hike_aid_custom_peaks_u_${email}` : CUSTOM_PEAKS_KEY; }
+    function partyStorageKey(email) { return email ? `hike_aid_party_u_${email}` : PARTY_KEY; }
+    function photosStorageKey(email) { return email ? `hike_aid_photos_u_${email}` : PHOTOS_KEY; }
     function loadGearState(email = loadActiveEmail()) {
       const raw = safeJsonGet(gearStorageKey(email), {});
       const out = Object.create(null);
@@ -933,8 +943,8 @@
       };
     }
 
-    function loadCustomPeaks(baseIds = new Set()) {
-      const raw = safeJsonGet(CUSTOM_PEAKS_KEY, []);
+    function loadCustomPeaks(baseIds = new Set(), email = loadActiveEmail()) {
+      const raw = safeJsonGet(customPeaksStorageKey(email), []);
       if (!Array.isArray(raw)) return [];
       const out = [];
       const seen = new Set(baseIds);
@@ -945,8 +955,8 @@
       return out;
     }
 
-    function saveCustomPeaks(list) {
-      safeJsonSet(CUSTOM_PEAKS_KEY, list);
+    function saveCustomPeaks(list, email = (typeof state !== "undefined" ? state.user?.email || "" : loadActiveEmail())) {
+      safeJsonSet(customPeaksStorageKey(email), list);
     }
 
     function announce(msg) {
@@ -992,13 +1002,15 @@
       return { id, name, role, sharedGear };
     }
 
-    function loadParty() {
-      const raw = safeJsonGet(PARTY_KEY, []);
+    function loadParty(email = loadActiveEmail()) {
+      const raw = safeJsonGet(partyStorageKey(email), []);
       if (!Array.isArray(raw)) return [];
       return raw.slice(0, 20).map(sanitizePartyMember).filter(Boolean);
     }
 
-    function saveParty(list) { safeJsonSet(PARTY_KEY, list); }
+    function saveParty(list, email = (typeof state !== "undefined" ? state.user?.email || "" : loadActiveEmail())) {
+      safeJsonSet(partyStorageKey(email), list);
+    }
 
     function sanitizePhotosMap(raw, validIds = null) {
       const out = Object.create(null);
@@ -1025,12 +1037,12 @@
       return out;
     }
 
-    function loadPhotos() { return sanitizePhotosMap(safeJsonGet(PHOTOS_KEY, {})); }
+    function loadPhotos(email = loadActiveEmail()) { return sanitizePhotosMap(safeJsonGet(photosStorageKey(email), {})); }
 
-    function savePhotos(map) {
+    function savePhotos(map, email = (typeof state !== "undefined" ? state.user?.email || "" : loadActiveEmail())) {
       const plain = {};
       for (const k of Object.keys(map)) { if (!BANNED_KEYS.has(k) && Array.isArray(map[k]) && map[k].length) plain[k] = map[k]; }
-      try { localStorage.setItem(PHOTOS_KEY, JSON.stringify(plain)); return true; } catch { return false; }
+      try { localStorage.setItem(photosStorageKey(email), JSON.stringify(plain)); return true; } catch { return false; }
     }
 
     function getPhotoBytes(map) {
@@ -1162,6 +1174,8 @@
     function cmFromIn(inches) { return (inches * 2.54).toFixed(1); }
 
     function fmtTemp(f) { return (f == null || isNaN(f)) ? "—" : (state.metric ? `${cFromF(f)}°C` : `${Math.round(f)}°F`); }
+    function fmtTempDelta(dF) { return (dF == null || isNaN(dF)) ? "—" : (state.metric ? `${dF < 0 ? "-" : ""}${Math.round(Math.abs(dF) * 5 / 9)}°C` : `${Math.round(dF)}°F`); }
+    function fmtDist(mi) { return (mi == null || isNaN(mi) || mi <= 0) ? "—" : (state.metric ? `${(mi * 1.60934).toFixed(1)} km` : `${Number(mi).toFixed(1)} mi`); }
     function fmtWind(mph) { return (mph == null || isNaN(mph)) ? "—" : (state.metric ? `${kmhFromMph(mph)} km/h` : `${Math.round(mph)} mph`); }
     function fmtElev(ft) { return state.metric ? `${mFromFt(ft).toLocaleString()} m` : `${ft.toLocaleString()} ft`; }
     function fmtSnow(inches) { return (!inches || inches <= 0) ? (state.metric ? "0 cm" : "0 in") : (state.metric ? `${cmFromIn(inches)} cm` : `${Number(inches).toFixed(1)} in`); }
@@ -1169,6 +1183,11 @@
     function fmtWindLabel(dir, speedStr) {
       const s = String(speedStr || "").trim();
       if (!s || s === "0" || /calm/i.test(s)) return "Calm";
+      if (state.metric) {
+        const nums = s.match(/\d+/g);
+        if (nums && nums.length >= 2) return `${dir ? dir + " " : ""}${kmhFromMph(Number(nums[0]))} to ${kmhFromMph(Number(nums[1]))} km/h`;
+        if (nums && nums.length === 1) return `${dir ? dir + " " : ""}${kmhFromMph(Number(nums[0]))} km/h`;
+      }
       return `${dir ? dir + " " : ""}${s} mph`;
     }
 
@@ -1235,7 +1254,7 @@
       const summitTemp = rawTemp - lapseDrop;
       const windAdj = state.lapseEnabled && p.id !== "laconia" ? Math.round(windObj.high * Math.min(p.wf, 1.35)) : windObj.high;
       const gustEst = winIdx === 0 ? Math.max(p.gust24 || 0, windAdj) : Math.round(windAdj * (p.treeline ? 1.28 : 1.15));
-      const sustainEst = state.lapseEnabled && p.id !== "laconia" ? Math.round(windObj.avg * Math.min(p.wf, 1.25)) : windObj.avg;
+      const sustainEst = state.lapseEnabled && p.id !== "laconia" ? Math.round(windObj.avg * Math.min(p.wf, 1.35)) : windObj.avg;
       const chill = windChillF(summitTemp, sustainEst);
       const gustChill = windChillF(summitTemp, gustEst);
       const short = per[6] || "";
@@ -1272,6 +1291,9 @@
       else if (isRainSnow) { score -= 26; reasons.push("Wet rain/snow & slick ice risk"); }
       else if (precip >= 30) { score -= 12; reasons.push(`${precip}% precip chance`); }
 
+      const _wxExp = computeWindExposure(p, per[4] || "", sustainEst);
+      if (_wxExp.label === "Head-On" && sustainEst >= 15) { score -= 5; reasons.push("Head-on ridge wind"); }
+      else if (_wxExp.label === "Leeward" && sustainEst >= 12) { score += 3; }
       if (isNight) { score -= 14; reasons.push("Darkness (headlamp required)"); }
       if (p.hasAlert) { score -= 8; reasons.push("Active NWS alert (check details)"); }
 
@@ -1407,7 +1429,7 @@
               <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Verify before driving:</span>
               ${flagged.map(p => {
                 const tag = p.logistics.find(t => /winter gate|seasonal road|stream crossing/i.test(t));
-                return `<button type="button" data-access-jump="${p.id}" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[var(--foreground)] transition"><span class="font-medium">${esc(p.name.replace(" Mountain", " Mtn").replace(" (Drakes Brook)", ""))}</span> <span class="text-[var(--muted-foreground)]">&middot; ${esc(tag)}</span></button>`;
+                return `<button type="button" data-access-jump="${esc(p.id)}" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[var(--foreground)] transition"><span class="font-medium">${esc(p.name.replace(" Mountain", " Mtn").replace(" (Drakes Brook)", ""))}</span> <span class="text-[var(--muted-foreground)]">&middot; ${esc(tag)}</span></button>`;
               }).join("")}
             </div>
           ` : ""}
@@ -1486,12 +1508,28 @@
       return String(s ?? "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
     }
 
+    function foldIcsLine(line) {
+      const enc = new TextEncoder();
+      if (enc.encode(line).length <= 75) return line;
+      const out = [];
+      let cur = "";
+      let curBytes = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        const limit = out.length === 0 ? 75 : 74;
+        if (curBytes + b > limit) { out.push(cur); cur = " " + ch; curBytes = 1 + b; }
+        else { cur += ch; curBytes += b; }
+      }
+      if (cur) out.push(cur);
+      return out.join("\r\n");
+    }
+
     function buildIcsContent(p, m, sun, fc, gear) {
       const now = new Date();
       const target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const startMin = Math.round(state.startHour * 60);
       if (now.getHours() * 60 + now.getMinutes() > startMin) target.setDate(target.getDate() + 1);
-      const totalMin = Math.round(Math.max(1, p.estHrs) * 60 * state.paceMult);
+      const totalMin = Math.round(Math.max(0.5, p.estHrs) * 60 * state.paceMult);
       const startDt = new Date(target.getFullYear(), target.getMonth(), target.getDate(), Math.floor(startMin / 60), startMin % 60, 0);
       const endDt = new Date(startDt.getTime() + totalMin * 60000);
       const pad = n => String(n).padStart(2, "0");
@@ -1503,17 +1541,34 @@
         "VERSION:2.0",
         "PRODID:-//Hike-Aid//NH Peak Weather Guide//EN",
         "CALSCALE:GREGORIAN",
+        "BEGIN:VTIMEZONE",
+        "TZID:America/New_York",
+        "BEGIN:DAYLIGHT",
+        "TZOFFSETFROM:-0500",
+        "TZOFFSETTO:-0400",
+        "TZNAME:EDT",
+        "DTSTART:19700308T020000",
+        "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
+        "END:DAYLIGHT",
+        "BEGIN:STANDARD",
+        "TZOFFSETFROM:-0400",
+        "TZOFFSETTO:-0500",
+        "TZNAME:EST",
+        "DTSTART:19701101T020000",
+        "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
+        "END:STANDARD",
+        "END:VTIMEZONE",
         "BEGIN:VEVENT",
         `UID:${p.id}-${fmtLocal(startDt)}@hike-aid`,
         `DTSTAMP:${fmtUtc(now)}`,
-        `DTSTART:${fmtLocal(startDt)}`,
-        `DTEND:${fmtLocal(endDt)}`,
+        `DTSTART;TZID=America/New_York:${fmtLocal(startDt)}`,
+        `DTEND;TZID=America/New_York:${fmtLocal(endDt)}`,
         `SUMMARY:${icsEscape(`Hike: ${p.name} (${fmtElev(p.elevFt)})`)}`,
         `LOCATION:${icsEscape(`${p.trailhead}, ${p.town} (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)})`)}`,
         `DESCRIPTION:${icsEscape(desc)}`,
         "END:VEVENT",
         "END:VCALENDAR"
-      ].join("\r\n") + "\r\n";
+      ].map(foldIcsLine).join("\r\n") + "\r\n";
     }
 
     function xmlEscape(s) {
@@ -1522,7 +1577,6 @@
 
     function buildGpxContent(p) {
       const eleM = (p.elevFt * 0.3048).toFixed(1);
-      const thEleM = (Math.max(400, p.elevFt - (p.gainFt || 0)) * 0.3048).toFixed(1);
       const gMaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
       return [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -1531,14 +1585,8 @@
         `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lon.toFixed(5)}">`,
         `    <ele>${eleM}</ele>`,
         `    <name>${xmlEscape(p.name)} Summit</name>`,
-        `    <desc>${xmlEscape(`${p.town} | ${p.elevFt} ft | Trailhead: ${p.trailhead} | ${gMaps}`)}</desc>`,
+        `    <desc>${xmlEscape(`${p.town} | ${p.elevFt} ft | Trailhead: ${p.trailhead} (verify lot pin separately) | ${gMaps}`)}</desc>`,
         '    <sym>Summit</sym>',
-        '  </wpt>',
-        `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lon.toFixed(5)}">`,
-        `    <ele>${thEleM}</ele>`,
-        `    <name>${xmlEscape(p.trailhead)} (Ref Area)</name>`,
-        `    <desc>${xmlEscape(`Trailhead reference for ${p.name}. Confirm exact lot pin in onX/Google Maps before driving: ${gMaps}`)}</desc>`,
-        '    <sym>Parking Area</sym>',
         '  </wpt>',
         '</gpx>'
       ].join("\n") + "\n";
@@ -1655,7 +1703,7 @@
       renderAll();
       return {
         ok: true,
-        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip logs, ${Object.keys(newNotes).length} notes, ${state.party.length} party member(s), and ${state.customPeaks.length} custom spot(s).`
+        summary: `Restored ${newSaved.length} saved, ${newHiked.length} hiked, ${Object.keys(newLog).length} trip log(s), ${Object.keys(newNotes).length} note(s), ${Object.keys(newGear).length} gear check(s), ${state.party.length} party member(s), ${Object.values(state.photos).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0)} photo(s), and ${state.customPeaks.length} custom spot(s).`
       };
     }
 
@@ -1682,14 +1730,16 @@
       }
 
       const hrs = (p.hr || []).slice(0, 6);
-      const humAvg = hrs.length ? Math.round(hrs.reduce((s, r) => s + (r[6] || 0), 0) / hrs.length) : 65;
+      const validRh = hrs.map(r => r[6]).filter(v => typeof v === "number" && Number.isFinite(v));
+      const humAvg = validRh.length ? Math.round(validRh.reduce((s, v) => s + v, 0) / validRh.length) : null;
+      const hVal = humAvg == null ? 65 : humAvg;
       const sky = typeof p.sky === "number" ? p.sky : 50;
       let fogLabel = "Low", fogSub = "Open summit views", fogCls = "status-go";
-      if ((humAvg >= 90 && sky >= 75) || (p.treeline && sky >= 85 && (humAvg >= 82 || m.precip >= 50)) || (m.precip >= 70 && p.treeline)) {
+      if ((hVal >= 90 && sky >= 75) || (p.treeline && sky >= 85 && (hVal >= 82 || m.precip >= 50)) || (m.precip >= 70 && p.treeline)) {
         fogLabel = "High";
         fogSub = p.treeline ? "In-cloud / whiteout risk" : "Socked-in / low ceiling";
         fogCls = "status-avoid";
-      } else if ((humAvg >= 78 && sky >= 60) || m.precip >= 45 || (p.treeline && sky >= 75 && humAvg >= 72)) {
+      } else if ((hVal >= 78 && sky >= 60) || m.precip >= 45 || (p.treeline && sky >= 75 && hVal >= 72)) {
         fogLabel = "Moderate";
         fogSub = "Passing mist / haze";
         fogCls = "status-caution";
@@ -1808,7 +1858,7 @@
       body.innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 tabular-nums">
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Summits</div><div class="text-lg font-semibold mt-0.5">${hikedPeaks.length}</div></div>
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Est. Miles RT</div><div class="text-lg font-semibold mt-0.5">${totalMi.toFixed(1)} mi</div></div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">${state.metric ? "Est. km RT" : "Est. Miles RT"}</div><div class="text-lg font-semibold mt-0.5">${fmtDist(totalMi)}</div></div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Elev. Gain</div><div class="text-lg font-semibold mt-0.5">${state.metric ? `${mFromFt(totalGain).toLocaleString()} m` : `${totalGain.toLocaleString()} ft`}</div></div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">Est. Hours</div><div class="text-lg font-semibold mt-0.5">${totalHrs.toFixed(1)} h</div></div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"><div class="text-[var(--muted-foreground)]">AMC Winter</div><div class="text-lg font-semibold mt-0.5">${winterCnt}</div></div>
@@ -1839,12 +1889,12 @@
             </thead>
             <tbody class="divide-y divide-[var(--border)]">
               ${rows.map(r => `<tr class="hover:bg-[var(--secondary)]/40">
-                <td class="px-3 py-2 font-medium"><button type="button" data-stats-jump="${r.p.id}" class="text-[var(--link)] hover:underline text-left">${esc(r.p.name)}</button>${r.phCnt ? ` <span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${r.phCnt} pic</span>` : ""}</td>
+                <td class="px-3 py-2 font-medium"><button type="button" data-stats-jump="${esc(r.p.id)}" class="text-[var(--link)] hover:underline text-left">${esc(r.p.name)}</button>${r.phCnt ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${r.phCnt} pic</span>` : ""}</td>
                 <td class="px-2.5 py-2 whitespace-nowrap">${esc(r.d || "—")}</td>
                 <td class="px-2.5 py-2">${esc(r.sea)}</td>
                 <td class="px-2.5 py-2 whitespace-nowrap">${esc(tractionLabel(r.tr))}</td>
                 <td class="px-2.5 py-2 text-right whitespace-nowrap">${fmtElev(r.p.elevFt)}</td>
-                <td class="px-2.5 py-2 text-right whitespace-nowrap">${r.p.distMi ? `${r.p.distMi} mi` : "—"}</td>
+                <td class="px-2.5 py-2 text-right whitespace-nowrap">${fmtDist(r.p.distMi)}</td>
                 <td class="px-3 py-2 text-[var(--muted-foreground)] max-w-[240px] truncate" title="${esc(r.log?.note || "")}">${esc(r.log?.note || "—")}</td>
               </tr>`).join("")}
             </tbody>
@@ -1937,7 +1987,7 @@
       if (state.fetchedAt) {
         const dt = new Date(state.fetchedAt);
         const ts = isNaN(dt.getTime()) ? state.fetchedAt : dt.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-        const prefix = state.dataSource === "live" ? "Live NWS" : state.dataSource === "cached" ? "Cached NWS" : "NWS Snapshot";
+        const prefix = state.dataSource === "live" ? "Live NWS" : state.dataSource === "partial" ? "Partial Live" : state.dataSource === "cached" ? "Cached NWS" : "NWS Snapshot";
         badgeTxt.textContent = `${prefix} · ${ts}`;
         badgeDot.style.background = state.dataSource === "live" ? "var(--success)" : "var(--warning)";
       }
@@ -1956,8 +2006,15 @@
       document.querySelectorAll(".win-pill").forEach(btn => {
         const idx = Number(btn.dataset.win);
         if (refPer[idx]) {
-          const shortLbl = refPer[idx][0].replace("Night", "Nt").replace("Afternoon", "PM").replace("Morning", "AM");
-          btn.textContent = shortLbl.length > 10 ? shortLbl.slice(0, 3) : shortLbl;
+          const raw = String(refPer[idx][0] || "");
+          const shortLbl = raw
+            .replace(/^This Afternoon$/i, "This PM")
+            .replace(/^Overnight$/i, "Overnt")
+            .replace(/Night/gi, "Nt")
+            .replace(/Afternoon/gi, "PM")
+            .replace(/Morning/gi, "AM")
+            .replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/i, d => d.slice(0, 3));
+          btn.textContent = shortLbl.length > 11 ? shortLbl.slice(0, 10) : shortLbl;
         }
         const active = idx === state.winIdx;
         btn.className = "win-pill px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition " +
@@ -1984,7 +2041,7 @@
       if (!belknap || !whites) return;
 
       container.innerHTML = `
-        <button data-jump="${belknap.p.id}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
+        <button data-jump="${esc(belknap.p.id)}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-[var(--muted-foreground)]">Top Belknap Pick &middot; ${esc(winLabel)}</div>
             <div class="font-semibold text-[var(--foreground)] truncate">${esc(belknap.p.name)} (${fmtElev(belknap.p.elevFt)})</div>
@@ -1993,7 +2050,7 @@
           <span class="shrink-0 px-2 py-0.5 rounded-full border text-xs font-semibold status-${belknap.m.status}">${belknap.m.label}</span>
         </button>
 
-        <button data-jump="${whites.p.id}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
+        <button data-jump="${esc(whites.p.id)}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-[var(--muted-foreground)]">Safest White Mtn &middot; ${esc(winLabel)}</div>
             <div class="font-semibold text-[var(--foreground)] truncate">${esc(whites.p.name)} (${fmtElev(whites.p.elevFt)})</div>
@@ -2006,7 +2063,7 @@
           <div class="min-w-0">
             <div class="text-[var(--muted-foreground)]">Mt. Washington &middot; ${esc(winLabel)}</div>
             <div class="font-semibold text-[var(--foreground)] truncate tabular-nums">${fmtTemp(mw?.summitTemp)} &middot; WC ${fmtTemp(mw?.chill)} &middot; gusts ${fmtWind(mw?.gustEst)}</div>
-            <div class="text-[var(--muted-foreground)] truncate">Obs snapshot: ${fmtTemp(MWOBS_SNAPSHOT.tempF)}, ${MWOBS_SNAPSHOT.windDir} ${fmtWind(MWOBS_SNAPSHOT.windMph)}</div>
+            <div class="text-[var(--muted-foreground)] truncate">Ref snapshot: ${fmtTemp(MWOBS_SNAPSHOT.tempF)}, ${MWOBS_SNAPSHOT.windDir} ${fmtWind(MWOBS_SNAPSHOT.windMph)}</div>
           </div>
           <span class="shrink-0 px-2 py-0.5 rounded-full border text-xs font-semibold status-${mw?.status || "caution"}">${mw?.label || "CHECK"}</span>
         </button>
@@ -2035,18 +2092,18 @@
         const logEntry = isHiked && Object.hasOwn(state.hikedLog, p.id) ? state.hikedLog[p.id] : null;
         const isWinLog = !!(logEntry && isWinterDate(logEntry.date));
         return `
-          <button data-peak-id="${p.id}" type="button"
+          <button data-peak-id="${esc(p.id)}" type="button"
             class="w-full text-left rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]/60 px-3.5 py-3 transition ${active ? "peak-card-active" : ""}">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-semibold text-sm text-[var(--foreground)]">${esc(p.name)}</span>
                   ${isHiked ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] shrink-0" title="${logEntry ? `Hiked ${esc(logEntry.date)} · ${esc(tractionLabel(logEntry.traction))}` : "Marked Hiked"}"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>` : ""}
-                  ${isWinLog ? `<span class="text-[10px] px-1.5 py-0.2 rounded border border-[var(--chart-2)]/40 bg-[var(--chart-2)]/12 text-[var(--primary)] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
+                  ${isWinLog ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--chart-2)]/40 bg-[var(--chart-2)]/12 text-[var(--primary)] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
                   ${isSaved ? `<svg class="w-3.5 h-3.5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Saved"><path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6z"/></svg>` : ""}
-                  ${p.isCustom ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/35 font-medium" title="Custom user waypoint">Custom</span>` : ""}
-                  ${p.belknap12 ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)] font-medium" title="Official Belknap 12 Peak">B12</span>` : ""}
-                  ${p.treeline ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]" title="Above treeline">Alpine</span>` : ""}
+                  ${p.isCustom ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/35 font-medium" title="Custom user waypoint">Custom</span>` : ""}
+                  ${p.belknap12 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)] font-medium" title="Official Belknap 12 Peak">B12</span>` : ""}
+                  ${p.treeline ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]" title="Above treeline">Alpine</span>` : ""}
                   ${p.hasAlert ? `<span class="w-2 h-2 rounded-full bg-[var(--warning)]" title="Active NWS alert"></span>` : ""}
                 </div>
                 <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
@@ -2226,7 +2283,7 @@
 
     function buildElevationLadder(p, m) {
       if (p.id === "laconia") return "";
-      const baseElev = Math.max(450, p.elevFt - p.gainFt);
+      const baseElev = Math.min(p.elevFt, Math.max(450, p.elevFt - (p.gainFt || 0)));
       const midElev = Math.round((baseElev + p.elevFt) / 2);
       const zones = [
         { name: "Trailhead", elev: baseElev, windMult: 0.55 },
@@ -2237,7 +2294,7 @@
         <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="text-sm font-semibold">Elevation Weather Profile</h3>
-            <span class="text-xs text-[var(--muted-foreground)]">~3.5&deg;F drop / 1,000 ft</span>
+            <span class="text-xs text-[var(--muted-foreground)]">${state.metric ? "~6.4&deg;C drop / 1,000 m" : "~3.5&deg;F drop / 1,000 ft"}</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-xs">
             ${zones.map((z, i) => {
@@ -2284,13 +2341,14 @@
               <p class="text-xs text-[var(--muted-foreground)] tabular-nums">Today at ${esc(p.name)}: ${sun.sunriseLabel} &ndash; ${sun.sunsetLabel} ${sun.tzLabel} (${sun.daylightText})</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${pastSunset ? "status-avoid" : marginMin < 45 ? "status-caution" : "status-go"}">
+              <span id="planner-buffer-badge" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${pastSunset ? "status-avoid" : marginMin < 45 ? "status-caution" : "status-go"}">
                 ${pastSunset ? `Ends ${Math.abs(marginMin)}m after dark` : `${Math.floor(marginMin / 60)}h ${marginMin % 60}m daylight buffer`}
               </span>
               <button id="btn-copy-trip-plan" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/18 transition text-xs font-semibold whitespace-nowrap">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span>Copy Trip Plan</span>
               </button>
+              <button id="btn-sms-trip-plan" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition text-xs font-medium whitespace-nowrap" title="Open SMS app with prefilled trip plan">SMS</button>
             </div>
           </div>
 
@@ -2298,7 +2356,7 @@
             <label class="space-y-1">
               <div class="flex justify-between text-[var(--muted-foreground)]">
                 <span>Trailhead Start</span>
-                <span class="font-semibold text-[var(--foreground)] tabular-nums">${fmtClock(startMin)}</span>
+                <span id="planner-start-label" class="font-semibold text-[var(--foreground)] tabular-nums">${fmtClock(startMin)}</span>
               </div>
               <input id="planner-start" type="range" min="4.5" max="16" step="0.5" value="${state.startHour}" class="w-full accent-[var(--primary)]" />
             </label>
@@ -2318,17 +2376,17 @@
           <div class="space-y-1.5">
             <div class="relative h-6 rounded-lg bg-[var(--secondary)] overflow-hidden border border-[var(--border)]">
               <div class="absolute top-0 bottom-0 bg-[var(--chart-3)]/22" style="left:${pct(sun.sunriseMin)}%;width:${Math.max(1, pct(sun.sunsetMin) - pct(sun.sunriseMin))}%"></div>
-              <div class="absolute top-1 bottom-1 rounded ${pastSunset ? "bg-[var(--error)]" : "bg-[var(--primary)]"}" style="left:${pct(startMin)}%;width:${Math.max(2, pct(endMin) - pct(startMin))}%"></div>
+              <div id="planner-hike-bar" class="absolute top-1 bottom-1 rounded ${pastSunset ? "bg-[var(--error)]" : "bg-[var(--primary)]"}" style="left:${pct(startMin)}%;width:${Math.max(2, pct(endMin) - pct(startMin))}%"></div>
               <div class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]/70" style="left:${pct(sun.sunsetMin)}%" title="Sunset ${sun.sunsetLabel}"></div>
             </div>
             <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
               <span>4 AM</span>
-              <span>Start <strong class="text-[var(--foreground)]">${fmtClock(startMin)}</strong></span>
-              <span>Turnaround <strong class="text-[var(--foreground)]">${fmtClock(summitMin)}</strong></span>
-              <span>Out <strong class="${pastSunset ? "text-[var(--error)]" : "text-[var(--foreground)]"}">${fmtClock(endMin)}</strong></span>
+              <span>Start <strong id="planner-start-readout" class="text-[var(--foreground)]">${fmtClock(startMin)}</strong></span>
+              <span>Turnaround <strong id="planner-turn-readout" class="text-[var(--foreground)]">${fmtClock(summitMin)}</strong></span>
+              <span>Out <strong id="planner-out-readout" class="${pastSunset ? "text-[var(--error)]" : "text-[var(--foreground)]"}">${fmtClock(endMin)}</strong></span>
               <span>10 PM</span>
             </div>
-            ${beforeSunrise || pastSunset ? `<p class="text-xs text-[var(--warning)]">Carry a reliable headlamp + spare batteries for low-light trail travel.</p>` : ""}
+            <p id="planner-headlamp-warn" class="${beforeSunrise || pastSunset ? "" : "hidden "}text-xs text-[var(--warning)]">Carry a reliable headlamp + spare batteries for low-light trail travel.</p>
             <textarea id="trip-plan-fallback" readonly rows="4" class="hidden w-full mt-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[11px] font-mono text-[var(--foreground)]"></textarea>
           </div>
 
@@ -2373,7 +2431,8 @@
         wind: String(Math.round(m.gustEst)),
         ice: String(iceRisk),
         snow: String(Number(p.snow48 || 0).toFixed(1)),
-        filter: filterKey
+        filter: filterKey,
+        unit: state.metric ? "metric" : "imperial"
       });
       const gearLinkUrl = `./gear.html?${gearParams.toString()}`;
       const wfBadgeCls = filterKey === "carry"
@@ -2441,7 +2500,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 font-semibold text-[var(--foreground)]">
                   <span>Summit Log</span>
-                  ${isWinLog ? `<span class="px-1.5 py-0.2 rounded border border-[var(--chart-2)]/45 bg-[var(--chart-2)]/15 text-[var(--primary)] text-[10px] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
+                  ${isWinLog ? `<span class="px-1.5 py-0.5 rounded border border-[var(--chart-2)]/45 bg-[var(--chart-2)]/15 text-[var(--primary)] text-[10px] font-semibold" title="AMC Calendar Winter (Dec 21–Mar 20)">Winter</span>` : ""}
                 </div>
                 <span id="log-save-status" class="text-[11px] text-[var(--muted-foreground)]">${logEntry ? `Logged ${esc(logEntry.date)} · ${esc(tractionLabel(logEntry.traction))}` : "Saved locally"}</span>
               </div>
@@ -2468,7 +2527,7 @@
           ${p.region === "whites" ? `
             <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/70 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
               <div class="min-w-0">
-                <div class="font-semibold text-[var(--foreground)]">${p.id === "mount-washington" ? "Mt. Washington Obs Snapshot & Alpine Advisories" : "White Mountains Alpine & Avalanche Advisories"}</div>
+                <div class="font-semibold text-[var(--foreground)]">${p.id === "mount-washington" ? "Mt. Washington Ref Snapshot & Alpine Advisories" : "White Mountains Alpine & Avalanche Advisories"}</div>
                 <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">
                   ${p.id === "mount-washington"
                     ? `${MWOBS_SNAPSHOT.time} &middot; <strong>${fmtTemp(MWOBS_SNAPSHOT.tempF)}</strong> &middot; <strong>${MWOBS_SNAPSHOT.windDir} ${fmtWind(MWOBS_SNAPSHOT.windMph)}</strong> &middot; WC <strong>${fmtTemp(MWOBS_SNAPSHOT.windChillF)}</strong>`
@@ -2488,14 +2547,14 @@
               <div class="text-[var(--muted-foreground)]">Feels Like / Chill</div>
               <div class="text-base font-semibold tabular-nums mt-1">${fmtTemp(m.chill)}</div>
               <div class="text-[var(--muted-foreground)] mt-0.5 tabular-nums">
-                ${m.lapseDrop ? `${fmtTemp(-m.lapseDrop)} lapse vs grid` : `NWS grid ${fmtElev(p.gElev || 0)}`}
+                ${m.lapseDrop ? `${fmtTempDelta(-m.lapseDrop)} lapse vs grid` : `NWS grid ${fmtElev(p.gElev || 0)}`}
               </div>
             </div>
 
             <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[var(--muted-foreground)]">Wind &amp; Gust</span>
-                <span class="px-1.5 py-0.2 rounded border text-[10px] font-semibold whitespace-nowrap ${wx.cls}" title="${esc(wx.detail)}">${esc(wx.label)}</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold whitespace-nowrap ${wx.cls}" title="${esc(wx.detail)}">${esc(wx.label)}</span>
               </div>
               <div class="text-base font-semibold tabular-nums mt-1 flex items-center gap-1.5">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="transform:rotate(${deg}deg)" class="text-[var(--primary)] shrink-0" aria-hidden="true">
@@ -2530,7 +2589,7 @@
             <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[var(--muted-foreground)]">Summit Fog / Cloud-Ceiling Risk</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5 truncate tabular-nums">${esc(fc.fogSub)} &middot; RH ${fc.humAvg}% / Sky ${fc.sky}%</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5 truncate tabular-nums">${esc(fc.fogSub)} &middot; RH ${fc.humAvg == null ? "—" : `${fc.humAvg}%`} / Sky ${fc.sky}%</div>
               </div>
               <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${fc.fogCls}">${esc(fc.fogLabel)}</span>
             </div>
@@ -2681,7 +2740,7 @@
                 <div class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5">
                   <div class="min-w-0">
                     <strong class="font-medium text-[var(--foreground)]">${esc(mem.name)}</strong>
-                    <span class="ml-1.5 px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[10px]">${esc(mem.role)}</span>
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-[10px]">${esc(mem.role)}</span>
                     ${mem.sharedGear ? `<span class="block text-[var(--muted-foreground)] truncate">Carrying: ${esc(mem.sharedGear)}</span>` : ""}
                   </div>
                   <button type="button" data-del-party="${esc(mem.id)}" class="no-print px-1.5 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--error)]" aria-label="Remove ${esc(mem.name)}" title="Remove">&times;</button>
@@ -2706,7 +2765,7 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 class="text-sm font-semibold">Local Trail Photos</h3>
-              <p class="text-[var(--muted-foreground)]">Auto-compressed JPEG thumbnails stored locally &middot; <span class="tabular-nums">${Math.round(getPhotoBytes(state.photos) / 1024)} / ${Math.round(PHOTO_MAX_BYTES / 1024)} KB used</span></p>
+              <p class="text-[var(--muted-foreground)]">Auto-compressed JPEG thumbnails stored locally &middot; <span class="tabular-nums">${Math.round((getPhotoBytes(state.photos) * 2) / 1024)} / ${Math.round((PHOTO_MAX_BYTES * 2) / 1024)} KB used</span></p>
             </div>
           </div>
           <div id="photo-status" class="hidden rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10 text-[var(--warning)] px-3 py-1.5"></div>
@@ -2727,7 +2786,7 @@
           ` : `<p class="text-[var(--muted-foreground)]">No photos saved for ${esc(p.name)} yet. Add a snapshot to remember trail conditions, views, or crossings.</p>`}
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
             <input id="photo-caption" type="text" maxlength="120" placeholder="Caption (e.g. Icy slab at 1,500 ft)" class="sm:col-span-8 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
-            <label class="sm:col-span-4 text-center px-3 py-1.5 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] font-medium cursor-pointer hover:bg-[var(--primary)]/18 transition">+ Add Photo<input id="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" /></label>
+            <div class="sm:col-span-4"><button id="btn-add-photo" type="button" class="w-full text-center px-3 py-1.5 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] font-medium cursor-pointer hover:bg-[var(--primary)]/18 transition">+ Add Photo</button><input id="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" /></div>
           </div>
         </div>
 
@@ -2796,11 +2855,13 @@
         });
       });
       const phInput = document.getElementById("photo-file-input");
+      const phBtn = document.getElementById("btn-add-photo");
+      if (phBtn && phInput) phBtn.addEventListener("click", () => { phInput.value = ""; phInput.click(); });
       if (phInput) {
         phInput.addEventListener("change", e => {
           const file = e.target.files?.[0];
           const statusEl = document.getElementById("photo-status");
-          const showErr = msg => { if (statusEl) { statusEl.textContent = msg; statusEl.classList.remove("hidden"); } };
+          const showErr = msg => { phInput.value = ""; if (statusEl) { statusEl.textContent = msg; statusEl.classList.remove("hidden"); } };
           if (!file) return;
           if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
             showErr("Only JPEG, PNG, or WebP photos are supported (SVG blocked for security).");
@@ -2824,7 +2885,7 @@
               const dataUrl = cv.toDataURL("image/jpeg", 0.72);
               if (!SAFE_PHOTO_RE.test(dataUrl)) { showErr("Could not process image."); return; }
               if (getPhotoBytes(state.photos) + dataUrl.length > PHOTO_MAX_BYTES) {
-                showErr("Local photo storage limit (~2.5 MB) reached. Delete an older photo first.");
+                showErr("Local photo storage limit (~2.4 MB) reached. Delete an older photo first.");
                 return;
               }
               if (!Array.isArray(state.photos[p.id])) state.photos[p.id] = [];
@@ -2854,7 +2915,9 @@
           state.hikedIds = state.hikedIds.filter(id => id !== p.id);
           delete state.hikedLog[p.id];
           delete state.notes[p.id];
-          saveCustomPeaks(state.customPeaks); persistSavedIds(); saveHikedIds(); saveHikedLog(); saveNotesState();
+          delete state.photos[p.id];
+          Object.keys(state.checkedGear).forEach(k => { if (k.startsWith(p.id + ":")) delete state.checkedGear[k]; });
+          saveCustomPeaks(state.customPeaks); persistSavedIds(); saveHikedIds(); saveHikedLog(); saveNotesState(); savePhotos(state.photos); saveGearState();
           state.selectedId = state.peaks[0]?.id || "belknap-mtn";
           renderAll();
         });
@@ -2938,11 +3001,28 @@
         });
       }
 
+      const smsBtn = document.getElementById("btn-sms-trip-plan");
+      if (smsBtn) {
+        smsBtn.addEventListener("click", () => {
+          const body = encodeURIComponent(buildTripPlanText(p, m, sun, fc, gear));
+          window.location.href = `sms:?&body=${body}`;
+        });
+      }
+
       const copyGpsBtn = document.getElementById("btn-copy-gps");
       if (copyGpsBtn) {
         copyGpsBtn.addEventListener("click", () => {
           const coords = `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`;
-          navigator.clipboard?.writeText(coords).then(() => { copyGpsBtn.textContent = "Copied!"; setTimeout(() => { copyGpsBtn.textContent = "Copy GPS"; }, 1400); }).catch(() => { copyGpsBtn.textContent = coords; });
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(coords).then(() => {
+              copyGpsBtn.textContent = "Copied!";
+              setTimeout(() => { copyGpsBtn.textContent = "Copy GPS"; }, 1400);
+            }).catch(() => {
+              try { window.prompt("Copy coordinates:", coords); } catch { copyGpsBtn.textContent = coords; }
+            });
+          } else {
+            try { window.prompt("Copy coordinates:", coords); } catch { copyGpsBtn.textContent = coords; }
+          }
         });
       }
 
@@ -2984,7 +3064,38 @@
 
       const pStart = document.getElementById("planner-start");
       const pPace = document.getElementById("planner-pace");
-      if (pStart) pStart.addEventListener("input", e => { state.startHour = parseFloat(e.target.value); renderDetail(); });
+      if (pStart) {
+        pStart.addEventListener("input", e => {
+          state.startHour = parseFloat(e.target.value);
+          const totalMin = Math.round(p.estHrs * 60 * state.paceMult);
+          const startMin = Math.round(state.startHour * 60);
+          const summitMin = startMin + Math.round(totalMin * 0.56);
+          const endMin = startMin + totalMin;
+          const pastSunset = endMin > sun.sunsetMin;
+          const marginMin = sun.sunsetMin - endMin;
+          const beforeSunrise = startMin < sun.sunriseMin;
+          const t0 = 4 * 60, span = 18 * 60;
+          const pct = v => Math.max(0, Math.min(100, ((v - t0) / span) * 100));
+          const lbl = document.getElementById("planner-start-label"); if (lbl) lbl.textContent = fmtClock(startMin);
+          const rStart = document.getElementById("planner-start-readout"); if (rStart) rStart.textContent = fmtClock(startMin);
+          const rTurn = document.getElementById("planner-turn-readout"); if (rTurn) rTurn.textContent = fmtClock(summitMin);
+          const rOut = document.getElementById("planner-out-readout");
+          if (rOut) { rOut.textContent = fmtClock(endMin); rOut.className = pastSunset ? "text-[var(--error)]" : "text-[var(--foreground)]"; }
+          const bar = document.getElementById("planner-hike-bar");
+          if (bar) {
+            bar.style.left = `${pct(startMin)}%`;
+            bar.style.width = `${Math.max(2, pct(endMin) - pct(startMin))}%`;
+            bar.className = `absolute top-1 bottom-1 rounded ${pastSunset ? "bg-[var(--error)]" : "bg-[var(--primary)]"}`;
+          }
+          const badge = document.getElementById("planner-buffer-badge");
+          if (badge) {
+            badge.className = `px-2.5 py-0.5 rounded-full border text-xs font-semibold ${pastSunset ? "status-avoid" : marginMin < 45 ? "status-caution" : "status-go"}`;
+            badge.textContent = pastSunset ? `Ends ${Math.abs(marginMin)}m after dark` : `${Math.floor(marginMin / 60)}h ${marginMin % 60}m daylight buffer`;
+          }
+          const warn = document.getElementById("planner-headlamp-warn");
+          if (warn) warn.classList.toggle("hidden", !(beforeSunrise || pastSunset));
+        });
+      }
       if (pPace) pPace.addEventListener("change", e => { state.paceMult = parseFloat(e.target.value); renderDetail(); });
 
       container.querySelectorAll("[data-gear-key]").forEach(cb => {
@@ -3143,7 +3254,7 @@
         const r = isSel ? 8.5 : p.treeline ? 7 : 6;
         // Keep labels concise to minimize overlap in tight clusters
         const shortName = p.name.replace(" (Belknap)", "").replace(" (Valley Base)", "").replace("Mountain", "Mtn").replace("Mount ", "Mt. ");
-        const showLbl = scope !== "all" || ["mount-washington","mount-lafayette","mount-moosilauke","mount-chocorua","belknap-mtn","mount-major"].includes(p.id);
+        const showLbl = scope !== "all" || p.isCustom || ["mount-washington","mount-lafayette","mount-moosilauke","mount-chocorua","belknap-mtn","mount-major"].includes(p.id);
         let dx = 10, dy = 4, anchor = "start";
         if (scope === "belknap") {
           if (p.id === "piper-mtn") { dx = -10; dy = 10; anchor = "end"; }
@@ -3167,7 +3278,7 @@
           if (p.id === "belknap-mtn") { dx = -10; dy = 4; anchor = "end"; }
         }
         return `
-          <g class="cursor-pointer map-pin" data-map-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} ${m.label}">
+          <g class="cursor-pointer map-pin" data-map-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} ${m.label}">
             ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r + 5}" fill="none" stroke="${primCol}" stroke-width="2" stroke-opacity="0.8"/>` : ""}
             <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${cs.getPropertyValue("--card").trim() || "#fff"}" stroke-width="2"/>
             ${isHiked ? `<path d="M${(cx - 3).toFixed(1)} ${cy.toFixed(1)} l2 2 l4 -4" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
@@ -3337,8 +3448,12 @@
           fileIn.addEventListener("change", () => {
             const file = fileIn.files && fileIn.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-              renderLoginModal({ ok: false, text: "Backup file is too large (max 2 MB)." });
+            if (file.size > 4 * 1024 * 1024) {
+              renderLoginModal({ ok: false, text: "Backup file is too large (max 4 MB)." });
+              return;
+            }
+            if (!confirm("Replace current saved guides, hiked logs, notes, gear checks, custom spots, party, and photos with this backup?")) {
+              fileIn.value = "";
               return;
             }
             const reader = new FileReader();
@@ -3382,11 +3497,11 @@
                 ${savedPeaks.map(sp => {
                   const sm = getPeakMetrics(sp);
                   return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-                    <button type="button" data-open-saved="${sp.id}" class="text-left min-w-0 flex-1">
+                    <button type="button" data-open-saved="${esc(sp.id)}" class="text-left min-w-0 flex-1">
                       <div class="font-medium text-[var(--foreground)] truncate">${esc(sp.name)}</div>
                       <div class="text-[var(--muted-foreground)] tabular-nums">${fmtElev(sp.elevFt)} &middot; ${fmtTemp(sm.summitTemp)} &middot; ${sm.label}</div>
                     </button>
-                    <button type="button" data-unsave="${sp.id}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 rounded" title="Remove">&times;</button>
+                    <button type="button" data-unsave="${esc(sp.id)}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 rounded" title="Remove">&times;</button>
                   </div>`;
                 }).join("")}
               </div>
@@ -3400,6 +3515,9 @@
         document.getElementById("btn-signout").addEventListener("click", () => {
           state.user = null; saveActiveEmail("");
           state.savedIds = loadSavedIds(""); state.hikedIds = loadHikedIds(""); state.hikedLog = loadHikedLog(""); state.checkedGear = loadGearState(""); state.notes = loadNotesState("");
+          state.customPeaks = loadCustomPeaks(state.baseIds, ""); state.peaks = [...state.peaks.filter(x => state.baseIds.has(x.id)), ...state.customPeaks];
+          state.party = loadParty(""); state.photos = loadPhotos("");
+          if (!state.peaks.some(x => x.id === state.selectedId)) state.selectedId = state.peaks[0]?.id || "belknap-mtn";
           renderAll(); renderLoginModal();
         });
         const viewSavedBtn = document.getElementById("btn-view-saved-tab");
@@ -3448,6 +3566,9 @@
         saveProfiles(profs); saveActiveEmail(email);
         state.user = { email, name };
         state.savedIds = loadSavedIds(email); state.hikedIds = loadHikedIds(email); state.hikedLog = loadHikedLog(email); state.checkedGear = loadGearState(email); state.notes = loadNotesState(email);
+        state.customPeaks = loadCustomPeaks(state.baseIds, email); state.peaks = [...state.peaks.filter(x => state.baseIds.has(x.id)), ...state.customPeaks];
+        state.party = loadParty(email); state.photos = loadPhotos(email);
+        if (!state.peaks.some(x => x.id === state.selectedId)) state.selectedId = state.peaks[0]?.id || "belknap-mtn";
         renderAll(); renderLoginModal();
       });
       body.querySelectorAll("[data-quick-email]").forEach(btn => {
@@ -3459,6 +3580,9 @@
           saveActiveEmail(em);
           state.user = { email: em, name: String(profs[em].name || "Hiker") };
           state.savedIds = loadSavedIds(em); state.hikedIds = loadHikedIds(em); state.hikedLog = loadHikedLog(em); state.checkedGear = loadGearState(em); state.notes = loadNotesState(em);
+          state.customPeaks = loadCustomPeaks(state.baseIds, em); state.peaks = [...state.peaks.filter(x => state.baseIds.has(x.id)), ...state.customPeaks];
+          state.party = loadParty(em); state.photos = loadPhotos(em);
+          if (!state.peaks.some(x => x.id === state.selectedId)) state.selectedId = state.peaks[0]?.id || "belknap-mtn";
           renderAll(); renderLoginModal();
         });
       });
@@ -3472,6 +3596,8 @@
       renderHeaderControls();
       renderPeakList();
       renderDetail();
+      const selP = state.peaks.find(x => x.id === id);
+      if (selP) announce(`Selected ${selP.name}`);
       if (!document.getElementById("maps-popover").classList.contains("hidden")) renderMapsPopover();
       if (scrollDetail && window.innerWidth < 1024) {
         document.getElementById("btn-mobile-back").classList.remove("hidden");
@@ -3493,12 +3619,20 @@
     }
 
     // ---- Optimized Parallel Grid-Direct Live NWS Refresh ----
-    async function fetchJsonRetry(url, retries = 2) {
+    async function fetchJsonRetry(url, retries = 2, timeoutMs = 10000) {
       for (let i = 0; i <= retries; i++) {
-        const res = await fetch(url, { headers: { Accept: "application/geo+json" } });
-        if (res.ok) return res.json();
-        if (i === retries || (res.status < 500 && res.status !== 429)) {
-          throw new Error(`NWS ${res.status}`);
+        const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, { headers: { Accept: "application/geo+json" }, signal: ctrl ? ctrl.signal : undefined });
+          if (res.ok) return await res.json();
+          if (i === retries || (res.status < 500 && res.status !== 429)) {
+            throw new Error(`NWS ${res.status}`);
+          }
+        } catch (err) {
+          if (i === retries || (err && /^NWS [4]/.test(String(err.message)) && err.message !== "NWS 429")) throw err;
+        } finally {
+          if (timer) clearTimeout(timer);
         }
         await new Promise(r => setTimeout(r, 350 * (i + 1)));
       }
@@ -3594,7 +3728,7 @@
             h.startTime.slice(11, 13), h.temperature,
             parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10),
             h.windDirection, h.probabilityOfPrecipitation?.value || 0,
-            shortCondition(h.shortForecast), h.relativeHumidity?.value || 0
+            shortCondition(h.shortForecast), (typeof h.relativeHumidity?.value === "number" ? h.relativeHumidity.value : null)
           ]),
           upd: fc?.properties?.updateTime || fc?.properties?.updated || null
         };
@@ -3617,7 +3751,7 @@
           state.alerts = Array.from(alertsMap.values());
         }
         state.fetchedAt = new Date().toISOString();
-        state.dataSource = "live";
+        state.dataSource = failedGrids === 0 ? "live" : "partial";
         safeJsonSet(LIVE_CACHE_KEY, { peaks: state.peaks.filter(p => !p.isCustom), alerts: state.alerts, fetchedAt: state.fetchedAt });
         saveCustomPeaks(state.customPeaks);
         if (!silent) {
@@ -3650,6 +3784,7 @@
     document.getElementById("btn-units").addEventListener("click", () => {
       state.metric = !state.metric;
       renderAll();
+      announce(state.metric ? "Switched to metric units" : "Switched to imperial units");
       if (!document.getElementById("map-modal").classList.contains("hidden")) renderMapModal();
     });
     document.querySelectorAll(".region-tab").forEach(btn => {
@@ -3689,12 +3824,18 @@
           hasAlert: feats.length > 0 ? 1 : 0,
           alertHl: feats[0]?.properties?.headline || "",
           per: (fc?.properties?.periods || []).slice(0, 8).map(x => [x.name, x.isDaytime ? 1 : 0, x.temperature, String(x.windSpeed || "").replace(" mph", ""), x.windDirection, x.probabilityOfPrecipitation?.value || 0, x.shortForecast, (x.detailedForecast || "").slice(0, 240)]),
-          hr: (hr?.properties?.periods || []).slice(0, 24).map(h => [h.startTime.slice(11, 13), h.temperature, parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10), h.windDirection, h.probabilityOfPrecipitation?.value || 0, shortCondition(h.shortForecast), h.relativeHumidity?.value || 0]),
+          hr: (hr?.properties?.periods || []).slice(0, 24).map(h => [h.startTime.slice(11, 13), h.temperature, parseInt((String(h.windSpeed || "0").match(/\d+/) || ["0"])[0], 10), h.windDirection, h.probabilityOfPrecipitation?.value || 0, shortCondition(h.shortForecast), (typeof h.relativeHumidity?.value === "number" ? h.relativeHumidity.value : null)]),
           upd: new Date().toISOString()
         });
         saveCustomPeaks(state.customPeaks);
         renderAll();
-      } catch {}
+      } catch {
+        const note = document.getElementById("refresh-note");
+        if (note) {
+          note.textContent = `Saved "${pk.name}", but live NWS lookup failed. Click Refresh Live when back online.`;
+          note.classList.remove("hidden");
+        }
+      }
     }
     const spotModal = document.getElementById("custom-spot-modal");
     const closeSpotModal = () => spotModal.classList.add("hidden");
@@ -3706,9 +3847,16 @@
     document.getElementById("btn-spot-close").addEventListener("click", closeSpotModal);
     document.getElementById("btn-spot-cancel").addEventListener("click", closeSpotModal);
     spotModal.addEventListener("click", e => { if (e.target.id === "custom-spot-modal") closeSpotModal(); });
-    document.getElementById("spot-region").addEventListener("change", e => {
-      document.getElementById("spot-subregion").value = e.target.value === "belknap" ? "belknap12" : "sandwich";
-    });
+    const syncSpotSubregions = () => {
+      const reg = document.getElementById("spot-region").value;
+      const sel = document.getElementById("spot-subregion");
+      const opts = reg === "belknap"
+        ? [["belknap12", "Belknap Range"], ["lakes", "Lakes / Ponds"]]
+        : [["sandwich", "Sandwich Range"], ["presidentials", "Presidentials"], ["franconia", "Franconia"], ["baldfaces", "Baldfaces / East"], ["other-whites", "Other Whites"]];
+      sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    };
+    document.getElementById("spot-region").addEventListener("change", syncSpotSubregions);
+    syncSpotSubregions();
     document.getElementById("custom-spot-form").addEventListener("submit", e => {
       e.preventDefault();
       const errBox = document.getElementById("custom-spot-err");
@@ -3739,10 +3887,15 @@
       saveCustomPeaks(state.customPeaks);
       state.region = "all";
       state.subRegion = "all";
+      state.quickFilters = [];
+      state.query = "";
+      const sIn = document.getElementById("search-input"); if (sIn) sIn.value = "";
       state.selectedId = clean.id;
       e.target.reset();
+      syncSpotSubregions();
       closeSpotModal();
       renderAll();
+      announce(`Added custom spot ${clean.name}`);
       if (location.protocol === "https:" || location.protocol === "http:") fetchSinglePeakNWS(clean);
     });
     document.querySelectorAll(".win-pill").forEach(btn => {
@@ -3765,13 +3918,18 @@
     document.getElementById("btn-compare").addEventListener("click", () => { renderCompareTable(); document.getElementById("compare-modal").classList.remove("hidden"); });
     document.getElementById("btn-compare-close").addEventListener("click", () => document.getElementById("compare-modal").classList.add("hidden"));
     document.getElementById("compare-modal").addEventListener("click", e => { if (e.target.id === "compare-modal") e.target.classList.add("hidden"); });
+    const setMapsPopoverOpen = open => {
+      const pop = document.getElementById("maps-popover");
+      const btn = document.getElementById("btn-maps-dock");
+      if (open) { renderMapsPopover(); pop.classList.remove("hidden"); }
+      else pop.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
     document.getElementById("btn-maps-dock").addEventListener("click", e => {
       e.stopPropagation();
-      const pop = document.getElementById("maps-popover");
-      if (pop.classList.contains("hidden")) { renderMapsPopover(); pop.classList.remove("hidden"); }
-      else pop.classList.add("hidden");
+      setMapsPopoverOpen(document.getElementById("maps-popover").classList.contains("hidden"));
     });
-    document.getElementById("btn-maps-close").addEventListener("click", () => document.getElementById("maps-popover").classList.add("hidden"));
+    document.getElementById("btn-maps-close").addEventListener("click", () => setMapsPopoverOpen(false));
     document.getElementById("btn-auth-dock").addEventListener("click", () => {
       document.getElementById("maps-popover").classList.add("hidden");
       renderLoginModal();
@@ -3782,7 +3940,7 @@
     document.addEventListener("click", e => {
       const dock = document.getElementById("corner-dock");
       const pop = document.getElementById("maps-popover");
-      if (dock && pop && !pop.classList.contains("hidden") && !dock.contains(e.target)) pop.classList.add("hidden");
+      if (dock && pop && !pop.classList.contains("hidden") && !dock.contains(e.target)) setMapsPopoverOpen(false);
     });
     const a11yModal = document.getElementById("a11y-modal");
     const openA11y = () => { applyA11yPrefs(state.a11y); a11yModal.classList.remove("hidden"); };
@@ -3812,29 +3970,55 @@
     const lightboxModal = document.getElementById("photo-lightbox-modal");
     document.getElementById("btn-lightbox-close").addEventListener("click", () => lightboxModal.classList.add("hidden"));
     lightboxModal.addEventListener("click", e => { if (e.target.id === "photo-lightbox-modal") lightboxModal.classList.add("hidden"); });
+    const MODAL_IDS = ["map-modal", "compare-modal", "login-modal", "custom-spot-modal", "a11y-modal", "stats-modal", "photo-lightbox-modal"];
+    const anyModalOpen = () => MODAL_IDS.some(id => !document.getElementById(id)?.classList.contains("hidden"));
+    let _lastFocusEl = null;
+    document.addEventListener("click", e => {
+      const trig = e.target?.closest?.("button, a");
+      if (trig && !anyModalOpen()) _lastFocusEl = trig;
+    }, true);
+    const closeAllModals = () => {
+      MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add("hidden"));
+      setMapsPopoverOpen(false);
+      if (_lastFocusEl && typeof _lastFocusEl.focus === "function") {
+        try { _lastFocusEl.focus(); } catch {}
+        _lastFocusEl = null;
+      }
+    };
     document.addEventListener("keydown", e => {
       const inField = ["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || ""));
       if (e.key === "Escape") {
-        document.getElementById("map-modal").classList.add("hidden");
-        document.getElementById("compare-modal").classList.add("hidden");
-        document.getElementById("login-modal").classList.add("hidden");
-        document.getElementById("custom-spot-modal").classList.add("hidden");
-        document.getElementById("a11y-modal").classList.add("hidden");
-        document.getElementById("stats-modal").classList.add("hidden");
-        document.getElementById("photo-lightbox-modal").classList.add("hidden");
-        document.getElementById("maps-popover").classList.add("hidden");
-      } else if (!inField && e.key === "/") {
+        closeAllModals();
+        return;
+      }
+      if (inField || anyModalOpen()) return;
+      if (e.key === "/") {
         e.preventDefault();
         document.getElementById("search-input").focus();
-      } else if (!inField && e.key === "?") {
+      } else if (e.key === "?") {
         e.preventDefault();
         openA11y();
-      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "m") {
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "m") {
         renderMapModal(); document.getElementById("map-modal").classList.remove("hidden");
-      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "c") {
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "c") {
         renderCompareTable(); document.getElementById("compare-modal").classList.remove("hidden");
-      } else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "t") {
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "t") {
         renderStatsModal(); statsModal.classList.remove("hidden");
+      }
+    });
+    let _printWasDark = false;
+    window.addEventListener("beforeprint", () => {
+      _printWasDark = document.body.classList.contains("theme-dark");
+      if (_printWasDark) {
+        document.body.classList.remove("theme-dark");
+        document.body.classList.add("theme-light");
+        renderDetail();
+      }
+    });
+    window.addEventListener("afterprint", () => {
+      if (_printWasDark) {
+        applyTheme();
+        renderDetail();
       }
     });
     document.getElementById("btn-refresh").addEventListener("click", () => refreshLiveNWS(false));
