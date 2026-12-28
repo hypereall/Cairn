@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hike-Aid — Gear &amp; Trip Checklist Builder</title>
+  <meta name="description" content="Offline-ready hiking gear inventory, seasonal pack presets, and custom trip checklist builder for the Belknap Range and White Mountains, NH." />
+  <meta name="theme-color" content="#0e6b8a" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hike-Aid Gear" />
+  <style>
+    /* Grey, slate-blue & cyan Mountain Sunrise palette (shared with index.html) */
+    body.theme-light {
+      --bg: #edf1f5;
+      --card: #f8fbfd;
+      --border: #c5d1dc;
+      --card-border: #d5dfe8;
+      --fg: #14202c;
+      --muted: #4c6073;
+      --placeholder: #708496;
+      --primary: #0e6b8a;
+      --primary-fg: #f8fcfe;
+      --secondary: #e1e9f1;
+      --secondary-fg: #182b3d;
+      --link: #0b5d7a;
+      --success: #0b7285;
+      --warning: #b85d19;
+      --error: #b4233a;
+      --c1: #0e6b8a; --c2: #06b6d4; --c3: #e59029; --c4: #3b82f6; --c5: #64748b; --c6: #0891b2;
+      --sunrise-a: rgba(14, 107, 138, 0.14);
+      --sunrise-b: rgba(6, 182, 212, 0.13);
+      --sunrise-c: rgba(244, 162, 97, 0.18);
+    }
+    body.theme-dark {
+      --bg: #0d141c;
+      --card: #141e29;
+      --border: #293b4d;
+      --card-border: #223242;
+      --fg: #e7f0f7;
+      --muted: #92a8bc;
+      --placeholder: #687f94;
+      --primary: #22b8cf;
+      --primary-fg: #06161f;
+      --secondary: #1b2836;
+      --secondary-fg: #d8e6f2;
+      --link: #56cfe1;
+      --success: #22d3ee;
+      --warning: #f4a261;
+      --error: #f87171;
+      --c1: #38bdf8; --c2: #22d3ee; --c3: #f4a261; --c4: #60a5fa; --c5: #94a3b8; --c6: #06b6d4;
+      --sunrise-a: rgba(34, 184, 207, 0.16);
+      --sunrise-b: rgba(56, 189, 248, 0.12);
+      --sunrise-c: rgba(244, 162, 97, 0.13);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 12px 14px 32px; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .wrap { padding: 18px 24px 40px; gap: 14px; } }
+
+    .topo-header {
+      background-color: var(--card);
+      background-image:
+        radial-gradient(ellipse at 92% 12%, var(--sunrise-c) 0%, transparent 46%),
+        radial-gradient(ellipse at 72% -12%, var(--sunrise-b) 0%, transparent 56%),
+        radial-gradient(ellipse at 12% 112%, var(--sunrise-a) 0%, transparent 58%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(155deg, #1e3a5f 0%, #0e6b8a 58%, #22b8cf 100%);
+      color: #f0f9ff; display: flex; align-items: center; justify-content: center;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .btn, .seg button, select, input[type="text"], input[type="search"], input[type="number"] {
+      font: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 6px 10px;
+    }
+    .btn { background: var(--card); font-weight: 500; cursor: pointer; white-space: nowrap; transition: opacity .15s, background .15s; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { background: var(--secondary); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.9; background: var(--primary); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-active { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+    .btn-success-on { border-color: var(--success); color: var(--success); }
+    .btn-warn-on { border-color: var(--warning); color: var(--warning); }
+
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; background: var(--card); padding: 6px 9px; font-weight: 500; cursor: pointer; }
+    .seg button + button { border-left: 1px solid var(--border); }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
+
+    .grid-trip { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 900px) { .grid-trip-top { flex-direction: row; align-items: center; } }
+    .trip-input { flex: 1; min-width: 190px; font-size: 13px !important; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 1024px) { .grid-2-wide { grid-template-columns: 2fr 1fr; } .grid-2-even { grid-template-columns: 1fr 1fr; } }
+    .grid-swaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .grid-swaps { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); } }
+    .grid-swaps label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+    .grid-swaps select { width: 100%; }
+
+    .grid-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .grid-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-kpi { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .kpi-lbl { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 650; margin-top: 2px; }
+    .kpi-val.accent { color: var(--primary); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .slider-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .slider-row span.sl-lbl { width: 64px; color: var(--muted); flex-shrink: 0; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+    .slider-row span.sl-val { width: 46px; text-align: right; }
+
+    .bar-track { width: 100%; height: 11px; border-radius: 999px; background: var(--secondary); overflow: hidden; display: flex; }
+    .bar-seg { height: 100%; transition: width .2s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+    .legend strong { color: var(--fg); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+    .alert { font-size: 12px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+    .alert-err { border-color: color-mix(in srgb, var(--error) 45%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
+    .alert-warn { border-color: color-mix(in srgb, var(--warning) 45%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+    .alert-tip { border-color: color-mix(in srgb, var(--primary) 42%, transparent); background: color-mix(in srgb, var(--primary) 9%, transparent); }
+
+    .section-h { margin: 0 0 8px; font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .group-hdr {
+      width: 100%; border: 0; background: var(--secondary); color: var(--fg);
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      cursor: pointer; font: inherit; text-align: left;
+    }
+    .group-hdr:hover { opacity: 0.92; }
+    .group-title { font-weight: 600; font-size: 13.5px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-weight: 550; font-size: 11.5px; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 8px 10px; border-top: 1px solid var(--card-border); vertical-align: middle; }
+    tr.packed { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+    tr.unpacked { opacity: 0.68; }
+    tr:hover { background: color-mix(in srgb, var(--secondary) 58%, transparent); }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .item-name { font-weight: 550; }
+    .item-name.gap { font-style: italic; }
+    .item-name.bagged { text-decoration: line-through; opacity: 0.65; }
+    .item-note { font-size: 11.5px; color: var(--muted); max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: inline-flex; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+    .b-p1 { color: var(--primary); background: color-mix(in srgb, var(--primary) 15%, transparent); }
+    .b-p2 { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
+    .b-p3 { color: var(--muted); background: var(--secondary); }
+    .b-rev { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); margin-left: 5px; }
+    .b-ok { color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); margin-left: 5px; }
+    .qty-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 13px; line-height: 1; }
+    .qty-btn:hover { background: var(--secondary); }
+    .cb { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
+    .cb-bag { accent-color: var(--success); }
+    .hidden { display: none !important; }
+    .add-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+    @media (min-width: 768px) { .add-grid { grid-template-columns: 2.2fr 1fr 1fr 1fr auto; } }
+    .add-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); padding-top: 4px; }
+    .toast { font-size: 12px; font-weight: 550; color: var(--success); margin-left: auto; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .card, .group-card, .topo-header { border-color: #cbd5e1 !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div class="wrap">
+    <!-- Mountain Sunrise Header -->
+    <header class="topo-header">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="17" cy="6.5" r="2.2" fill="#fde68a" stroke="none" opacity="0.92"/>
+            <path d="m7 5 4.2 7.5 3.6-4.5L21 19H2L7 5z"/>
+            <path d="M4 19.5c2.8-1.2 5.4-1 8 .4 2.6 1.4 5.2 1.4 8 .1" stroke="#a5f3fc" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1>Hike-Aid &middot; Gear &amp; Pack Builder</h1>
+          <p class="sub">Belknap Range &amp; White Mountains, NH &middot; 75 items &middot; Offline-ready</p>
+        </div>
+      </div>
+
+      <div class="no-print row">
+        <a href="./index.html" class="btn">&larr; Weather Guide</a>
+        <button id="btn-theme" type="button" class="btn" title="Switch light / dark theme">Auto</button>
+        <div class="seg" role="group" aria-label="Weight units">
+          <button data-unit="lb" type="button">lb</button>
+          <button data-unit="oz" type="button">oz</button>
+          <button data-unit="g" type="button">g</button>
+        </div>
+        <button id="btnPrepMode" type="button" class="btn">Prep: Off</button>
+        <button id="btnEditMode" type="button" class="btn">Edit Weights</button>
+        <button id="btnExportCsv" type="button" class="btn btn-primary">CSV</button>
+        <button id="btnExportJson" type="button" class="btn">Backup</button>
+        <label class="btn" style="cursor:pointer">Import<input id="inputImportJson" type="file" accept=".json" class="hidden" /></label>
+        <button id="btnPrint" type="button" class="btn">Print</button>
+      </div>
+    </header>
+
+    <!-- Trip Bar & Seasonal Presets -->
+    <section class="no-print card grid-trip">
+      <div class="row grid-trip-top" style="gap:8px">
+        <input id="tripName" type="text" class="trip-input" value="Custom NH Trip" placeholder="Trip name (e.g. Mt. Chocorua Day Hike)" />
+        <div class="row">
+          <button id="btnSaveTrip" type="button" class="btn btn-primary">Save Trip</button>
+          <select id="savedTrips" style="min-width:155px"><option value="">Load saved trip&hellip;</option></select>
+          <button id="btnDeleteTrip" type="button" class="btn">Delete</button>
+        </div>
+      </div>
+      <div class="row">
+        <span style="font-size:12px;color:var(--muted);font-weight:550;margin-right:2px">Presets:</span>
+        <button data-preset="blank" type="button" class="btn btn-sm preset-btn">Clear</button>
+        <button data-preset="summer_day" type="button" class="btn btn-sm preset-btn">Summer Day</button>
+        <button data-preset="summer_on" type="button" class="btn btn-sm preset-btn">Summer ON</button>
+        <button data-preset="shoulder_day" type="button" class="btn btn-sm preset-btn">Shoulder Day</button>
+        <button data-preset="shoulder_on" type="button" class="btn btn-sm preset-btn">Shoulder ON</button>
+        <button data-preset="winter_day" type="button" class="btn btn-sm preset-btn">Winter Day</button>
+        <button data-preset="winter_on" type="button" class="btn btn-sm preset-btn">Winter ON</button>
+        <span id="toast" class="toast"></span>
+      </div>
+    </section>
+
+    <!-- Quick Kit Picker + Trip Scaling Sliders -->
+    <section class="no-print grid-2 grid-2-wide">
+      <div class="card">
+        <h2 class="section-h"><span>Quick Kit Picker (Auto-Swaps Conflicts)</span><span style="text-transform:none;font-weight:400">One per slot</span></h2>
+        <div class="grid-swaps">
+          <label>Backpack<select data-group="pack" class="swap-select"></select></label>
+          <label>Shelter<select data-group="shelter" class="swap-select"></select></label>
+          <label>Sleeping Bag<select data-group="bag" class="swap-select"></select></label>
+          <label>Water Filter<select data-group="filter" class="swap-select"></select></label>
+          <label>Stove<select data-group="stove" class="swap-select"></select></label>
+          <label>Pot<select data-group="pot" class="swap-select"></select></label>
+          <label>Footwear (pair)<select data-group="footwear" class="swap-select"></select></label>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <h2 class="section-h" style="margin-bottom:2px">
+          <span>Trip Scaling</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;text-transform:none;font-weight:400;cursor:pointer">
+            <input id="chkWinterCal" type="checkbox" style="accent-color:var(--primary)" /> Winter +25% food
+          </label>
+        </h2>
+        <div class="slider-row"><span class="sl-lbl">Days</span><input id="slDays" type="range" min="1" max="5" step="1" value="1" /><span id="lblDays" class="sl-val mono tabular">1</span></div>
+        <div class="slider-row"><span class="sl-lbl">Nights</span><input id="slNights" type="range" min="0" max="4" step="1" value="0" /><span id="lblNights" class="sl-val mono tabular">0</span></div>
+        <div class="slider-row"><span class="sl-lbl">Water (L)</span><input id="slWater" type="range" min="0" max="4" step="0.5" value="2" /><span id="lblWater" class="sl-val mono tabular">2.0 L</span></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button id="btnApplyScale" type="button" class="btn btn-sm">Apply Water / Food / Fuel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart NH Alerts -->
+    <section id="alertsBox" class="hidden" style="display:flex;flex-direction:column;gap:6px"></section>
+
+    <!-- Live Weight Dashboard -->
+    <section class="grid-kpi">
+      <div class="card"><div class="kpi-lbl">On Shoulders</div><div id="kpiShoulders" class="kpi-val accent tabular">0.00 lb</div><div id="kpiShouldersSub" class="kpi-sub tabular">0 g</div></div>
+      <div class="card"><div class="kpi-lbl">Total Skin-Out</div><div id="kpiSkinOut" class="kpi-val tabular">0.00 lb</div><div id="kpiSkinOutSub" class="kpi-sub tabular">0 g</div></div>
+      <div class="card"><div class="kpi-lbl">Base (Day + ON)</div><div id="kpiBase" class="kpi-val tabular">0.00 lb</div><div id="kpiBaseSub" class="kpi-sub tabular">Day 0 &middot; ON 0</div></div>
+      <div class="card"><div class="kpi-lbl">Big 3 (Pk+Sh+Sl)</div><div id="kpiBig3" class="kpi-val tabular">0.00 lb</div><div id="kpiBig3Sub" class="kpi-sub tabular">0% of base</div></div>
+      <div class="card"><div class="kpi-lbl">Consumables</div><div id="kpiCons" class="kpi-val tabular">0.00 lb</div><div class="kpi-sub">Water / Food / Fuel</div></div>
+      <div class="card"><div class="kpi-lbl">Worn Weight</div><div id="kpiWorn" class="kpi-val tabular">0.00 lb</div><div id="kpiPrepProgress" class="kpi-sub tabular">0 checked</div></div>
+    </section>
+
+    <!-- Visual Bars -->
+    <section class="grid-2 grid-2-even">
+      <div class="card" style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Category Breakdown (On Shoulders)</strong><span id="kpiCount" class="tabular" style="color:var(--muted)">0 checked</span></div>
+        <div id="catBar" class="bar-track"></div>
+        <div id="catLegend" class="legend"></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><strong>Priority Breakdown (Non-Worn)</strong><span id="kpiReviewCount" class="tabular" style="color:var(--muted)">0 REVIEW checked</span></div>
+        <div class="bar-track">
+          <div id="barP1" class="bar-seg" style="background:var(--primary);width:0%"></div>
+          <div id="barP2" class="bar-seg" style="background:var(--warning);width:0%"></div>
+          <div id="barP3" class="bar-seg" style="background:var(--c3);width:0%"></div>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--primary)"></span>P1: <strong id="lblP1">0</strong></span>
+          <span><span class="dot" style="background:var(--warning)"></span>P2: <strong id="lblP2">0</strong></span>
+          <span><span class="dot" style="background:var(--c3)"></span>P3: <strong id="lblP3">0</strong></span>
+          <span id="lblInBagWrap" class="hidden" style="margin-left:auto;color:var(--success);font-weight:600">In Bag: <span id="lblInBag">0/0</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="no-print row">
+      <div class="seg" role="group" aria-label="View filter">
+        <button data-view="all" type="button">All</button>
+        <button data-view="checked" type="button">Packed</button>
+        <button data-view="unchecked" type="button">Unpacked</button>
+        <button data-view="review" type="button">Needs Scale</button>
+      </div>
+      <input id="searchInput" type="search" placeholder="Search gear, category, notes&hellip;" style="flex:1;min-width:160px" />
+      <select id="filterRole">
+        <option value="ALL">All Roles</option>
+        <option value="Carried-Day">Carried-Day</option>
+        <option value="Carried-ON">Carried-ON</option>
+        <option value="Consumable">Consumable</option>
+        <option value="Worn">Worn</option>
+      </select>
+      <select id="filterPri">
+        <option value="ALL">All Pri</option>
+        <option value="P1">P1</option>
+        <option value="P2">P2</option>
+        <option value="P3">P3</option>
+      </select>
+      <button id="btnExpandAll" type="button" class="btn btn-sm">Expand All</button>
+      <button id="btnCollapseAll" type="button" class="btn btn-sm">Collapse All</button>
+      <button id="btnToggleAdd" type="button" class="btn">+ Custom Item</button>
+    </section>
+
+    <!-- Add Custom Item Panel -->
+    <section id="addPanel" class="no-print card hidden add-grid">
+      <label>Item Name<input id="customName" type="text" placeholder="e.g. Bear spray, camera, camp shoes" /></label>
+      <label>Weight (g)<input id="customG" type="number" min="0" step="1" placeholder="150" /></label>
+      <label>Role<select id="customRole"><option value="Carried-Day">Carried-Day</option><option value="Carried-ON">Carried-ON</option><option value="Consumable">Consumable</option><option value="Worn">Worn</option></select></label>
+      <label>Priority<select id="customPri"><option value="P1">P1</option><option value="P2" selected>P2</option><option value="P3">P3</option></select></label>
+      <button id="btnAddCustom" type="button" class="btn btn-primary">Add &amp; Check</button>
+    </section>
+
+    <!-- Collapsible Categories -->
+    <section id="groupsContainer" style="display:flex;flex-direction:column;gap:10px"></section>
+
+    <footer class="foot">
+      <span>Saved trips &amp; edited weights stay locally in your browser &middot; Use <strong>Backup</strong> to move between devices.</span>
+      <button id="btnClearOverrides" type="button" class="no-print" style="border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px">Reset edited weights</button>
+    </footer>
+  </div>
+
+  <script>
+    const BASE_ITEMS = [{"id":"R2","cat":"Tents & Shelters","item":"MSR Hubba Hubba LT 2","pri":"P2","g":1540.0,"qty":1,"role":"Carried-ON","ref":"R2","flag":"OK — Verified","note":"Packed weight"},{"id":"R3","cat":"Tents & Shelters","item":"The North Face Homestead Domey 3 - Light Exuberance Brown Orange/Timber Tan/New Taupe Green","pri":"P3","g":3600.0,"qty":1,"role":"Carried-ON","ref":"R3","flag":"OK — Verified","note":"Total weight"},{"id":"R4","cat":"Tents & Shelters","item":"OneWind 11 ft hammock","pri":"P3","g":603.3,"qty":1,"role":"Carried-ON","ref":"R4","flag":"OK — Verified","note":"1.33 lb (21.28 oz), user-provided; converted to grams"},{"id":"R5","cat":"Tents & Shelters","item":"ENO SubLink Hammock System - Grey/Lichen","pri":"P2","g":1106.0,"qty":1,"role":"Carried-ON","ref":"R5","flag":"OK — Verified","note":"Complete kit: Sub6 hammock, Helios suspension, Guardian SL bug net, ProFly Sil tarp, stuff sack. Manufacturer 2 lb 7 oz. Short for user. Bundle weight; do not a…"},{"id":"R6","cat":"Tents & Shelters","item":"ENO Guardian bug net","pri":"P2","g":425.0,"qty":1,"role":"Carried-ON","ref":"R6","flag":"REVIEW — Verify Variant","note":"Current manufacturer model; verify version"},{"id":"R7","cat":"Tents & Shelters","item":"ENO ProFly Sil tarp","pri":"P2","g":510.0,"qty":1,"role":"Carried-ON","ref":"R7","flag":"OK — Verified","note":"Manufacturer listed weight"},{"id":"R8","cat":"Tents & Shelters","item":"ENO Microtune hammock ridgeline","pri":"P2","g":34.0,"qty":1,"role":"Carried-ON","ref":"R8","flag":"OK — Verified","note":"Manufacturer listed weight"},{"id":"R9","cat":"Tents & Shelters","item":"Durston X-Dome 1+ with solid interior and short carbon poles","pri":"P1","g":1135.0,"qty":1,"role":"Carried-ON","ref":"R9","flag":"REVIEW — Estimate","note":"Estimated typical setup: regular/carbon 1040g + 50g solid inner + 45g short poles; verify exact setup"},{"id":"R10","cat":"Tents & Shelters","item":"Durston X-Dome 1+ regular mesh interior","pri":"P2","g":315.0,"qty":1,"role":"Carried-ON","ref":"R10","flag":"OK — Verified","note":"Interior only; planned, do not add to whole tent weight"},{"id":"R11","cat":"Sleep System","item":"Therm-a-Rest Parsec 0 F sleeping bag - Long","pri":"P1","g":1194.0,"qty":1,"role":"Carried-ON","ref":"R11","flag":"OK — Verified","note":"User-provided weight: 1,194 g for Parsec 0 F Long"},{"id":"R12","cat":"Sleep System","item":"Sea to Summit Hamelin Synthetic 15 F sleeping bag - Long","pri":"P2","g":1837.0,"qty":1,"role":"Carried-ON","ref":"R12","flag":"OK — Verified","note":"Long 15F bag; manufacturer-style weight (not compression sack)"},{"id":"R13","cat":"Sleep System","item":"The North Face Wasatch 20/-7 - Long RH - Aegean Blue/Zinc Grey","pri":"P2","g":2110.0,"qty":1,"role":"Carried-ON","ref":"R13","flag":"REVIEW — Size/Ref Est.","note":"Default ref approved by user: Wasatch Pro 20 Long = 4 lb 10.4 oz (2,110 g). Confirm on scale if older non-Pro SKU NF00CE75 differs."},{"id":"R14","cat":"Sleep System","item":"FLEXTAIL R05 Large sleeping pad - 196 cm - R 5.6","pri":"P1","g":545.0,"qty":1,"role":"Carried-ON","ref":"R14","flag":"OK — Verified","note":"User-provided: Large, 196 cm length, R-value 5.6, 545 g"},{"id":"R15","cat":"Sleep System","item":"Nemo Fillo pillow","pri":"P3","g":260.0,"qty":1,"role":"Carried-ON","ref":"R15","flag":"REVIEW — Verify Variant","note":"Regular model minimum; packed 265g, verify variant"},{"id":"R16","cat":"Sleep System","item":"Wise Owl Outfitters Hammock Underquilt - 40 F","pri":"P3","g":803.0,"qty":1,"role":"Carried-ON","ref":"R16","flag":"REVIEW — Estimate","note":"Est. 1.77 lb (803 g) from 2026 review/listing for 40F synthetic underquilt (retail listings vary 540–820 g; weigh with sack to confirm)."},{"id":"R17","cat":"Backpacks","item":"Osprey Exos Pro 55","pri":"P1","g":980.0,"qty":1,"role":"Carried-Day","ref":"R17","flag":"OK — Verified","note":"User-provided weight: 2.16 lb (converted to nearest gram)"},{"id":"R58","cat":"Backpacks","item":"Osprey Atmos AG 65 (L/XL, 68 L) - Black","pri":"P1","g":2180,"qty":1,"role":"Carried-Day","ref":"R58","flag":"OK — Verified","note":"Official Osprey/REI spec for L/XL (style 10003999 / ASIN B09JXJVNM4): 2.18 kg (4.81 lb / 4 lb 12.8 oz), 68 L actual, incl. integrated raincover; 30-40 lb load range. Heavyweight / winter pack."},{"id":"R59","cat":"Backpacks","item":"Mammut Ducan 32 (32 L)","pri":"P1","g":1090,"qty":1,"role":"Carried-Day","ref":"R59","flag":"OK — Verified","note":"Official Mammut spec (item 2530-01300, unisex 32 L): 1,090 g (2.40 lb / 38.4 oz), back length M (46 cm), incl. integrated detachable rain cover. Daypack."},{"id":"R18","cat":"Base Layers","item":"Fjallraven Abisko Day Hike Half Zip M (no hood) - Large","pri":"P1","g":188.0,"qty":1,"role":"Worn","ref":"R18","flag":"REVIEW — Size/Ref Est.","note":"Official Men's size M reference (188 g); owned item is size Large (~10–15 g heavier)."},{"id":"R19","cat":"Base Layers","item":"Eberlestock Lochsa Merino Long Sleeve Shirt, 180 GSM, Black, X-Large","pri":"P1","g":222.0,"qty":1,"role":"Worn","ref":"R19","flag":"OK — Verified","note":"222 g, user-provided weight; Black, X-Large; separate from 300 GSM hoody"},{"id":"R20","cat":"Base Layers","item":"Merino.tech 280 GSM merino long johns","pri":"P2","g":221.0,"qty":1,"role":"Worn","ref":"R20","flag":"REVIEW — Size/Ref Est.","note":"Est. ref: OutdoorGearLab measured Merino.tech 250 GSM Bottoms (size M) at 7.8 oz (221 g). Brand currently sells 250/320 GSM; confirm exact GSM/size on scale."},{"id":"R21_WORN","cat":"Base Layers","item":"Merinotech merino socks - Large (worn pair)","pri":"P1","g":78.0,"qty":1,"role":"Worn","ref":"R21","flag":"REVIEW — Estimate","note":"Primary worn pair (split cleanly from spare pack pair R21)"},{"id":"R21","cat":"Base Layers","item":"Merinotech merino socks - Large (spare in pack)","pri":"P2","g":78.0,"qty":1,"role":"Carried-Day","ref":"R21","flag":"REVIEW — Estimate","note":"Spare dry merino socks carried in pack (toggle off for short summer hikes)"},{"id":"R22","cat":"Insulation & Midlayers","item":"Eberlestock Lochsa Merino 1/4 Zip Hoody, 300 GSM, Gunmetal, X-Large","pri":"P1","g":448.0,"qty":1,"role":"Carried-Day","ref":"R22","flag":"OK — Verified","note":"448 g, user-provided weight; Gunmetal, X-Large; separate from 180 GSM shirt"},{"id":"R23","cat":"Insulation & Midlayers","item":"Backcountry BGA Highliner PrimaLoft Air-Perm Hoodie - Large","pri":"P1","g":187.0,"qty":1,"role":"Carried-Day","ref":"R23","flag":"REVIEW — Size/Ref Est.","note":"Size Large confirmed. 6.6 oz (187 g) claimed manufacturer weight (reference size unspecified; L typically ~5–15 g heavier)."},{"id":"R24","cat":"Insulation & Midlayers","item":"Rab Infinity GTX down jacket - Large","pri":"P1","g":730.0,"qty":1,"role":"Carried-Day","ref":"R24","flag":"REVIEW — Estimate","note":"Approximate weight, size Large, user-provided"},{"id":"R25","cat":"Outerwear","item":"Fjallraven High Coast Wind Jacket - Large","pri":"P2","g":345.0,"qty":1,"role":"Carried-Day","ref":"R25","flag":"REVIEW — Size/Ref Est.","note":"Size Large confirmed. Official Men's size M ref = 345 g; L typically ~360–370 g."},{"id":"R26","cat":"Outerwear","item":"Marmot PreCip Eco rain jacket - Large","pri":"P1","g":305.0,"qty":1,"role":"Carried-Day","ref":"R26","flag":"OK — Verified","note":"Size Large confirmed. Official Men's spec = 305 g / 10.58 oz (CampSaver lists 300 g for Large)."},{"id":"R27","cat":"Pants","item":"Fjallraven Vidda Pro Ventilated trousers - Large","pri":"P1","g":550.0,"qty":1,"role":"Worn","ref":"R27","flag":"OK — Verified","note":"Size Large confirmed (approx. EU 50 / US 34). Official Men's EU 50 spec = 550 g."},{"id":"R28","cat":"Footwear","item":"Altra Timp 5 BOA trail runners - Size 10","pri":"P1","g":286.0,"qty":2,"role":"Worn","ref":"R28","flag":"REVIEW — Size/Ref Est.","note":"Size 10 confirmed. 286 g PER SHOE (not pair) per Altra reference; REI lists Men's half-pair at 10.9 oz / 309 g (1 lb 5.7 oz / 615 g pair). Multiply ×2 for pair."},{"id":"R29","cat":"Footwear","item":"KEEN Revel IV High Polar boots - Size 10","pri":"P1","g":719.0,"qty":2,"role":"Worn","ref":"R29","flag":"REVIEW — Size/Ref Est.","note":"Size 10 confirmed. 719 g PER BOOT (not pair) per KEEN reference (Zappos size 8.5 = 680 g / 1 lb 8 oz per boot; size 10 slightly heavier). Multiply ×2 for pair."},{"id":"R30","cat":"Footwear","item":"Columbia Bugaboot Omni-Heat winter boots - Size 10 (exact sub-model unknown)","pri":"P2","g":701.0,"qty":2,"role":"Worn","ref":"R30","flag":"REVIEW — Size/Ref Est.","note":"PER BOOT (not pair), size 9 ref for Bugaboot Plus IV (24.8 oz / 701 g; Celsius = 673 g). Size 10 runs slightly heavier; confirm tongue tag."},{"id":"R31","cat":"Accessories","item":"Outdoor Research Vigor Heavyweight gloves - Medium","pri":"P1","g":79.0,"qty":1,"role":"Carried-Day","ref":"R31","flag":"OK — Verified","note":"Size Medium confirmed. 2.8 oz (79 g) per pair, official Men's Vigor Heavyweight Sensor Glove spec."},{"id":"R32","cat":"Accessories","item":"DANISH ENDURANCE Polar Fleece Merino Beanie - Black (One Size)","pri":"P1","g":95.0,"qty":1,"role":"Carried-Day","ref":"R32","flag":"REVIEW — Estimate","note":"Est. hat-only weight (~3.3 oz). Amazon listing (B0B5LK1QY3) shows 0.35 lb (160 g) incl. gift box — weigh hat alone to confirm."},{"id":"R33","cat":"Winter Equipment","item":"MSR Evo Ascent snowshoes","pri":"P1","g":1780.0,"qty":1,"role":"Carried-Day","ref":"R33","flag":"OK — Verified","note":"PER PAIR: 3 lb 15 oz / 1.78 kg (22 in standard MSR Evo Ascent; older REI listing shows 4 lb 1 oz / 1,843 g)"},{"id":"R34","cat":"Electronics & Lighting","item":"Olight Perun 3 headlamp","pri":"P1","g":150.0,"qty":1,"role":"Carried-Day","ref":"R34","flag":"OK — Verified","note":"Including battery, excluding headband"},{"id":"R35","cat":"Electronics & Lighting","item":"Olight Perun Ultra headlamp","pri":"P2","g":130.0,"qty":1,"role":"Carried-Day","ref":"R35","flag":"OK — Verified","note":"4.59 oz light + built-in battery, excluding DialFit headband (matches Perun 3 basis)"},{"id":"R36","cat":"Navigation & Safety","item":"Garmin inReach Mini 2","pri":"P1","g":100.0,"qty":1,"role":"Carried-Day","ref":"R36","flag":"OK — Verified","note":"Manufacturer weight"},{"id":"R37","cat":"Navigation & Safety","item":"Garmin eTrex 32x","pri":"P2","g":141.7,"qty":1,"role":"Carried-Day","ref":"R37","flag":"OK — Verified","note":"Including batteries"},{"id":"R38","cat":"Tools","item":"Spyderco Paramilitary 2 (PM2)","pri":"P2","g":108.0,"qty":1,"role":"Carried-Day","ref":"R38","flag":"REVIEW — Verify Variant","note":"Standard G10 reference; confirm your exact variant"},{"id":"R39","cat":"Fishing","item":"Tiny Ten 2 tenkara rod - approx. 8 ft","pri":"P3","g":57.0,"qty":1,"role":"Carried-Day","ref":"R39","flag":"OK — Verified","note":"Rod only; manufacturer 2 oz"},{"id":"R40","cat":"Fishing","item":"Tenkara Rod Co. Backpacker - adjustable 10 ft 10 in / 11 ft 10 in / 12 ft 10 in","pri":"P3","g":79.0,"qty":1,"role":"Carried-Day","ref":"R40","flag":"OK — Verified","note":"Rod only; manufacturer 2.8 oz"},{"id":"R42","cat":"Cooking","item":"Fire-Maple FMS-116T ultralight titanium stove","pri":"P2","g":48.0,"qty":1,"role":"Carried-ON","ref":"R42","flag":"OK — Verified","note":"Stove only"},{"id":"R43","cat":"Cooking","item":"Jetboil Flash cooking system - Fractile","pri":"P3","g":371.0,"qty":1,"role":"Carried-ON","ref":"R43","flag":"REVIEW — Verify Variant","note":"Flash system without fuel stabilizer; confirm Fractile generation"},{"id":"R44","cat":"Cooking","item":"BRS Outdoor BRS-3000T titanium stove - 25 g","pri":"P1","g":25.0,"qty":1,"role":"Carried-ON","ref":"R44","flag":"OK — Verified","note":"User-provided listed stove weight"},{"id":"R45","cat":"Cooking","item":"Fire-Maple FMS-118 remote-canister stove with preheat tube","pri":"P1","g":118.0,"qty":1,"role":"Carried-ON","ref":"R45","flag":"OK — Verified","note":"Corrected user-provided weight: 118 g (supersedes 146 g)"},{"id":"R46","cat":"Cooking","item":"Jetboil MiniMo cooking system with adjustable heat control","pri":"P3","g":415.0,"qty":1,"role":"Carried-ON","ref":"R46","flag":"OK — Verified","note":"System excluding fuel stabilizer and pot support"},{"id":"R47","cat":"Water Filtration","item":"GRAYL GeoPress Titanium 24 oz with cooking lid - Covert Black","pri":"P3","g":570.0,"qty":1,"role":"Carried-Day","ref":"R47","flag":"OK — Verified","note":"Empty purifier with filter"},{"id":"R48","cat":"Water Filtration","item":"GRAYL GeoPress plastic version - capacity/color unconfirmed","pri":"P1","g":451.0,"qty":1,"role":"Carried-Day","ref":"R48","flag":"REVIEW — Verify Variant","note":"Approx. 15.9 oz empty, user-provided (confirm plastic variant). Full purifier (viruses, chemicals, heavy metals); doubles as water bottle (no extra bottle wt co…"},{"id":"R49","cat":"Water Filtration","item":"Sawyer Squeeze water filter (filter + 1x 32 oz pouch)","pri":"P2","g":113.0,"qty":1,"role":"Carried-Day","ref":"R49","flag":"REVIEW — Verify Variant","note":"Trail-stripped: 85 g filter + 28 g 1x 32 oz pouch w/ cap (full SP129 kit ~232 g owned). Bacteria/protozoa/microplastics only (no viruses/chemicals) — location-d…"},{"id":"R50","cat":"Cooking Equipment","item":"Stanley stainless steel cooking pot","pri":"P2","g":218.0,"qty":1,"role":"Carried-ON","ref":"R50","flag":"OK — Verified","note":"User-provided weight; alternative pot choice, count only one"},{"id":"R51","cat":"Cooking Equipment","item":"Fire-Maple G3 Petrel 600 ml heat-exchanger pot","pri":"P1","g":162.0,"qty":1,"role":"Carried-ON","ref":"R51","flag":"OK — Verified","note":"User-provided weight; alternative pot choice, count only one"},{"id":"R52","cat":"Water Bottles","item":"Cnoc Outdoors Vesica Collapsible Water Bottle - 1 L (28 mm)","pri":"P2","g":60.0,"qty":1,"role":"Carried-Day","ref":"R52","flag":"REVIEW — Estimate","note":"Collapsible 0.4 mm TPU, 28 mm thread (fits Sawyer Squeeze / Mini / Micro). Classic spec 60 g / 2.1 oz; newer Vesica revision listed 67 g / 2.4 oz — weigh to con…"},{"id":"R53","cat":"Water Bottles","item":"Mazama M!GO Water Bottle - Blue Moon, 32 oz / 1,000 mL","pri":"P2","g":132.0,"qty":1,"role":"Carried-Day","ref":"R53","flag":"OK — Verified","note":"Dual-cap LDPE, boiling-water rated (212°F). 32 oz at wide mouth / 38 oz at narrow 28 mm mouth (fits Sawyer Squeeze!)."},{"id":"R54","cat":"Water Bottles","item":"Nalgene 32 oz Wide Mouth Sustain Water Bottle - Sasquatch","pri":"P1","g":177.0,"qty":1,"role":"Carried-Day","ref":"R54","flag":"OK — Verified","note":"Tritan Renew (MPN 682026-0110, 6.25 oz / 177.25 g). Rated -40°F to 212°F — ideal winter bottle & hot-water sleeping bag warmer."},{"id":"R55","cat":"Water Bottles","item":"Cnoc Outdoors Vesica Collapsible Water Bottle - 1 L (42 mm Wide)","pri":"P2","g":60.0,"qty":1,"role":"Carried-Day","ref":"R55","flag":"REVIEW — Estimate","note":"Collapsible 0.4 mm TPU, 42 mm wide mouth (Amazon B09ZG1W6VP; fits Katadyn BeFree / HydraPak 42 mm). Classic spec 60 g / 2.1 oz; newer revision 67 g / 2.4 oz — w…"},{"id":"R56","cat":"Traction","item":"Black Diamond Distance Spike Traction Device (pair)","pri":"P1","g":200.0,"qty":1,"role":"Carried-Day","ref":"R56","flag":"REVIEW — Size/Ref Est.","note":"PER PAIR. Lightweight 8 mm spikes (softshell toe); Size L fits Men's 10. BD ref 200–230 g."},{"id":"R57","cat":"Traction","item":"Black Diamond Trail Trekking Poles (pair, Aluminum)","pri":"P2","g":479.0,"qty":1,"role":"Carried-Day","ref":"R57","flag":"OK — Verified","note":"PER PAIR. 7075 aluminum, dual FlickLock, trekking + snow baskets included (REI 479 g)."},{"id":"G_WATER","cat":"Water & Food","item":"[Gap / Add] Water — 1 L (1,000 g)","pri":"P1","g":1000.0,"qty":1,"role":"Consumable","ref":"Gap","flag":"Gap","note":"Check 1 or bump Qty to 2 or 3 for 2 L / 3 L"},{"id":"G_DAYFOOD","cat":"Water & Food","item":"[Gap / Add] Day hike snacks & lunch (per day)","pri":"P1","g":454.0,"qty":1,"role":"Consumable","ref":"Gap","flag":"Gap","note":"~1 lb/day baseline (bump Qty for multi-day)"},{"id":"G_ONFOOD","cat":"Water & Food","item":"[Gap / Add] Extra overnight food (per night)","pri":"P1","g":680.0,"qty":1,"role":"Consumable","ref":"Gap","flag":"Gap","note":"~1.5 lb/night (bump to 2 lb in winter)"},{"id":"G_FUEL110","cat":"Cook Kit","item":"[Gap / Add] 110 g Isobutane fuel canister (full)","pri":"P1","g":200.0,"qty":1,"role":"Consumable","ref":"Gap","flag":"Gap","note":"~100 g net fuel + 100 g can"},{"id":"G_FUEL230","cat":"Cook Kit","item":"[Gap / Add] 230 g Winter fuel canister (full)","pri":"P2","g":380.0,"qty":1,"role":"Consumable","ref":"Gap","flag":"Gap","note":"Use w/ FMS-118 inverted remote stove"},{"id":"G_COOKACC","cat":"Cook Kit","item":"[Gap / Add] Mini Bic + ferro rod + spoon","pri":"P1","g":35.0,"qty":1,"role":"Carried-ON","ref":"Gap","flag":"Gap","note":"Core cook ignition & utensil (~1.2 oz)"},{"id":"G_HEADBAND","cat":"Pack & Nav","item":"[Gap / Add] Headlamp headband + charging cable","pri":"P1","g":45.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Perun 3 / Perun Ultra headband excluded from wt"},{"id":"G_MAP","cat":"Pack & Nav","item":"[Gap / Add] Paper map + compass (WMNF / Belknap)","pri":"P1","g":85.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"No-battery backup navigation"},{"id":"G_FAID","cat":"Pack & Nav","item":"[Gap / Add] First-aid + blister kit + emergency bivy + whistle","pri":"P1","g":255.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Mandatory ridge safety (~9 oz)"},{"id":"G_PHONE","cat":"Pack & Nav","item":"[Gap / Add] Phone + 10,000 mAh power bank","pri":"P1","g":370.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Hike-Aid / onX offline maps (~13 oz)"},{"id":"G_SUNBUG","cat":"Clothing","item":"[Gap / Add] Sun hat + sunglasses + SPF + bug net","pri":"P1","g":170.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Summer ridge sun & May–Jun black flies"},{"id":"G_MITTS","cat":"Clothing","item":"[Gap / Add] Waterproof shell mitts + liner gloves","pri":"P1","g":227.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Winter windchill protection (<20°F)"},{"id":"G_BUFF","cat":"Clothing","item":"[Gap / Add] Buff / balaclava + ski goggles","pri":"P1","g":200.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Exposed winter ridges & blowing snow"},{"id":"G_SNOWPANTS","cat":"Clothing","item":"[Gap / Add] Hardshell / snow pants + gaiters","pri":"P2","g":567.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Deep snow & wind above treeline (~20 oz)"},{"id":"G_CRAMPONS","cat":"Traction","item":"[Gap / Add] Crampons + ice axe (steep Presidentials)","pri":"P3","g":1300.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Tuckerman / steep exposed winter ice"},{"id":"G_CCF","cat":"Shelter & Sleep","item":"[Gap / Add] Closed-cell foam pad (R 2.0)","pri":"P2","g":397.0,"qty":1,"role":"Carried-ON","ref":"Gap","flag":"Gap","note":"Stacks under FLEXTAIL R05 for winter snow"},{"id":"G_NALG2","cat":"Water Bottles","item":"[Gap / Add] 2nd wide-mouth Nalgene + 2× insulated cozies","pri":"P1","g":303.0,"qty":1,"role":"Carried-Day","ref":"Gap","flag":"Gap","note":"Pairs w/ owned Sasquatch Nalgene R54 (480 g total)"}];
+
+    const SWAP_GROUPS = {
+      pack: ["R59", "R17", "R58"],
+      shelter: ["R9", "R2", "R3", "R5", "R4"],
+      bag: ["R11", "R12", "R13"],
+      filter: ["R48", "R47", "R49"],
+      stove: ["R44", "R42", "R45", "R43", "R46"],
+      pot: ["R51", "R50"],
+      footwear: ["R28", "R29", "R30"],
+    };
+
+    const PRESETS = {
+      summer_day: { name: "Summer Day Hike", season: "summer", days: 1, nights: 0, water: 2, winterCal: false,
+        ids: ["R17","R36","R35","R38","R48","R18","R27","R21_WORN","R21","R28","R26","R23","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_SUNBUG","G_WATER","G_DAYFOOD"] },
+      summer_on: { name: "Summer Overnight", season: "summer", days: 2, nights: 1, water: 2, winterCal: false,
+        ids: ["R17","R36","R35","R38","R48","R18","R27","R21_WORN","R21","R28","R26","R23","R9","R14","R13","R15","R44","R51","G_COOKACC","G_FUEL110","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_SUNBUG","G_WATER","G_DAYFOOD","G_ONFOOD"] },
+      shoulder_day: { name: "Shoulder Day Hike", season: "shoulder", days: 1, nights: 0, water: 2, winterCal: false,
+        ids: ["R17","R36","R34","R38","R48","R19","R27","R21_WORN","R21","R28","R23","R26","R24","R31","R32","R20","R56","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_WATER","G_DAYFOOD"] },
+      shoulder_on: { name: "Shoulder Overnight", season: "shoulder", days: 2, nights: 1, water: 2, winterCal: false,
+        ids: ["R17","R36","R34","R38","R48","R19","R27","R21_WORN","R21","R28","R23","R26","R24","R31","R32","R20","R56","R9","R14","R11","R15","R42","R51","G_COOKACC","G_FUEL110","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_WATER","G_DAYFOOD","G_ONFOOD"] },
+      winter_day: { name: "Winter Day Hike", season: "winter", days: 1, nights: 0, water: 2, winterCal: true,
+        ids: ["R17","R36","R37","R34","R35","R38","R19","R20","R27","R21_WORN","R21","R29","R22","R23","R24","R26","R31","R32","R33","R56","R57","R54","G_NALG2","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_MITTS","G_BUFF","G_SNOWPANTS","G_WATER","G_DAYFOOD"] },
+      winter_on: { name: "Winter Overnight", season: "winter", days: 2, nights: 1, water: 2, winterCal: true,
+        ids: ["R58","R36","R37","R34","R35","R38","R19","R20","R27","R21_WORN","R21","R29","R22","R23","R24","R26","R31","R32","R33","R56","R57","R54","R9","R14","R11","R15","R45","R51","G_CCF","G_FUEL230","G_COOKACC","G_NALG2","G_HEADBAND","G_MAP","G_FAID","G_PHONE","G_MITTS","G_BUFF","G_SNOWPANTS","G_WATER","G_DAYFOOD","G_ONFOOD"] },
+    };
+
+    const THEME_KEY = "hike_aid_theme_v1";
+    const LS_TRIPS = "hike_aid_custom_trips_v2";
+    const LS_OVERRIDES = "hike_aid_weight_overrides_v1";
+    const BANNED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const OZ_PER_G = 1 / 28.34952;
+    const LB_PER_G = 1 / 453.59237;
+
+    let themePref = (() => { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch { return "auto"; } })();
+    let unit = "lb";
+    let prepMode = false;
+    let editMode = false;
+    let viewMode = "all";
+    let activeSeasonHint = "custom";
+    let customItems = [];
+    let overrides = loadSafeObj(LS_OVERRIDES);
+    let checked = Object.create(null);
+    let inBag = Object.create(null);
+    let qtys = Object.create(null);
+    let splits = Object.create(null);
+    let collapsed = Object.create(null);
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function loadSafeObj(key) {
+      const out = Object.create(null);
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "{}");
+        if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+          for (const k of Object.keys(raw)) {
+            if (!BANNED_KEYS.has(k)) out[k] = raw[k];
+          }
+        }
+      } catch {}
+      return out;
+    }
+    function copySafeMap(src) {
+      const out = Object.create(null);
+      if (src && typeof src === "object" && !Array.isArray(src)) {
+        for (const k of Object.keys(src)) {
+          if (!BANNED_KEYS.has(k)) out[k] = src[k];
+        }
+      }
+      return out;
+    }
+    function sanitizeCustomItems(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(x => x && typeof x === "object" && typeof x.id === "string" && x.id.trim() && !BANNED_KEYS.has(x.id.trim()) && typeof x.item === "string" && Number.isFinite(Number(x.g))).map(x => ({
+        id: x.id.trim().slice(0, 40),
+        cat: String(x.cat || "Custom").slice(0, 40),
+        item: String(x.item).slice(0, 120),
+        pri: ["P1", "P2", "P3"].includes(x.pri) ? x.pri : "P2",
+        g: Math.max(0, Number(x.g)),
+        qty: Math.max(1, Number(x.qty) || 1),
+        role: ["Carried-Day", "Carried-ON", "Consumable", "Worn"].includes(x.role) ? x.role : "Carried-Day",
+        ref: "Custom",
+        flag: "OK — Scale Verified",
+        note: String(x.note || "Added manually").slice(0, 160),
+      }));
+    }
+
+    function applyTheme() {
+      document.body.classList.remove("theme-light", "theme-dark");
+      if (themePref === "dark") document.body.classList.add("theme-dark");
+      else if (themePref === "light") document.body.classList.add("theme-light");
+      else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.body.classList.add(prefersDark ? "theme-dark" : "theme-light");
+      }
+      $("btn-theme").textContent = themePref === "dark" ? "Dark" : themePref === "light" ? "Light" : "Auto";
+    }
+    applyTheme();
+    if (window.matchMedia) {
+      try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themePref === "auto") applyTheme(); }); } catch {}
+    }
+
+    function saveOverrides() { try { localStorage.setItem(LS_OVERRIDES, JSON.stringify(overrides)); } catch {} }
+    function getSavedTrips() { return loadSafeObj(LS_TRIPS); }
+
+    function allItems() {
+      return [...BASE_ITEMS, ...customItems].map(it => {
+        const ov = Object.hasOwn(overrides, it.id) ? overrides[it.id] : null;
+        if (ov && Number.isFinite(Number(ov.g)) && Number(ov.g) >= 0) {
+          return { ...it, g: Number(ov.g), flag: "OK — Scale Verified" };
+        }
+        return it;
+      });
+    }
+    function getQty(it) { return Object.hasOwn(qtys, it.id) ? qtys[it.id] : (it.qty || 1); }
+    function isPacked(it) { return Boolean(checked[it.id]); }
+    function isSplit(it) { return Boolean(splits[it.id]); }
+    function effTotal(it) {
+      if (!isPacked(it)) return 0;
+      const raw = it.g * getQty(it);
+      return isSplit(it) ? raw / 2 : raw;
+    }
+    function fmtWt(g, force) {
+      const u = force || unit;
+      if (u === "lb") return `${(g * LB_PER_G).toFixed(2)} lb`;
+      if (u === "oz") return `${(g * OZ_PER_G).toFixed(1)} oz`;
+      return `${Math.round(g).toLocaleString()} g`;
+    }
+    function fmtSub(g) {
+      if (unit === "lb") return `${Math.round(g).toLocaleString()} g · ${(g * OZ_PER_G).toFixed(1)} oz`;
+      if (unit === "oz") return `${(g * LB_PER_G).toFixed(2)} lb · ${Math.round(g).toLocaleString()} g`;
+      return `${(g * LB_PER_G).toFixed(2)} lb · ${(g * OZ_PER_G).toFixed(1)} oz`;
+    }
+    function toast(msg) {
+      $("toast").textContent = msg;
+      setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 2800);
+    }
+
+    function refreshTripDropdown(sel) {
+      const trips = getSavedTrips();
+      const names = Object.keys(trips).sort();
+      $("savedTrips").innerHTML = `<option value="">Load saved trip&hellip;</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      if (sel && Object.hasOwn(trips, sel)) $("savedTrips").value = sel;
+    }
+
+    function syncSwapPickers() {
+      const byId = Object.fromEntries(allItems().map(i => [i.id, i]));
+      document.querySelectorAll(".swap-select").forEach(sel => {
+        const ids = SWAP_GROUPS[sel.dataset.group] || [];
+        sel.innerHTML = `<option value="">&mdash; None &mdash;</option>` + ids.map(id => {
+          const it = byId[id];
+          if (!it) return "";
+          const short = it.item.replace(/ - .*$/, "").slice(0, 34);
+          return `<option value="${esc(id)}">${esc(short)} (${esc(fmtWt(it.g * it.qty))})</option>`;
+        }).join("");
+        sel.value = ids.find(id => checked[id]) || "";
+      });
+    }
+
+    function syncSliderLabels() {
+      $("lblDays").textContent = $("slDays").value;
+      $("lblNights").textContent = $("slNights").value;
+      $("lblWater").textContent = `${Number($("slWater").value).toFixed(1)} L`;
+    }
+
+    function applySliders() {
+      const days = Number($("slDays").value);
+      const nights = Number($("slNights").value);
+      const water = Number($("slWater").value);
+      const mult = $("chkWinterCal").checked ? 1.25 : 1;
+      if (water > 0) { checked.G_WATER = true; qtys.G_WATER = water; } else delete checked.G_WATER;
+      checked.G_DAYFOOD = true; qtys.G_DAYFOOD = Number((days * mult).toFixed(2));
+      if (nights > 0) {
+        checked.G_ONFOOD = true; qtys.G_ONFOOD = Number((nights * mult).toFixed(2));
+        if (activeSeasonHint === "winter") { checked.G_FUEL230 = true; delete checked.G_FUEL110; }
+        else { checked.G_FUEL110 = true; delete checked.G_FUEL230; }
+      } else {
+        delete checked.G_ONFOOD; delete checked.G_FUEL110; delete checked.G_FUEL230;
+      }
+      toast(`Applied ${days}d / ${nights}n / ${water} L${mult > 1 ? " (+25% winter)" : ""}`);
+      render();
+    }
+
+    function applyPreset(key) {
+      checked = Object.create(null); qtys = Object.create(null); inBag = Object.create(null); splits = Object.create(null);
+      if (key === "blank") {
+        activeSeasonHint = "custom";
+        $("tripName").value = "Custom NH Trip";
+        $("slDays").value = 1; $("slNights").value = 0; $("slWater").value = 2; $("chkWinterCal").checked = false;
+        syncSliderLabels(); render(); return;
+      }
+      if (!Object.hasOwn(PRESETS, key)) return;
+      const p = PRESETS[key];
+      activeSeasonHint = p.season;
+      $("tripName").value = p.name;
+      $("slDays").value = p.days; $("slNights").value = p.nights; $("slWater").value = p.water; $("chkWinterCal").checked = p.winterCal;
+      for (const id of p.ids) checked[id] = true;
+      qtys.G_WATER = p.water;
+      qtys.G_DAYFOOD = p.winterCal ? Number((p.days * 1.25).toFixed(2)) : p.days;
+      if (p.nights > 0) qtys.G_ONFOOD = p.winterCal ? Number((p.nights * 1.25).toFixed(2)) : p.nights;
+      syncSliderLabels();
+      toast(`Loaded ${p.name}`);
+      render();
+    }
+
+    function renderAlerts() {
+      const alerts = [];
+      const isW = activeSeasonHint === "winter" || $("tripName").value.toLowerCase().includes("winter");
+      const has = id => Boolean(checked[id]);
+      const cnt = grp => SWAP_GROUPS[grp].filter(has).length;
+
+      if (cnt("pack") > 1) alerts.push({ type: "warn", text: "Multiple backpacks checked — use Quick Kit Picker to choose one." });
+      if (cnt("shelter") > 1) alerts.push({ type: "warn", text: "Multiple shelters checked — use Quick Kit Picker to avoid double-packing." });
+      if (cnt("bag") > 1) alerts.push({ type: "warn", text: "Multiple sleeping bags checked — verify you meant to carry more than one." });
+      if (cnt("filter") > 1) alerts.push({ type: "warn", text: "Multiple water filters checked — GRAYL and Sawyer are usually one or the other." });
+      if (cnt("footwear") > 1) alerts.push({ type: "warn", text: "Multiple pairs of shoes/boots checked." });
+      if (has("R13") && !has("R11")) alerts.push({ type: "tip", text: "Bag swap tip: Therm-a-Rest Parsec 0°F Long (1,194 g) is 916 g (2.02 lb) lighter and warmer than Wasatch 20°F Long (2,110 g)." });
+      if (isW && has("R49")) alerts.push({ type: "err", text: "Winter warning: Sawyer Squeeze can freeze and fail below 32°F — carry wide-mouth bottles (Nalgene R54) instead." });
+      if (isW && !has("R24")) alerts.push({ type: "err", text: "Winter safety: Rab Infinity GTX down parka (R24) is unchecked — essential stop layer above treeline in NH." });
+      if (isW && !has("R56") && !has("R33")) alerts.push({ type: "warn", text: "Winter traction: Neither Distance Spikes (R56) nor MSR Snowshoes (R33) are checked." });
+      if (!isW && has("R17") && !has("R26")) alerts.push({ type: "tip", text: "Rain shell tip: Marmot PreCip Eco (R26) is unchecked — NH ridge weather shifts fast." });
+      if (has("R56")) alerts.push({ type: "tip", text: "Distance Spikes (R56): Black Diamond sizing puts Men's 10 trail runners & boots in Size L (weigh pair to confirm 200–230 g)." });
+
+      if (!alerts.length) { $("alertsBox").classList.add("hidden"); return; }
+      $("alertsBox").classList.remove("hidden");
+      $("alertsBox").innerHTML = alerts.map(a => {
+        const cls = a.type === "err" ? "alert-err" : a.type === "warn" ? "alert-warn" : "alert-tip";
+        const color = a.type === "err" ? "var(--error)" : a.type === "warn" ? "var(--warning)" : "var(--primary)";
+        const sym = a.type === "err" ? "!" : a.type === "warn" ? "▲" : "i";
+        return `<div class="alert ${cls}"><strong style="color:${color};flex-shrink:0">${sym}</strong><span>${esc(a.text)}</span></div>`;
+      }).join("");
+    }
+
+    function updateDashboard(items) {
+      let day = 0, on = 0, cons = 0, worn = 0, p1 = 0, p2 = 0, p3 = 0, count = 0, bagCount = 0, revCnt = 0, big3 = 0;
+      const catSums = Object.create(null);
+      const bucket = it => {
+        if (["Backpacks", "Tents & Shelters", "Sleep System"].includes(it.cat)) return "Big 3";
+        if (["Clothing", "Base Layers", "Insulation & Midlayers", "Outerwear", "Pants", "Accessories", "Footwear"].includes(it.cat)) return "Clothing";
+        if (it.cat === "Water & Food") return it.id === "G_WATER" ? "Water" : "Food";
+        if (["Water Filtration", "Water Bottles"].includes(it.cat)) return "Hydration";
+        if (["Cook Kit", "Cooking", "Cooking Equipment"].includes(it.cat)) return "Cook/Fuel";
+        if (["Traction", "Winter Equipment"].includes(it.cat)) return "Traction";
+        if (["Pack & Nav", "Navigation & Safety", "Electronics & Lighting", "Tools"].includes(it.cat)) return "Nav/Safety";
+        return "Other";
+      };
+      for (const it of items) {
+        if (!isPacked(it)) continue;
+        count++;
+        if (inBag[it.id]) bagCount++;
+        if (it.flag && it.flag.startsWith("REVIEW")) revCnt++;
+        const tot = effTotal(it);
+        if (it.role === "Carried-Day") day += tot;
+        else if (it.role === "Carried-ON") on += tot;
+        else if (it.role === "Consumable") cons += tot;
+        else if (it.role === "Worn") worn += tot;
+        if (it.role !== "Worn") {
+          if (it.pri === "P1") p1 += tot;
+          else if (it.pri === "P2") p2 += tot;
+          else p3 += tot;
+          const b = bucket(it);
+          catSums[b] = (catSums[b] || 0) + tot;
+          if (b === "Big 3") big3 += tot;
+        }
+      }
+      const base = day + on, shoulders = base + cons, skinOut = shoulders + worn;
+      $("kpiShoulders").textContent = fmtWt(shoulders);
+      $("kpiShouldersSub").textContent = fmtSub(shoulders);
+      $("kpiSkinOut").textContent = fmtWt(skinOut);
+      $("kpiSkinOutSub").textContent = fmtSub(skinOut);
+      $("kpiBase").textContent = fmtWt(base);
+      $("kpiBaseSub").textContent = `Day ${fmtWt(day)} · ON ${fmtWt(on)}`;
+      $("kpiBig3").textContent = fmtWt(big3);
+      $("kpiBig3Sub").textContent = `${base > 0 ? Math.round(big3 / base * 100) : 0}% of base`;
+      $("kpiCons").textContent = fmtWt(cons);
+      $("kpiWorn").textContent = fmtWt(worn);
+      $("kpiPrepProgress").textContent = prepMode ? `${bagCount}/${count} in bag` : `${count} checked`;
+      $("kpiCount").textContent = `${count} checked`;
+      $("kpiReviewCount").textContent = `${revCnt} REVIEW checked`;
+
+      const pTot = p1 + p2 + p3 || 1;
+      $("barP1").style.width = `${(p1 / pTot * 100).toFixed(1)}%`;
+      $("barP2").style.width = `${(p2 / pTot * 100).toFixed(1)}%`;
+      $("barP3").style.width = `${(p3 / pTot * 100).toFixed(1)}%`;
+      $("lblP1").textContent = fmtWt(p1); $("lblP2").textContent = fmtWt(p2); $("lblP3").textContent = fmtWt(p3);
+      $("lblInBagWrap").classList.toggle("hidden", !prepMode);
+      $("lblInBag").textContent = `${bagCount}/${count}`;
+
+      const colors = { "Big 3": "var(--c1)", Clothing: "var(--c2)", Food: "var(--c3)", Water: "var(--c4)", Traction: "var(--c5)", Hydration: "var(--c6)", "Nav/Safety": "var(--primary)", "Cook/Fuel": "var(--warning)", Other: "var(--muted)" };
+      const entries = Object.entries(catSums).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const denom = shoulders || 1;
+      $("catBar").innerHTML = entries.map(([k, v]) => `<div class="bar-seg" title="${esc(k)}: ${esc(fmtWt(v))}" style="background:${colors[k] || "var(--primary)"};width:${(v / denom * 100).toFixed(1)}%"></div>`).join("");
+      $("catLegend").innerHTML = entries.length
+        ? entries.map(([k, v]) => `<span><span class="dot" style="background:${colors[k] || "var(--primary)"}"></span>${esc(k)}: <strong>${esc(fmtWt(v))}</strong></span>`).join("")
+        : `<span>Check items or pick a preset to see your category breakdown.</span>`;
+      renderAlerts();
+    }
+
+    function priBadge(p) {
+      if (p === "P1") return `<span class="badge b-p1">P1</span>`;
+      if (p === "P2") return `<span class="badge b-p2">P2</span>`;
+      return `<span class="badge b-p3">${esc(p)}</span>`;
+    }
+    function flagBadge(f) {
+      if (!f || f === "Gap") return "";
+      if (f.startsWith("REVIEW")) return `<span class="badge b-rev">REVIEW</span>`;
+      if (f.includes("Scale")) return `<span class="badge b-ok">WEIGHED</span>`;
+      return "";
+    }
+
+    function render() {
+      const items = allItems();
+      syncSwapPickers();
+      updateDashboard(items);
+
+      document.querySelectorAll("[data-unit]").forEach(b => b.classList.toggle("active", b.dataset.unit === unit));
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === viewMode));
+      $("btnPrepMode").textContent = prepMode ? "Prep: On" : "Prep: Off";
+      $("btnPrepMode").classList.toggle("btn-success-on", prepMode);
+      $("btnEditMode").textContent = editMode ? "Done Editing" : "Edit Weights";
+      $("btnEditMode").classList.toggle("btn-warn-on", editMode);
+
+      const q = $("searchInput").value.trim().toLowerCase();
+      const fr = $("filterRole").value;
+      const fp = $("filterPri").value;
+
+      const groups = new Map();
+      for (const it of items) {
+        const pack = isPacked(it);
+        if (viewMode === "checked" && !pack) continue;
+        if (viewMode === "unchecked" && pack) continue;
+        if (viewMode === "review" && !(it.flag && it.flag.startsWith("REVIEW"))) continue;
+        if (fr !== "ALL" && it.role !== fr) continue;
+        if (fp !== "ALL" && it.pri !== fp) continue;
+        if (q && !(it.item + " " + it.cat + " " + it.note + " " + it.ref + " " + (it.flag || "")).toLowerCase().includes(q)) continue;
+        if (!groups.has(it.cat)) groups.set(it.cat, []);
+        groups.get(it.cat).push(it);
+      }
+
+      if (groups.size === 0) {
+        $("groupsContainer").innerHTML = `<div class="card c" style="padding:28px;color:var(--muted)">No items match the current filter.</div>`;
+        return;
+      }
+
+      $("groupsContainer").innerHTML = [...groups.entries()].map(([cat, list]) => {
+        const pCnt = list.filter(isPacked).length;
+        const cTot = list.reduce((s, it) => s + effTotal(it), 0);
+        const isOpen = !collapsed[cat] || viewMode === "checked" || q.length > 0;
+        const rowsHtml = list.map(it => {
+          const pack = isPacked(it), qty = getQty(it), tot = effTotal(it), bag = Boolean(inBag[it.id]), spl = isSplit(it);
+          return `<tr class="${pack ? "packed" : "unpacked"}">
+            <td><input type="checkbox" data-id="${esc(it.id)}" ${pack ? "checked" : ""} aria-label="Pack ${esc(it.item)}" class="cb pack-cb" /></td>
+            ${prepMode ? `<td class="c">${pack ? `<input type="checkbox" data-bag="${esc(it.id)}" ${bag ? "checked" : ""} aria-label="In bag ${esc(it.item)}" class="cb cb-bag bag-cb" />` : `&mdash;`}</td>` : ""}
+            <td>${priBadge(it.pri)}</td>
+            <td style="min-width:200px">
+              <div class="item-name${it.ref === "Gap" ? " gap" : ""}${bag && prepMode ? " bagged" : ""}">${esc(it.item)}${flagBadge(it.flag)}</div>
+              ${it.note ? `<div class="item-note" title="${esc(it.note)}">${esc(it.note)}</div>` : ""}
+            </td>
+            <td class="r tabular" style="white-space:nowrap">
+              ${editMode
+                ? `<input type="number" step="0.1" min="0" data-edit="${esc(it.id)}" value="${it.g}" class="wt-edit tabular" style="width:74px;text-align:right;padding:3px 6px" />`
+                : `<span style="color:var(--muted)">${it.g.toFixed(it.g % 1 ? 1 : 0)} g</span>`}
+            </td>
+            <td class="c" style="white-space:nowrap">
+              <button data-q="-1" data-id="${esc(it.id)}" type="button" class="qty-btn no-print">&minus;</button>
+              <span class="tabular" style="display:inline-block;width:28px;text-align:center;font-weight:550">${qty}</span>
+              <button data-q="1" data-id="${esc(it.id)}" type="button" class="qty-btn no-print">+</button>
+            </td>
+            <td class="c no-print"><button data-split="${esc(it.id)}" type="button" class="btn btn-sm split-btn${spl ? " btn-active" : ""}" title="Split weight ÷2 with hiking partner">&divide;2</button></td>
+            <td class="r tabular" style="font-weight:600;white-space:nowrap">${pack ? esc(fmtWt(tot)) : "&mdash;"}</td>
+            <td style="font-size:12px;color:var(--muted);white-space:nowrap">${esc(it.role)}</td>
+            <td class="mono" style="font-size:11.5px;color:var(--muted);white-space:nowrap">${esc(it.ref)}</td>
+          </tr>`;
+        }).join("");
+
+        return `<div class="group-card">
+          <button type="button" data-cat="${esc(cat)}" class="group-hdr">
+            <span style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span style="font-size:12px;color:var(--muted);width:12px">${isOpen ? "▾" : "▸"}</span>
+              <span class="group-title">${esc(cat)}</span>
+              <span class="tabular" style="font-size:12px;color:var(--muted)">${pCnt}/${list.length} packed</span>
+            </span>
+            <span class="tabular" style="font-size:12px;font-weight:650;color:${cTot > 0 ? "var(--primary)" : "var(--muted)"}">${cTot > 0 ? esc(fmtWt(cTot)) : "&mdash;"}</span>
+          </button>
+          ${isOpen ? `<div class="table-wrap"><table>
+            <thead><tr>
+              <th>Pack</th>${prepMode ? `<th class="c">Bag</th>` : ""}<th>Pri</th><th>Item</th>
+              <th class="r">Unit</th><th class="c">Qty</th><th class="c no-print">Split</th>
+              <th class="r">Packed</th><th>Role</th><th>Ref</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table></div>` : ""}
+        </div>`;
+      }).join("");
+
+      document.querySelectorAll(".group-hdr").forEach(b => b.addEventListener("click", () => {
+        const c = b.dataset.cat; collapsed[c] = !collapsed[c]; render();
+      }));
+      document.querySelectorAll(".pack-cb").forEach(cb => cb.addEventListener("change", e => {
+        const id = e.target.dataset.id;
+        if (e.target.checked) checked[id] = true; else { delete checked[id]; delete inBag[id]; }
+        render();
+      }));
+      document.querySelectorAll(".bag-cb").forEach(cb => cb.addEventListener("change", e => {
+        if (e.target.checked) inBag[e.target.dataset.bag] = true; else delete inBag[e.target.dataset.bag];
+        render();
+      }));
+      document.querySelectorAll(".qty-btn").forEach(btn => btn.addEventListener("click", e => {
+        const id = e.currentTarget.dataset.id;
+        const it = allItems().find(x => x.id === id);
+        if (!it) return;
+        const step = id === "G_WATER" ? 0.5 : 1;
+        qtys[id] = Math.max(step, Number((getQty(it) + Number(e.currentTarget.dataset.q) * step).toFixed(2)));
+        render();
+      }));
+      document.querySelectorAll(".split-btn").forEach(btn => btn.addEventListener("click", e => {
+        const id = e.currentTarget.dataset.split;
+        if (splits[id]) delete splits[id]; else splits[id] = true;
+        render();
+      }));
+      document.querySelectorAll(".wt-edit").forEach(inp => inp.addEventListener("change", e => {
+        const id = e.target.dataset.edit, val = parseFloat(e.target.value);
+        if (BANNED_KEYS.has(id) || !Number.isFinite(val) || val < 0) return;
+        overrides[id] = { g: val, flag: "OK — Scale Verified" };
+        saveOverrides(); toast(`Saved ${val} g (Scale Verified)`); render();
+      }));
+    }
+
+    $("btn-theme").addEventListener("click", () => {
+      themePref = themePref === "auto" ? "dark" : themePref === "dark" ? "light" : "auto";
+      try { localStorage.setItem(THEME_KEY, themePref); } catch {}
+      applyTheme();
+    });
+    document.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { unit = b.dataset.unit; render(); }));
+    document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { viewMode = b.dataset.view; render(); }));
+    document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll(".swap-select").forEach(sel => sel.addEventListener("change", e => {
+      const ids = SWAP_GROUPS[e.target.dataset.group] || [];
+      for (const id of ids) delete checked[id];
+      if (e.target.value) checked[e.target.value] = true;
+      render();
+    }));
+    ["slDays", "slNights", "slWater"].forEach(id => $(id).addEventListener("input", syncSliderLabels));
+    $("btnApplyScale").addEventListener("click", applySliders);
+    $("btnPrepMode").addEventListener("click", () => { prepMode = !prepMode; render(); });
+    $("btnEditMode").addEventListener("click", () => { editMode = !editMode; render(); });
+    $("btnExpandAll").addEventListener("click", () => { collapsed = Object.create(null); render(); });
+    $("btnCollapseAll").addEventListener("click", () => { allItems().forEach(i => { collapsed[i.cat] = true; }); render(); });
+    ["searchInput", "filterRole", "filterPri"].forEach(id => { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+
+    $("btnSaveTrip").addEventListener("click", () => {
+      const name = $("tripName").value.trim() || "Untitled Trip";
+      if (BANNED_KEYS.has(name)) return;
+      const trips = getSavedTrips();
+      trips[name] = { checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, season: activeSeasonHint, days: $("slDays").value, nights: $("slNights").value, water: $("slWater").value, winterCal: $("chkWinterCal").checked, savedAt: new Date().toISOString() };
+      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); } catch {}
+      refreshTripDropdown(name); toast(`Saved "${name}"`);
+    });
+    $("savedTrips").addEventListener("change", e => {
+      const name = e.target.value; if (!name) return;
+      const trips = getSavedTrips();
+      if (!Object.hasOwn(trips, name)) return;
+      const t = trips[name];
+      $("tripName").value = name;
+      checked = copySafeMap(t.checked); qtys = copySafeMap(t.qtys); inBag = copySafeMap(t.inBag); splits = copySafeMap(t.splits);
+      customItems = sanitizeCustomItems(t.customItems);
+      activeSeasonHint = typeof t.season === "string" ? t.season : "custom";
+      $("slDays").value = Number(t.days) || 1; $("slNights").value = Number(t.nights) || 0;
+      $("slWater").value = Number(t.water ?? 2); $("chkWinterCal").checked = Boolean(t.winterCal);
+      syncSliderLabels(); toast(`Loaded "${name}"`); render();
+    });
+    $("btnDeleteTrip").addEventListener("click", () => {
+      const name = $("savedTrips").value; if (!name) return;
+      const trips = getSavedTrips();
+      if (Object.hasOwn(trips, name)) delete trips[name];
+      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); } catch {}
+      refreshTripDropdown(""); toast(`Deleted "${name}"`);
+    });
+    $("btnClearOverrides").addEventListener("click", () => {
+      overrides = Object.create(null); saveOverrides(); toast("Reset edited weights"); render();
+    });
+    $("btnToggleAdd").addEventListener("click", () => $("addPanel").classList.toggle("hidden"));
+    $("btnAddCustom").addEventListener("click", () => {
+      const item = $("customName").value.trim().slice(0, 120);
+      const g = parseFloat($("customG").value);
+      if (!item || !Number.isFinite(g) || g < 0) return;
+      const id = "C" + Date.now();
+      customItems.push({ id, cat: "Custom", item, pri: $("customPri").value, g, qty: 1, role: $("customRole").value, ref: "Custom", flag: "OK — Scale Verified", note: "Added manually" });
+      checked[id] = true;
+      $("customName").value = ""; $("customG").value = "";
+      $("addPanel").classList.add("hidden");
+      toast(`Added & checked "${item}"`); render();
+    });
+
+    $("btnExportCsv").addEventListener("click", () => {
+      const q = v => {
+        let s = String(v ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const lines = [["Packed", "InBag", "Priority", "Category", "Item", "Unit(g)", "Qty", "Split", "Packed(g)", "Packed(oz)", "Role", "Ref", "Flag"].map(q).join(",")];
+      for (const it of allItems()) {
+        if (!isPacked(it)) continue;
+        const tot = effTotal(it);
+        lines.push(["TRUE", inBag[it.id] ? "TRUE" : "FALSE", it.pri, it.cat, it.item, it.g, getQty(it), isSplit(it) ? "/2" : "1", tot.toFixed(1), (tot * OZ_PER_G).toFixed(1), it.role, it.ref, it.flag].map(q).join(","));
+      }
+      const slug = ($("tripName").value.trim() || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `hike_aid_${slug}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $("btnExportJson").addEventListener("click", () => {
+      const payload = { app: "hike-aid-gear", version: 6, tripName: $("tripName").value.trim(), checked: { ...checked }, qtys: { ...qtys }, inBag: { ...inBag }, splits: { ...splits }, customItems, overrides: { ...overrides }, savedTrips: { ...getSavedTrips() } };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = "hike_aid_gear_backup.json"; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $("inputImportJson").addEventListener("change", e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          if (!p || typeof p !== "object") throw new Error("bad");
+          if (p.savedTrips && typeof p.savedTrips === "object") {
+            const merged = getSavedTrips();
+            for (const k of Object.keys(p.savedTrips)) {
+              if (!BANNED_KEYS.has(k) && p.savedTrips[k] && typeof p.savedTrips[k] === "object") merged[k] = p.savedTrips[k];
+            }
+            localStorage.setItem(LS_TRIPS, JSON.stringify(merged));
+          }
+          if (p.overrides && typeof p.overrides === "object") {
+            for (const k of Object.keys(p.overrides)) {
+              if (!BANNED_KEYS.has(k) && p.overrides[k] && Number.isFinite(Number(p.overrides[k].g))) {
+                overrides[k] = { g: Math.max(0, Number(p.overrides[k].g)), flag: "OK — Scale Verified" };
+              }
+            }
+            saveOverrides();
+          }
+          if (typeof p.tripName === "string") $("tripName").value = p.tripName.slice(0, 120);
+          checked = copySafeMap(p.checked); qtys = copySafeMap(p.qtys); inBag = copySafeMap(p.inBag); splits = copySafeMap(p.splits);
+          customItems = sanitizeCustomItems(p.customItems);
+          refreshTripDropdown($("tripName").value); toast("Imported backup"); render();
+        } catch { toast("Invalid JSON file"); }
+      };
+      r.readAsText(file);
+    });
+    $("btnPrint").addEventListener("click", () => window.print());
+
+    // Service worker registration (offline PWA support)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Optional URL preset handoff from index.html (e.g. ./gear.html?preset=winter_day)
+    refreshTripDropdown("");
+    const urlPreset = new URLSearchParams(window.location.search).get("preset");
+    if (urlPreset && Object.hasOwn(PRESETS, urlPreset)) {
+      applyPreset(urlPreset);
+    } else {
+      syncSliderLabels();
+      render();
+    }
+  </script>
+</body>
+</html>
