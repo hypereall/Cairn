@@ -11,7 +11,6 @@ An installable, offline-capable hiking weather guide tailored for the **Belknap 
 - **White Mountains (11):** Mount Washington, Mount Adams, Mount Jefferson, Mount Lafayette, Mount Moosilauke, Mount Pierce, Mount Chocorua, Mount Willard, Flat Mountain Pond, Slippery Brook, Sandwich Mountain (Drakes Brook)
 
 ## Features
-- **Grey, Blue & Cyan Mountain Sunrise Theme:** Light (*Alpine Dawn*) and Dark (*Pre-Dawn Ridge*) modes with an Auto/Light/Dark toggle.
 - **Live Parallel NWS Refresh + Daily GitHub Action Snapshot:** Fetches all unique NWS grid cells directly in parallel batches with automatic retry and partial-failure fallback, caching in `localStorage` and auto-refreshing when older than 30 minutes. A scheduled daily GitHub Action ([`update-forecasts.yml`](./.github/workflows/update-forecasts.yml)) runs [`scripts/update_forecasts.py`](./scripts/update_forecasts.py) at `11:00 UTC` to keep the baseline [`data/peaks.json`](./data/peaks.json) & [`data/peaks.js`](./data/peaks.js) snapshots fresh.
 - **Summit Lapse-Rate, Freezing Level & Fog Risk:** Toggle between raw NWS grid elevation and summit-adjusted estimates (~3.5°F drop per 1,000 ft + ridge wind factor) with `GO` / `CAUTION` / `AVOID` scoring, **freezing level (`32°F`) elevation**, and **summit cloud-ceiling / fog risk**.
 - **Wind-vs-Aspect Exposure Indicator:** Compares live NWS wind direction against each peak's exposed ridge bearing (`Head-On`, `Crosswind`, `Leeward / Sheltered`, or `360° Exposed`).
