@@ -451,6 +451,7 @@
     let editMode = false;
     let viewMode = "all";
     let activeSeasonHint = "custom";
+    let activePresetKey = "";
     let weatherCtx = null;
 
     function parseWeatherCtx(searchStr) {
@@ -596,7 +597,12 @@
         const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.body.classList.add(prefersDark ? "theme-dark" : "theme-light");
       }
-      $("btn-theme").textContent = themePref === "dark" ? "Dark" : themePref === "light" ? "Light" : "Auto";
+      const isDark = document.body.classList.contains("theme-dark");
+      const metaTc = document.querySelector('meta[name="theme-color"]');
+      if (metaTc) metaTc.setAttribute("content", isDark ? "#0d141c" : "#0e6b8a");
+      const tLbl = themePref === "dark" ? "Dark" : themePref === "light" ? "Light" : "Auto";
+      $("btn-theme").textContent = tLbl;
+      $("btn-theme").setAttribute("aria-label", `Theme: ${tLbl} (click to cycle)`);
     }
     applyTheme();
     function loadA11y() {
@@ -744,6 +750,7 @@
       checked = Object.create(null); qtys = Object.create(null); inBag = Object.create(null); splits = Object.create(null);
       $("savedTrips").value = "";
       if (key === "blank") {
+        activePresetKey = "";
         activeSeasonHint = "custom";
         $("tripName").value = "Custom NH Trip";
         $("slDays").value = 1; $("slNights").value = 0; $("slWater").value = 2; $("chkWinterCal").checked = false;
@@ -751,6 +758,7 @@
       }
       if (!Object.hasOwn(PRESETS, key)) return;
       const p = PRESETS[key];
+      activePresetKey = key;
       activeSeasonHint = p.season;
       $("tripName").value = p.name;
       $("slDays").value = p.days; $("slNights").value = p.nights; $("slWater").value = p.water; $("chkWinterCal").checked = p.winterCal;
@@ -910,6 +918,11 @@
         b.classList.toggle("active", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        const on = b.dataset.preset === activePresetKey;
+        b.classList.toggle("btn-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       document.querySelectorAll("[data-view]").forEach(b => {
         const on = b.dataset.view === viewMode;
         b.classList.toggle("active", on);
@@ -1048,13 +1061,16 @@
       }
     }
 
-    const setA11yOpen = open => {
+    const setA11yOpen = (open, restoreFocus = false) => {
       $("a11y-panel").classList.toggle("hidden", !open);
       $("btn-a11y").setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open && restoreFocus) try { $("btn-a11y").focus(); } catch {}
     };
     $("btn-a11y").addEventListener("click", e => { e.stopPropagation(); setA11yOpen($("a11y-panel").classList.contains("hidden")); });
     document.addEventListener("click", e => { if (!$("a11y-panel").classList.contains("hidden") && !e.target.closest?.(".a11y-wrap")) setA11yOpen(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") setA11yOpen(false); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !$("a11y-panel").classList.contains("hidden")) { setA11yOpen(false, true); }
+    });
     document.querySelectorAll("[data-a11y-font]").forEach(b => b.addEventListener("click", () => { a11y.font = b.dataset.a11yFont; saveA11y(); applyA11y(); }));
     $("chk-a11y-hc").addEventListener("change", e => { a11y.highContrast = e.target.checked; saveA11y(); applyA11y(); });
     $("chk-a11y-rm").addEventListener("change", e => { a11y.reduceMotion = e.target.checked; saveA11y(); applyA11y(); });
@@ -1080,6 +1096,9 @@
     $("btnExpandAll").addEventListener("click", () => { collapsed = Object.create(null); render(); });
     $("btnCollapseAll").addEventListener("click", () => { allItems().forEach(i => { collapsed[i.cat] = true; }); render(); });
     ["searchInput", "filterRole", "filterPri"].forEach(id => { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+    $("searchInput").addEventListener("keydown", e => {
+      if (e.key === "Escape" && e.target.value) { e.target.value = ""; render(); }
+    });
 
     $("btnSaveTrip").addEventListener("click", () => {
       const name = $("tripName").value.trim() || "Untitled Trip";
@@ -1098,17 +1117,20 @@
       $("tripName").value = name;
       checked = copySafeMap(t.checked); qtys = copySafeNumMap(t.qtys, 0.1); inBag = copySafeMap(t.inBag); splits = copySafeMap(t.splits);
       customItems = sanitizeCustomItems(t.customItems);
+      activePresetKey = "";
       activeSeasonHint = typeof t.season === "string" ? t.season : "custom";
       $("slDays").value = Number(t.days) || 1; $("slNights").value = Number(t.nights) || 0;
       $("slWater").value = Number(t.water ?? 2); $("chkWinterCal").checked = Boolean(t.winterCal);
       syncSliderLabels(); toast(`Loaded "${name}"`); render();
     });
     $("btnDeleteTrip").addEventListener("click", () => {
-      const name = $("savedTrips").value; if (!name) return;
+      const name = $("savedTrips").value;
+      if (!name) { toast("Select a saved trip first"); return; }
+      if (!confirm(`Delete saved trip "${name}"?`)) return;
       const trips = getSavedTrips();
       if (Object.hasOwn(trips, name)) delete trips[name];
-      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); } catch {}
-      refreshTripDropdown(""); toast(`Deleted "${name}"`);
+      try { localStorage.setItem(LS_TRIPS, JSON.stringify(trips)); refreshTripDropdown(""); toast(`Deleted "${name}"`); }
+      catch { toast("Could not update saved trips"); }
     });
     $("btnClearOverrides").addEventListener("click", () => {
       if (!Object.keys(overrides).length) { toast("No edited weights to reset"); return; }
@@ -1132,6 +1154,7 @@
     });
 
     $("btnExportCsv").addEventListener("click", () => {
+      if (!allItems().some(isPacked)) { toast("Check at least one item before exporting CSV"); return; }
       const q = v => {
         let s = String(v ?? "");
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
