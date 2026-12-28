@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Hike-Aid — NH Peak Weather Guide",
-  "short_name": "Hike-Aid",
+  "name": "Cairn — NH Peak Weather Guide",
+  "short_name": "Cairn",
   "description": "Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH.",
   "start_url": "./",
   "scope": "./",
@@ -37,22 +37,22 @@
   ],
   "shortcuts": [
     {
-      "name": "Weather Guide",
-      "short_name": "Weather",
+      "name": "Cairn Weather",
+      "short_name": "Cairn",
       "description": "Open NH peak weather forecasts",
       "url": "./index.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Gear Builder",
-      "short_name": "Gear",
+      "name": "Cairn Kit",
+      "short_name": "Kit",
       "description": "Open offline gear & trip checklist builder",
       "url": "./gear.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Tenkara-Aid",
-      "short_name": "Tenkara",
+      "name": "Cairn Riffle",
+      "short_name": "Riffle",
       "description": "Open NH streams, USGS river flows, water temps & catch log",
       "url": "./fish.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]

@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 PEAKS_JSON = DATA_DIR / "peaks.json"
-USER_AGENT = "Hike-Aid/1.0 (https://github.com/hypereall/Hike-Aid)"
+USER_AGENT = "Cairn/1.0 (https://github.com/hypereall/Cairn)"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sync_data import sync_all  # noqa: E402
