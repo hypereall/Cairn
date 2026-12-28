@@ -63,6 +63,91 @@ def parse_grid_key(grid_str: str | None) -> tuple[str, int, int] | None:
     return m.group(1), int(m.group(2)), int(m.group(3))
 
 
+def parse_iso_duration(dur: str) -> dt.timedelta:
+    m = re.match(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$", str(dur or ""))
+    if not m:
+        return dt.timedelta(hours=1)
+    days = int(m.group(1) or 0)
+    hours = int(m.group(2) or 0)
+    mins = int(m.group(3) or 0)
+    secs = int(m.group(4) or 0)
+    td = dt.timedelta(days=days, hours=hours, minutes=mins, seconds=secs)
+    return td if td.total_seconds() > 0 else dt.timedelta(hours=1)
+
+
+def parse_valid_interval(valid_time: str) -> tuple[dt.datetime, dt.datetime] | None:
+    parts = str(valid_time or "").split("/")
+    if len(parts) != 2:
+        return None
+    try:
+        start = dt.datetime.fromisoformat(parts[0].replace("Z", "+00:00"))
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=dt.timezone.utc)
+        end = start + parse_iso_duration(parts[1])
+        return start, end
+    except ValueError:
+        return None
+
+
+def gust_to_mph(value: float, uom: str) -> float:
+    u = str(uom or "").lower()
+    if "m_s-1" in u:
+        return value * 2.236936
+    if "kt" in u or "kn" in u:
+        return value * 1.150779
+    return value * 0.621371  # default wmoUnit:km_h-1
+
+
+def snow_to_in(value: float, uom: str) -> float:
+    u = str(uom or "").lower()
+    if u.endswith(":m"):
+        return value * 39.370079
+    if u.endswith(":cm"):
+        return value / 2.54
+    return value / 25.4  # default wmoUnit:mm
+
+
+def elev_to_ft(value: float, uom: str) -> float:
+    u = str(uom or "").lower()
+    if "ft" in u:
+        return value
+    return value * 3.28084  # default wmoUnit:m
+
+
+def values_in_window(series: dict | None, win_start: dt.datetime, win_end: dt.datetime) -> list[float]:
+    if not isinstance(series, dict):
+        return []
+    out: list[float] = []
+    for entry in series.get("values") or []:
+        iv = parse_valid_interval(entry.get("validTime", ""))
+        if iv is None:
+            continue
+        s, e = iv
+        if e <= win_start or s >= win_end:
+            continue
+        val = entry.get("value")
+        if isinstance(val, (int, float)):
+            out.append(float(val))
+    return out
+
+
+def current_series_value(series: dict | None, now_dt: dt.datetime) -> float | None:
+    if not isinstance(series, dict):
+        return None
+    vals = series.get("values") or []
+    for entry in vals:
+        iv = parse_valid_interval(entry.get("validTime", ""))
+        if iv is not None and iv[0] <= now_dt < iv[1]:
+            v = entry.get("value")
+            return float(v) if isinstance(v, (int, float)) else None
+    for entry in vals:
+        iv = parse_valid_interval(entry.get("validTime", ""))
+        if iv is not None and iv[1] > now_dt:
+            v = entry.get("value")
+            return float(v) if isinstance(v, (int, float)) else None
+    return None
+
+
 def update_forecasts() -> int:
     payload = json.loads(PEAKS_JSON.read_text(encoding="utf-8"))
     peaks = payload.get("peaks", [])
@@ -81,7 +166,10 @@ def update_forecasts() -> int:
     alerts_map: dict[str, dict] = {}
     updated_grids = 0
     failed_grids = 0
-    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    now_dt = dt.datetime.now(dt.timezone.utc)
+    now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    win24 = now_dt + dt.timedelta(hours=24)
+    win48 = now_dt + dt.timedelta(hours=48)
 
     for key, group in groups.items():
         rep = group["rep"]
@@ -103,24 +191,18 @@ def update_forecasts() -> int:
             al = fetch_json(f"https://api.weather.gov/alerts/active?point={rep['lat']},{rep['lon']}")
 
             gp = gd.get("properties") or {}
-            gust_vals = [
-                v["value"]
-                for v in (gp.get("windGust", {}).get("values") or [])[:14]
-                if isinstance(v.get("value"), (int, float))
-            ]
-            gust24 = round(max(gust_vals) * 0.621371) if gust_vals else 0
+            gust_series = gp.get("windGust") or {}
+            gust_vals = values_in_window(gust_series, now_dt, win24)
+            gust24 = round(gust_to_mph(max(gust_vals), gust_series.get("uom", ""))) if gust_vals else 0
 
-            snow_vals = [
-                (v.get("value") or 0)
-                for v in (gp.get("snowfallAmount", {}).get("values") or [])[:10]
-                if isinstance(v.get("value"), (int, float)) or v.get("value") is None
-            ]
-            snow48 = round((sum(snow_vals) / 25.4), 1)
+            snow_series = gp.get("snowfallAmount") or {}
+            snow_vals = values_in_window(snow_series, now_dt, win48)
+            snow48 = round(snow_to_in(sum(snow_vals), snow_series.get("uom", "")), 1) if snow_vals else 0.0
 
-            sky_values = gp.get("skyCover", {}).get("values") or []
-            sky_raw = sky_values[0].get("value") if sky_values else None
-            elev_raw = (gp.get("elevation") or {}).get("value")
-            g_elev = round(elev_raw * 3.28084) if isinstance(elev_raw, (int, float)) else rep.get("gElev", 0)
+            sky_raw = current_series_value(gp.get("skyCover"), now_dt)
+            elev_obj = gp.get("elevation") or {}
+            elev_raw = elev_obj.get("value")
+            g_elev = round(elev_to_ft(elev_raw, elev_obj.get("unitCode", ""))) if isinstance(elev_raw, (int, float)) else rep.get("gElev", 0)
 
             features = al.get("features") or []
             for f in features:
@@ -157,6 +239,7 @@ def update_forecasts() -> int:
             hr_list = []
             for h in hr_periods[:24]:
                 ws = re.search(r"\d+", str(h.get("windSpeed") or "0"))
+                rh_val = (h.get("relativeHumidity") or {}).get("value")
                 hr_list.append([
                     h["startTime"][11:13],
                     h["temperature"],
@@ -164,7 +247,7 @@ def update_forecasts() -> int:
                     h.get("windDirection") or "",
                     (h.get("probabilityOfPrecipitation") or {}).get("value") or 0,
                     short_cond(h.get("shortForecast") or ""),
-                    (h.get("relativeHumidity") or {}).get("value") or 0,
+                    round(rh_val) if isinstance(rh_val, (int, float)) else None,
                 ])
 
             upd = (fc.get("properties") or {}).get("updateTime") or (fc.get("properties") or {}).get("updated") or now_iso
