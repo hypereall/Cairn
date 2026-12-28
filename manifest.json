@@ -49,6 +49,13 @@
       "description": "Open offline gear & trip checklist builder",
       "url": "./gear.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tenkara-Aid",
+      "short_name": "Tenkara",
+      "description": "Open NH streams, USGS river flows, water temps & catch log",
+      "url": "./fish.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

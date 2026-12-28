@@ -27,8 +27,11 @@ def write_js_wrapper(json_path: Path, js_path: Path, global_name: str) -> None:
 def sync_all() -> None:
     write_js_wrapper(DATA_DIR / "peaks.json", DATA_DIR / "peaks.js", "HIKE_AID_PEAKS")
     write_js_wrapper(DATA_DIR / "gear.json", DATA_DIR / "gear.js", "HIKE_AID_GEAR")
+    waters_json = DATA_DIR / "waters.json"
+    if waters_json.exists():
+        write_js_wrapper(waters_json, DATA_DIR / "waters.js", "HIKE_AID_WATERS")
 
 
 if __name__ == "__main__":
     sync_all()
-    print("Synced data/peaks.js and data/gear.js")
+    print("Synced data/peaks.js, data/gear.js, and data/waters.js")

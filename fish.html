@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenkara-Aid — NH Streams, Flows &amp; Catch Log</title>
+  <meta name="description" content="Offline-ready New Hampshire Tenkara fishing companion for the Belknap Range, Sandwich Range, and Saco Valley with live USGS river flows, NWS castability weather, hatch matcher, dam links, and private local catch log." />
+  <meta name="theme-color" content="#0e6b8a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tenkara-Aid — NH Streams, Flows &amp; Catch Log" />
+  <meta property="og:description" content="Live USGS streamflows, NWS Tenkara wind &amp; castability forecasts, NH hatch/kebari matcher, and private local catch journal for Laconia, Sandwich Range &amp; Saco Valley." />
+  <meta property="og:url" content="https://hypereall.github.io/Hike-Aid/fish.html" />
+  <meta property="og:image" content="https://hypereall.github.io/Hike-Aid/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov https://waterservices.usgs.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tenkara-Aid" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    /* Grey, slate-blue & cyan Mountain Sunrise palette (shared with index.html & gear.html) */
+    body.theme-light {
+      --background: #edf1f5; --card: #f8fbfd; --card-border: #d5dfe8; --border: #c5d1dc;
+      --foreground: #14202c; --muted-foreground: #4c6073; --placeholder: #708496;
+      --primary: #0e6b8a; --primary-foreground: #f8fcfe; --secondary: #e1e9f1;
+      --secondary-foreground: #182b3d; --accent: #d3e5f0; --link: #0b5d7a;
+      --success: #0b7285; --warning: #b85d19; --error: #b4233a;
+      --chart-1: #0e6b8a; --chart-2: #06b6d4; --chart-3: #e59029;
+      --sunrise-a: rgba(14, 107, 138, 0.14); --sunrise-b: rgba(6, 182, 212, 0.14); --sunrise-c: rgba(244, 162, 97, 0.16);
+    }
+    body.theme-dark {
+      --background: #0d141c; --card: #141e29; --card-border: #223242; --border: #293b4d;
+      --foreground: #e7f0f7; --muted-foreground: #92a8bc; --placeholder: #687f94;
+      --primary: #22b8cf; --primary-foreground: #06161f; --secondary: #1b2836;
+      --secondary-foreground: #d8e6f2; --accent: #213447; --link: #56cfe1;
+      --success: #22d3ee; --warning: #f4a261; --error: #f87171;
+      --chart-1: #38bdf8; --chart-2: #22d3ee; --chart-3: #f4a261;
+      --sunrise-a: rgba(34, 184, 207, 0.16); --sunrise-b: rgba(56, 189, 248, 0.12); --sunrise-c: rgba(244, 162, 97, 0.12);
+    }
+    body.high-contrast.theme-light {
+      --background: #ffffff; --card: #f8fafc; --border: #0f172a; --card-border: #0f172a;
+      --foreground: #000000; --muted-foreground: #1e293b; --placeholder: #334155;
+      --primary: #004e6b; --primary-foreground: #ffffff; --secondary: #e2e8f0;
+      --secondary-foreground: #000000; --accent: #cbd5e1; --link: #003e57;
+      --success: #065f46; --warning: #9a3412; --error: #991b1b;
+      --chart-1: #004e6b; --chart-2: #0e7490; --chart-3: #9a3412;
+    }
+    body.high-contrast.theme-dark {
+      --background: #000000; --card: #0a1017; --border: #e2e8f0; --card-border: #e2e8f0;
+      --foreground: #ffffff; --muted-foreground: #e2e8f0; --placeholder: #cbd5e1;
+      --primary: #38bdf8; --primary-foreground: #000000; --secondary: #1e293b;
+      --secondary-foreground: #ffffff; --accent: #334155; --link: #7dd3fc;
+      --success: #5eead4; --warning: #fdba74; --error: #fca5a5;
+      --chart-1: #7dd3fc; --chart-2: #5eead4; --chart-3: #fdba74;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    body.high-contrast :focus-visible { outline: 3px solid var(--primary) !important; outline-offset: 2px !important; }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .brand-mark { background: linear-gradient(155deg, #134e5e 0%, #0e6b8a 52%, #22b8cf 100%); color: #f0f9ff; }
+    .hero-river {
+      position: relative; overflow: hidden;
+      background-image:
+        radial-gradient(ellipse at 92% 12%, var(--sunrise-c) 0%, transparent 46%),
+        radial-gradient(ellipse at 68% -10%, var(--sunrise-b) 0%, transparent 56%),
+        radial-gradient(ellipse at 10% 110%, var(--sunrise-a) 0%, transparent 58%);
+      transition: background-color 0.3s ease;
+    }
+    .hero-river[data-mood="clear"] { --sunrise-c: rgba(244, 162, 97, 0.22); --sunrise-b: rgba(34, 184, 207, 0.18); }
+    .hero-river[data-mood="overcast"] { --sunrise-c: rgba(100, 116, 139, 0.18); --sunrise-b: rgba(71, 85, 105, 0.18); }
+    .hero-river[data-mood="rain"] { --sunrise-c: rgba(14, 116, 144, 0.24); --sunrise-b: rgba(56, 189, 248, 0.16); }
+    .hero-river[data-mood="snow"] { --sunrise-c: rgba(224, 242, 254, 0.22); --sunrise-b: rgba(186, 230, 253, 0.18); }
+    .hero-river[data-mood="wind"] { --sunrise-c: rgba(244, 162, 97, 0.24); --sunrise-a: rgba(14, 107, 138, 0.2); }
+    .hero-svg { position: absolute; right: 0; bottom: 0; height: 100%; width: 58%; max-width: 560px; pointer-events: none; opacity: 0.34; }
+    body.theme-light .hero-svg { opacity: 0.26; }
+    .status-go { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
+    .status-caution { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 42%, transparent); background: color-mix(in srgb, var(--warning) 13%, transparent); }
+    .status-avoid { color: var(--error); border-color: color-mix(in srgb, var(--error) 42%, transparent); background: color-mix(in srgb, var(--error) 12%, transparent); }
+    .status-base { color: var(--muted-foreground); border-color: var(--border); background: color-mix(in srgb, var(--muted-foreground) 10%, transparent); }
+    .water-active { border-color: var(--primary) !important; background: color-mix(in srgb, var(--primary) 9%, var(--card)) !important; }
+    .a11y-wrap { position: relative; display: inline-flex; }
+    .a11y-pop { position: absolute; left: 0; top: calc(100% + 6px); z-index: 50; width: 250px; max-width: calc(100vw - 24px); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.3); }
+    @media (min-width: 640px) { .a11y-pop { left: auto; right: 0; } }
+    @media (min-width: 1024px) { .sticky-list { max-height: calc(100vh - 150px); overflow-y: auto; } }
+    .hidden { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .hero-svg { display: none !important; }
+    }
+  </style>
+</head>
+<body class="theme-dark bg-[var(--background)] text-[var(--foreground)] min-h-screen antialiased">
+  <div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5">
+    <!-- Hero Header with River & Pine Vector Art + Weather Mood Tint -->
+    <header id="hero-header" class="hero-river rounded-2xl bg-[var(--card)] border border-[var(--border)] px-4 sm:px-5 py-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-mood="clear">
+      <svg class="hero-svg" viewBox="0 0 560 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="tr-water" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0"/>
+            <stop offset="55%" stop-color="#22b8cf" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <!-- Distant soft NH ridge -->
+        <path d="M120 120 L215 62 L292 92 L385 38 L470 78 L560 44 L560 120 Z" fill="var(--primary)" fill-opacity="0.22"/>
+        <!-- Pine silhouettes -->
+        <path d="M312 104 l8 -26 l8 26 z M330 106 l10 -34 l10 34 z M486 98 l7 -22 l7 22 z M505 102 l9 -30 l9 30 z M526 105 l10 -26 l10 26 z" fill="var(--primary)" fill-opacity="0.34"/>
+        <!-- Flowing river & riffle ripples -->
+        <path d="M90 112 Q220 82 325 102 T560 94" fill="none" stroke="url(#tr-water)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M190 118 Q310 96 420 112 T560 106" fill="none" stroke="#67e8f9" stroke-width="2" stroke-opacity="0.5" stroke-dasharray="18 10" stroke-linecap="round"/>
+        <!-- Subtle cast arc & rising trout ring -->
+        <path d="M235 42 Q305 10 398 78" fill="none" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 5" stroke-opacity="0.65"/>
+        <ellipse cx="404" cy="96" rx="18" ry="4" fill="none" stroke="#67e8f9" stroke-width="1.4" stroke-opacity="0.65"/>
+        <ellipse cx="404" cy="96" rx="8" ry="2" fill="none" stroke="#67e8f9" stroke-width="1.2" stroke-opacity="0.85"/>
+      </svg>
+
+      <div class="relative z-10 flex items-center gap-3 min-w-0">
+        <div class="brand-mark w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17c2.5-2 5-2 7.5 0s5 2 7.5 0 2.5-1.5 3-1" stroke="#a5f3fc"/>
+            <path d="M4 12c4-5 10-7 16-6" stroke="#fde68a"/>
+            <path d="M19 6l-2 5"/>
+            <circle cx="16.5" cy="12" r="1.2" fill="#fde68a" stroke="none"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-tight">Tenkara-Aid &middot; NH Waters</h1>
+          <p id="hero-sub" class="text-xs text-[var(--muted-foreground)] truncate">Belknap / Laconia, Sandwich Range &amp; Saco Valley &middot; 36 waters &middot; Live USGS + NWS</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 no-print flex flex-wrap items-center gap-1.5 text-xs">
+        <span id="data-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)]/80 text-[var(--muted-foreground)] tabular-nums">
+          <span id="data-dot" class="w-2 h-2 rounded-full bg-[var(--warning)]" aria-hidden="true"></span>
+          <span id="data-label">Snapshot</span>
+        </span>
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">&larr; Weather</a>
+        <a href="./gear.html?from=fish" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium whitespace-nowrap transition">Gear List</a>
+        <div class="a11y-wrap">
+          <button id="btn-a11y" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium transition" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility settings">Aa</button>
+          <div id="a11y-panel" class="a11y-pop hidden space-y-2.5 text-xs" role="dialog" aria-label="Accessibility settings">
+            <div class="font-semibold">Accessibility</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-a11y-font="normal" class="a11y-f px-2 py-1 rounded border border-[var(--border)] font-medium">Normal</button>
+              <button type="button" data-a11y-font="large" class="a11y-f px-2 py-1 rounded border border-[var(--border)] font-medium">Large</button>
+              <button type="button" data-a11y-font="xlarge" class="a11y-f px-2 py-1 rounded border border-[var(--border)] font-medium">XL</button>
+            </div>
+            <label class="flex items-center justify-between cursor-pointer"><span>High Contrast</span><input id="chk-hc" type="checkbox" class="accent-[var(--primary)]" /></label>
+            <label class="flex items-center justify-between cursor-pointer"><span>Reduce Motion</span><input id="chk-rm" type="checkbox" class="accent-[var(--primary)]" /></label>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Synced across Hike-Aid pages</div>
+          </div>
+        </div>
+        <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium transition">Auto</button>
+        <button id="btn-refresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span id="refresh-label">Refresh Live</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="status-note" class="hidden rounded-xl border border-[var(--border)] bg-[var(--secondary)]/70 px-3.5 py-2 text-xs text-[var(--foreground)]"></div>
+
+    <!-- Top Quick Picks -->
+    <section id="top-picks" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></section>
+
+    <!-- Filters Bar -->
+    <section class="no-print flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-zone="all" class="zone-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">All Waters</button>
+        <button type="button" data-zone="belknap" class="zone-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Laconia / Belknap</button>
+        <button type="button" data-zone="sandwich" class="zone-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Sandwich / Kanc</button>
+        <button type="button" data-zone="saco" class="zone-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Jackson / Saco</button>
+        <div class="flex-1 min-w-[160px]">
+          <input id="search-input" type="search" aria-label="Search rivers, brooks, ponds, or towns" placeholder="Search brook, river, town, species..." class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+        </div>
+        <select id="sort-select" aria-label="Sort waters" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)]">
+          <option value="score">Sort: Best Castability</option>
+          <option value="name">Sort: A–Z</option>
+          <option value="flow">Sort: Lowest Flow Risk</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button type="button" data-chip="prime" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Prime Flow</button>
+        <button type="button" data-chip="sheltered" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Sheltered (Windy Days)</button>
+        <button type="button" data-chip="wmnf" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">WMNF / Public</button>
+        <button type="button" data-chip="hike" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Hike-Aid Combo</button>
+        <button type="button" data-chip="pond" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Ponds</button>
+        <span id="backup-remind" class="hidden ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--warning)]/45 bg-[var(--warning)]/12 text-[var(--warning)] font-medium"></span>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Content -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+      <aside id="water-list-pane" class="lg:col-span-4 space-y-2">
+        <div id="water-list" class="sticky-list space-y-2 pr-0.5"></div>
+      </aside>
+      <article id="detail-pane" class="lg:col-span-8 space-y-3.5">
+        <div id="detail-content" class="space-y-3.5"></div>
+      </article>
+    </main>
+
+    <!-- Dams, Private GPX Pins & Backup Bar -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 text-xs">
+      <div class="lg:col-span-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Local Dams &amp; Tailwater Checks</h2>
+          <div class="flex flex-wrap gap-2">
+            <a id="lnk-des-dams" href="https://www.des.nh.gov/water/dams" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">NH DES Dam Bureau &rarr;</a>
+            <a id="lnk-stocking" href="https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">NH F&amp;G Stocking &rarr;</a>
+          </div>
+        </div>
+        <div id="dams-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="lg:col-span-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Private Catch Journal &amp; GPX Pins</h2>
+            <p class="text-[var(--muted-foreground)]">Stored only in this browser (never pushed to GitHub)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">Backup (.json)</button>
+          <button id="btn-import-json" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Restore (.json)</button>
+          <input id="file-import-json" type="file" accept=".json,application/json" class="sr-only" tabindex="-1" />
+          <button id="btn-export-csv" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Export CSV</button>
+          <button id="btn-import-gpx" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Import GPX Pins</button>
+          <input id="file-import-gpx" type="file" accept=".gpx,application/gpx+xml,text/xml" class="sr-only" tabindex="-1" />
+        </div>
+        <div id="private-gpx-box" class="text-[var(--muted-foreground)]"></div>
+        <div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">Note:</strong> Clearing browser site data wipes <code>localStorage</code>. Tap <strong>Backup (.json)</strong> after trips to keep your logs safe. Always verify regulations on <a href="https://www.wildlife.nh.gov/fishing-new-hampshire" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">NH F&amp;G</a> and private parcels on <a href="https://maps.troutinsights.com/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">TroutRoutes</a>.
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-2 pb-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div>Data: <a href="https://waterdata.usgs.gov/state/new-hampshire/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">USGS NWIS</a>, <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NWS (api.weather.gov)</a>, <a href="https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NH Fish &amp; Game</a>, <a href="https://maps.troutinsights.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">TroutRoutes / onX</a>. Handle wild brook trout gently (wet hands, barbless hooks, stop &ge;68&deg;F).</div>
+      <div id="footer-sun" class="tabular-nums shrink-0"></div>
+    </footer>
+  </div>
+
+  <!-- Log Catch Modal -->
+  <div id="catch-modal" role="dialog" aria-modal="true" aria-labelledby="catch-modal-title" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3">
+        <div>
+          <h2 id="catch-modal-title" class="text-base font-semibold">Log Catch (Private Local)</h2>
+          <p id="catch-modal-sub" class="text-xs text-[var(--muted-foreground)]">Auto-filled from live USGS &amp; NWS — edit any field</p>
+        </div>
+        <button id="btn-catch-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
+      </div>
+      <form id="catch-form" class="p-5 space-y-3 text-xs">
+        <div id="catch-err" class="hidden rounded-lg border border-[var(--error)]/40 bg-[var(--error)]/10 text-[var(--error)] px-3 py-1.5"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <label class="col-span-2 sm:col-span-2 space-y-1">
+            <span class="font-medium">Date &amp; Time</span>
+            <input id="cf-dt" type="datetime-local" required class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Count</span>
+            <input id="cf-count" type="number" min="0" max="200" step="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="col-span-2 space-y-1">
+            <span class="font-medium">Species</span>
+            <select id="cf-species" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+              <option>Brook Trout (Wild)</option>
+              <option>Brook Trout (Stocked)</option>
+              <option>Rainbow Trout</option>
+              <option>Brown Trout</option>
+              <option>Smallmouth / Largemouth Bass</option>
+              <option>Other / Skunked</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Max Size (in)</span>
+            <input id="cf-size" type="number" min="0" max="50" step="0.5" placeholder="8" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="col-span-2 space-y-1">
+            <span class="font-medium">Fly / Kebari Used</span>
+            <input id="cf-fly" type="text" maxlength="80" placeholder="e.g. Black Kebari #14" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Water Temp (&deg;F)</span>
+            <input id="cf-wtemp" type="number" min="28" max="95" step="0.5" placeholder="e.g. 54" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Flow (cfs)</span>
+            <input id="cf-cfs" type="number" min="0" max="100000" step="1" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Air (&deg;F)</span>
+            <input id="cf-air" type="number" min="-40" max="120" step="1" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium">Feels Like (&deg;F)</span>
+            <input id="cf-chill" type="number" min="-60" max="120" step="1" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] tabular-nums" />
+          </label>
+          <label class="col-span-2 sm:col-span-3 space-y-1">
+            <span class="font-medium">Wind &amp; Sky Snapshot</span>
+            <input id="cf-wx" type="text" maxlength="100" placeholder="Auto-filled from NWS" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+          </label>
+          <label class="col-span-2 sm:col-span-3 space-y-1">
+            <span class="font-medium">Notes (pool, hatch, clarity, access)</span>
+            <textarea id="cf-note" rows="2" maxlength="500" placeholder="e.g. Clear water, took on pulsing drift below boulder..." class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"></textarea>
+          </label>
+          <div class="col-span-2 sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-cf-photo" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium">+ Optional Photo</button>
+            <input id="cf-photo" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" />
+            <span id="cf-photo-name" class="text-[var(--muted-foreground)] truncate max-w-[240px]">No photo attached</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btn-catch-cancel" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Cancel</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Save Catch Locally</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./data/waters.js"></script>
+  <script>
+    const DATA = window.HIKE_AID_WATERS || { fetchedAt: "", hubs: {}, gauges: [], dams: [], hatches: [], waters: [] };
+    const THEME_KEY = "hike_aid_theme_v1";
+    const A11Y_KEY = "hike_aid_a11y_v1";
+    const LS_CATCHES = "hike_aid_catch_log_v1";
+    const LS_BACKUP_META = "hike_aid_catch_backup_meta_v1";
+    const LS_FAV = "hike_aid_fish_fav_v1";
+    const LS_WX_CACHE = "hike_aid_fish_wx_v1";
+    const LS_USGS_CACHE = "hike_aid_fish_usgs_v1";
+    const LS_GPX = "hike_aid_fish_gpx_v1";
+    const BANNED = new Set(["__proto__", "constructor", "prototype"]);
+    const SAFE_IMG_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+    const MAX_PHOTO_CHARS = 900000;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const announce = msg => { const el = $("sr-announce"); if (!el) return; el.textContent = ""; setTimeout(() => { el.textContent = String(msg || ""); }, 20); };
+
+    function safeGet(key, fb) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function safeSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { showNote("Browser storage is full — export a Backup (.json) and clear older photos."); return false; } }
+    function showNote(msg) { const n = $("status-note"); if (!n) return; n.textContent = msg; n.classList.remove("hidden"); }
+
+    const ZONE_COORDS = {
+      belknap: { lat: 43.52, lon: -71.42, label: "Laconia / Gilford" },
+      sandwich: { lat: 43.91, lon: -71.40, label: "Sandwich / Albany" },
+      saco: { lat: 44.10, lon: -71.22, label: "Jackson / Bartlett" }
+    };
+
+    const state = {
+      waters: Array.isArray(DATA.waters) ? DATA.waters : [],
+      gauges: Array.isArray(DATA.gauges) ? DATA.gauges.map(g => ({ ...g })) : [],
+      dams: Array.isArray(DATA.dams) ? DATA.dams : [],
+      hatches: Array.isArray(DATA.hatches) ? DATA.hatches : [],
+      hubs: DATA.hubs || {},
+      fetchedAt: DATA.fetchedAt || "",
+      source: "snapshot",
+      zone: "all",
+      chips: [],
+      query: "",
+      sortBy: "score",
+      selectedId: (location.hash || "").replace(/^#/, "").trim() || "poorfarm-brook",
+      wxByZone: safeGet(LS_WX_CACHE, {}),
+      favIds: Array.isArray(safeGet(LS_FAV, [])) ? safeGet(LS_FAV, []) : [],
+      catches: Array.isArray(safeGet(LS_CATCHES, [])) ? safeGet(LS_CATCHES, []) : [],
+      backupMeta: safeGet(LS_BACKUP_META, { lastCount: 0, lastAt: "" }),
+      gpxPins: Array.isArray(safeGet(LS_GPX, [])) ? safeGet(LS_GPX, []) : [],
+      themePref: (() => { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch { return "auto"; } })(),
+      a11y: (() => { const a = safeGet(A11Y_KEY, null); return { font: (a && ["normal","large","xlarge"].includes(a.font)) ? a.font : "normal", highContrast: !!a?.highContrast, reduceMotion: !!a?.reduceMotion }; })(),
+      pendingPhoto: ""
+    };
+
+    // Hydrate cached USGS gauges if newer than embedded snapshot
+    (function hydrateUsgsCache() {
+      const c = safeGet(LS_USGS_CACHE, null);
+      if (!c || !Array.isArray(c.gauges)) return;
+      if (state.fetchedAt && c.fetchedAt <= state.fetchedAt) return;
+      const byId = new Map(c.gauges.map(g => [g.id, g]));
+      state.gauges = state.gauges.map(g => byId.has(g.id) ? Object.assign({}, g, byId.get(g.id)) : g);
+      state.fetchedAt = c.fetchedAt || state.fetchedAt;
+      state.source = "cached";
+    })();
+    if (!state.waters.some(w => w.id === state.selectedId)) state.selectedId = state.waters[0]?.id || "";
+
+    function applyTheme() {
+      document.body.classList.remove("theme-light", "theme-dark");
+      if (state.themePref === "dark") document.body.classList.add("theme-dark");
+      else if (state.themePref === "light") document.body.classList.add("theme-light");
+      else {
+        const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.body.classList.add(dark ? "theme-dark" : "theme-light");
+      }
+      const isDark = document.body.classList.contains("theme-dark");
+      const mt = document.querySelector('meta[name="theme-color"]');
+      if (mt) mt.setAttribute("content", isDark ? "#0d141c" : "#0e6b8a");
+      const lbl = state.themePref === "dark" ? "Dark" : state.themePref === "light" ? "Light" : "Auto";
+      $("btn-theme").textContent = lbl;
+      $("btn-theme").setAttribute("aria-label", `Theme: ${lbl} (click to cycle)`);
+    }
+    function applyA11y() {
+      document.documentElement.style.fontSize = state.a11y.font === "xlarge" ? "120%" : state.a11y.font === "large" ? "110%" : "100%";
+      document.body.classList.toggle("high-contrast", state.a11y.highContrast);
+      document.body.classList.toggle("reduce-motion", state.a11y.reduceMotion);
+      $("chk-hc").checked = state.a11y.highContrast;
+      $("chk-rm").checked = state.a11y.reduceMotion;
+      document.querySelectorAll(".a11y-f").forEach(b => {
+        const on = b.dataset.a11yFont === state.a11y.font;
+        b.className = "a11y-f px-2 py-1 rounded border font-medium " + (on ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "border-[var(--border)] bg-[var(--background)]");
+      });
+    }
+    applyTheme(); applyA11y();
+    window.addEventListener("storage", e => {
+      if (e.key === THEME_KEY) { state.themePref = e.newValue || "auto"; applyTheme(); }
+      else if (e.key === A11Y_KEY) { const a = safeGet(A11Y_KEY, null); if (a) { state.a11y = { font: ["normal","large","xlarge"].includes(a.font) ? a.font : "normal", highContrast: !!a.highContrast, reduceMotion: !!a.reduceMotion }; applyA11y(); } }
+    });
+
+    // ---- Solar calculation (NOAA approximation for NH) ----
+    function computeSun(lat, lon) {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const doy = Math.floor((now - start) / 86400000);
+      const rad = Math.PI / 180;
+      const g = (2 * Math.PI / 365) * (doy - 1);
+      const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+      const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
+      const ha = Math.acos(Math.max(-1, Math.min(1, (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl)))) / rad;
+      const tzMin = -now.getTimezoneOffset();
+      const sr = 720 - 4 * (lon + ha) - eq + tzMin;
+      const ss = 720 - 4 * (lon - ha) - eq + tzMin;
+      const fmt = m => { const mm = ((Math.round(m) % 1440) + 1440) % 1440; const h = Math.floor(mm / 60), mi = mm % 60; return `${h % 12 || 12}:${String(mi).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
+      return { sunrise: fmt(sr), sunset: fmt(ss), morningEnd: fmt(sr + 120), eveningStart: fmt(ss - 120) };
+    }
+
+    function windChillF(t, mph) {
+      if (t == null || mph == null || t > 50 || mph < 3) return t != null ? Math.round(t) : null;
+      return Math.round(35.74 + 0.6215 * t - 35.75 * Math.pow(mph, 0.16) + 0.4275 * t * Math.pow(mph, 0.16));
+    }
+    function dirToDeg(d) {
+      const m = { N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5 };
+      return Object.hasOwn(m, d) ? m[d] : 270;
+    }
+
+    // ---- Gauge / Flow / Castability helpers ----
+    function getGauge(id) { return state.gauges.find(g => g.id === id) || null; }
+    function getZoneWx(zone) { return Object.hasOwn(state.wxByZone, zone) ? state.wxByZone[zone] : null; }
+
+    function flowBand(g) {
+      if (!g || typeof g.cfs !== "number") return { code: "unknown", label: "CHECK LIVE", cls: "status-base", pct: 0, risk: 1 };
+      if (g.cfs < g.lowCfs) return { code: "low", label: "LOW", cls: "status-caution", pct: Math.max(8, (g.cfs / g.primeMaxCfs) * 50), risk: 1 };
+      if (g.cfs <= g.primeMaxCfs) return { code: "prime", label: "PRIME", cls: "status-go", pct: 32 + ((g.cfs - g.lowCfs) / Math.max(1, g.primeMaxCfs - g.lowCfs)) * 34, risk: 0 };
+      if (g.cfs <= g.highMaxCfs) return { code: "high", label: "HIGH", cls: "status-caution", pct: 68 + ((g.cfs - g.primeMaxCfs) / Math.max(1, g.highMaxCfs - g.primeMaxCfs)) * 22, risk: 2 };
+      return { code: "blown", label: "BLOWN OUT", cls: "status-avoid", pct: 100, risk: 3 };
+    }
+    function trendArrow(t) { return t === "rising" ? "↑ Rising" : t === "falling" ? "↓ Falling" : "→ Steady"; }
+
+    function computeCastability(w) {
+      const g = getGauge(w.gaugeId);
+      const fb = flowBand(g);
+      const wx = getZoneWx(w.zone);
+      let score = 88;
+      const notes = [];
+      if (fb.code === "prime") { score += 10; notes.push("Prime flow"); }
+      else if (fb.code === "low") { score -= 12; notes.push("Low flow — stealthy drift"); }
+      else if (fb.code === "high") { score -= 24; notes.push("High flow — wade carefully"); }
+      else if (fb.code === "blown") { score -= 50; notes.push("High/unsafe runoff"); }
+      if (g?.trend === "rising") { score -= 8; notes.push("Water rising"); }
+      if (g?.waterTempF != null) {
+        if (g.waterTempF >= 68) { score -= 45; notes.push(`Thermal alert (${g.waterTempF}°F ≥68°F)`); }
+        else if (g.waterTempF >= 65) { score -= 18; notes.push(`Warm water (${g.waterTempF}°F)`); }
+      }
+      if (wx) {
+        const effGust = w.sheltered ? Math.round((wx.gustMph || wx.windMph || 0) * 0.65) : (wx.gustMph || wx.windMph || 0);
+        if (effGust >= 25) { score -= 36; notes.push(`Tough Tenkara gusts (${effGust} mph)`); }
+        else if (effGust >= 16) { score -= 18; notes.push(`Breezy for fixed line (${effGust} mph)`); }
+        else if (effGust <= 10) { score += 6; notes.push("Calm casting air"); }
+        if (/thunder|lightning/i.test(wx.short || "")) { score -= 60; notes.push("Lightning risk"); }
+        else if (/rain|storm/i.test(wx.short || "") && (wx.precip || 0) >= 60) { score -= 14; notes.push("Heavy rain"); }
+        if ((wx.tempF ?? 50) <= 28) { score -= 14; notes.push("Freezing guides / ice"); }
+      }
+      score = Math.max(0, Math.min(100, score));
+      const status = score >= 74 ? "go" : score >= 44 ? "caution" : "avoid";
+      const label = status === "go" ? "GO" : status === "caution" ? "CAUTION" : "AVOID";
+      return { score, status, label, reason: notes.slice(0, 2).join(" · ") || "Check live flow & wind before wading", fb };
+    }
+
+    function weatherMood(wx) {
+      if (!wx) return "clear";
+      const s = String(wx.short || "").toLowerCase();
+      if (/snow|sleet|flurr/.test(s)) return "snow";
+      if (/rain|shower|storm|drizzle/.test(s)) return "rain";
+      if ((wx.gustMph || wx.windMph || 0) >= 22) return "wind";
+      if (/cloud|overcast|fog/.test(s)) return "overcast";
+      return "clear";
+    }
+
+    function matchHatches(waterTempF) {
+      const m = new Date().getMonth() + 1;
+      let list = state.hatches.filter(h => Array.isArray(h.months) && h.months.includes(m));
+      if (typeof waterTempF === "number") {
+        const byTemp = state.hatches.filter(h => waterTempF >= h.minTempF && waterTempF <= h.maxTempF);
+        if (byTemp.length) list = byTemp;
+      }
+      return list.length ? list : state.hatches.slice(0, 2);
+    }
+
+    function sparklineSvg(series) {
+      if (!Array.isArray(series) || series.length < 2) {
+        return `<div class="text-[11px] text-[var(--muted-foreground)]">Tap <strong>Refresh Live</strong> to plot the 48h flow curve.</div>`;
+      }
+      const w = 320, h = 44, p = 4;
+      const min = Math.min(...series), max = Math.max(...series);
+      const span = Math.max(1, max - min);
+      const pts = series.map((v, i) => `${(p + (i / (series.length - 1)) * (w - p * 2)).toFixed(1)},${(h - p - ((v - min) / span) * (h - p * 2)).toFixed(1)}`).join(" ");
+      const lastX = w - p, lastY = (h - p - ((series[series.length - 1] - min) / span) * (h - p * 2)).toFixed(1);
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-11 block" role="img" aria-label="48 hour USGS flow trend sparkline">
+        <polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${lastX}" cy="${lastY}" r="3.2" fill="var(--chart-2)"/>
+      </svg>`;
+    }
+
+    function compassSvg(dir, mph) {
+      const deg = dirToDeg(dir);
+      return `<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" class="shrink-0">
+        <circle cx="20" cy="20" r="17" fill="var(--background)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="20" y="9" text-anchor="middle" fill="var(--muted-foreground)" font-size="6.5" font-weight="600">N</text>
+        <g transform="rotate(${deg} 20 20)">
+          <path d="M20 8 L23.5 22 L20 19.5 L16.5 22 Z" fill="var(--primary)"/>
+          <circle cx="20" cy="20" r="2" fill="var(--foreground)"/>
+        </g>
+        <title>${esc(dir || "Calm")} ${mph ?? 0} mph</title>
+      </svg>`;
+    }
+
+    // ---- Rendering ----
+    function getFilteredWaters() {
+      const q = state.query.trim().toLowerCase();
+      return state.waters.filter(w => {
+        if (state.zone !== "all" && w.zone !== state.zone) return false;
+        if (q && !`${w.name} ${w.town} ${w.species} ${w.type} ${w.character} ${w.note}`.toLowerCase().includes(q)) return false;
+        for (const c of state.chips) {
+          if (c === "prime" && flowBand(getGauge(w.gaugeId)).code !== "prime") return false;
+          if (c === "sheltered" && !w.sheltered) return false;
+          if (c === "wmnf" && !/wmnf|public/i.test(w.access)) return false;
+          if (c === "hike" && !w.peakId) return false;
+          if (c === "pond" && w.type !== "Pond") return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (state.sortBy === "name") return a.name.localeCompare(b.name);
+        if (state.sortBy === "flow") return flowBand(getGauge(a.gaugeId)).risk - flowBand(getGauge(b.gaugeId)).risk || a.name.localeCompare(b.name);
+        return computeCastability(b).score - computeCastability(a).score || a.name.localeCompare(b.name);
+      });
+    }
+
+    function renderTop() {
+      const badgeTxt = $("data-label"), dot = $("data-dot");
+      if (state.fetchedAt) {
+        const dt = new Date(state.fetchedAt);
+        const ts = isNaN(dt.getTime()) ? state.fetchedAt : dt.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        const pref = state.source === "live" ? "Live USGS" : state.source === "cached" ? "Cached USGS" : "USGS Snapshot";
+        badgeTxt.textContent = `${pref} · ${ts}`;
+        dot.style.background = state.source === "live" ? "var(--success)" : "var(--warning)";
+      } else {
+        badgeTxt.textContent = "Tap Refresh Live";
+        dot.style.background = "var(--warning)";
+      }
+      const selW = state.waters.find(w => w.id === state.selectedId) || state.waters[0];
+      $("hero-header").dataset.mood = weatherMood(selW ? getZoneWx(selW.zone) : null);
+
+      document.querySelectorAll(".zone-tab").forEach(b => {
+        const on = b.dataset.zone === state.zone;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.className = "zone-tab px-3 py-1.5 rounded-lg text-xs font-medium transition " + (on ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm" : "bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+      });
+      document.querySelectorAll(".qf-chip").forEach(b => {
+        const on = state.chips.includes(b.dataset.chip);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.className = "qf-chip px-2.5 py-1 rounded-full border font-medium transition " + (on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--primary)]");
+      });
+
+      const unsaved = state.catches.length - (state.backupMeta.lastCount || 0);
+      const rem = $("backup-remind");
+      if (state.catches.length > 0 && unsaved > 0) {
+        rem.textContent = `${unsaved} unbacked catch${unsaved > 1 ? "es" : ""} — tap Backup`;
+        rem.classList.remove("hidden");
+      } else rem.classList.add("hidden");
+
+      const topBrook = state.waters.filter(w => w.type === "Brook" && w.sheltered).map(w => ({ w, c: computeCastability(w) })).sort((a, b) => b.c.score - a.c.score)[0];
+      const topRiver = state.waters.filter(w => w.type === "River").map(w => ({ w, c: computeCastability(w) })).sort((a, b) => b.c.score - a.c.score)[0];
+      const gCnt = state.gauges.filter(g => typeof g.cfs === "number").length;
+      const gSample = state.gauges.find(g => g.id === "01064500") || state.gauges[0];
+      $("top-picks").innerHTML = `
+        <button type="button" data-jump="${esc(topBrook?.w.id || "")}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-[var(--muted-foreground)]">Top Sheltered Brook</div><div class="font-semibold truncate">${esc(topBrook?.w.name || "—")}</div><div class="text-[var(--muted-foreground)] truncate">${esc(topBrook?.c.reason || "")}</div></div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold status-${topBrook?.c.status || "base"}">${topBrook?.c.label || "—"}</span>
+        </button>
+        <button type="button" data-jump="${esc(topRiver?.w.id || "")}" class="text-left rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] px-3.5 py-2.5 transition flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-[var(--muted-foreground)]">Best River Right Now</div><div class="font-semibold truncate">${esc(topRiver?.w.name || "—")}</div><div class="text-[var(--muted-foreground)] truncate">${esc(topRiver?.c.reason || "")}</div></div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold status-${topRiver?.c.status || "base"}">${topRiver?.c.label || "—"}</span>
+        </button>
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-[var(--muted-foreground)]">USGS Live Gauges (${gCnt}/${state.gauges.length})</div><div class="font-semibold tabular-nums truncate">${gSample && typeof gSample.cfs === "number" ? `Saco: ${gSample.cfs.toLocaleString()} cfs · ${trendArrow(gSample.trend)}` : "Tap Refresh Live for flows"}</div><div class="text-[var(--muted-foreground)] truncate">Private catches logged: <strong>${state.catches.length}</strong></div></div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold status-${gSample && typeof gSample.cfs === "number" ? flowBand(gSample).cls.replace("status-","") : "base"}">${gSample ? flowBand(gSample).label : "OFFLINE"}</span>
+        </div>
+      `;
+      $("top-picks").querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => { if (b.dataset.jump) selectWater(b.dataset.jump, true); }));
+    }
+
+    function renderList() {
+      const list = getFilteredWaters();
+      if (!list.length) {
+        $("water-list").innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted-foreground)]">No streams match your search or filters.</div>`;
+        return;
+      }
+      $("water-list").innerHTML = list.map(w => {
+        const c = computeCastability(w);
+        const g = getGauge(w.gaugeId);
+        const active = w.id === state.selectedId;
+        const cCnt = state.catches.filter(x => x.waterId === w.id).length;
+        const isFav = state.favIds.includes(w.id);
+        return `<button type="button" data-wid="${esc(w.id)}" class="w-full text-left rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]/60 px-3.5 py-2.5 transition ${active ? "water-active" : ""}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-semibold text-sm text-[var(--foreground)]">${esc(w.name)}</span>
+                ${isFav ? `<span class="text-[var(--primary)]" aria-label="Saved">★</span>` : ""}
+                ${w.peakId ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-medium">Hike</span>` : ""}
+                ${cCnt ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">${cCnt} log</span>` : ""}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${esc(w.type)} &middot; ${esc(w.town)} &middot; ${esc(w.access)}</div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold status-${c.status}">${c.label}</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2 text-xs tabular-nums text-[var(--muted-foreground)]">
+            <span>Flow: <strong class="text-[var(--foreground)]">${g && typeof g.cfs === "number" ? `${g.cfs.toLocaleString()} cfs` : "—"}</strong>${g && typeof g.cfs === "number" ? ` · ${c.fb.label}` : ""}</span>
+            <span>${w.sheltered ? "Sheltered" : "Open"}</span>
+          </div>
+        </button>`;
+      }).join("");
+      $("water-list").querySelectorAll("[data-wid]").forEach(b => b.addEventListener("click", () => selectWater(b.dataset.wid, true)));
+    }
+
+    function renderDetail() {
+      const w = state.waters.find(x => x.id === state.selectedId) || state.waters[0];
+      if (!w) return;
+      const g = getGauge(w.gaugeId);
+      const wx = getZoneWx(w.zone);
+      const c = computeCastability(w);
+      const sun = computeSun(w.lat, w.lon);
+      const hatches = matchHatches(g?.waterTempF ?? null);
+      const isFav = state.favIds.includes(w.id);
+      const wCatches = state.catches.filter(x => x.waterId === w.id).sort((a, b) => (b.dt || "").localeCompare(a.dt || ""));
+      const gMaps = `https://www.google.com/maps/dir/?api=1&destination=${w.lat},${w.lon}`;
+      const gearUrl = `./gear.html?preset=summer_day&name=${encodeURIComponent(w.name)}&from=fish&water=${encodeURIComponent(w.id)}`;
+      const tempWarn = g?.waterTempF != null
+        ? (g.waterTempF >= 68
+          ? `<div class="rounded-lg border border-[var(--error)]/45 bg-[var(--error)]/10 text-[var(--error)] px-3 py-2 font-medium">Thermal stop alert (${g.waterTempF}°F): Above 68°F stresses trout severely — switch to warmwater bass (Lily Pond) or fish cool headwater brooks early.</div>`
+          : g.waterTempF >= 65
+            ? `<div class="rounded-lg border border-[var(--warning)]/45 bg-[var(--warning)]/10 text-[var(--warning)] px-3 py-2 font-medium">Warm water caution (${g.waterTempF}°F): Keep trout submerged, land quickly, use barbless hooks, or fish higher elevations.</div>`
+            : "")
+        : "";
+      $("footer-sun").textContent = `Today (${w.name}): ${sun.sunrise} – ${sun.sunset}`;
+
+      $("detail-content").innerHTML = `
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-lg sm:text-xl font-semibold tracking-tight">${esc(w.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold status-${c.status}">${c.label} &middot; ${c.score}/100</span>
+                <button id="btn-fav" type="button" aria-pressed="${isFav ? "true" : "false"}" class="px-2.5 py-0.5 rounded-full border text-xs font-medium transition ${isFav ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]" : "border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)]"}">${isFav ? "★ Saved" : "☆ Save"}</button>
+                ${w.peakId ? `<a href="./index.html#${encodeURIComponent(w.peakId)}" class="px-2.5 py-0.5 rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] text-xs font-medium hover:opacity-90">Paired Hike &rarr;</a>` : ""}
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(w.type)} &middot; ${esc(w.character)} &middot; ${esc(w.town)} &middot; Access: <strong class="text-[var(--foreground)]">${esc(w.access)}</strong></p>
+              <p class="text-xs text-[var(--foreground)]/90 mt-2 leading-relaxed">${esc(w.note)}</p>
+            </div>
+            <button id="btn-log-catch" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ Log Catch</button>
+          </div>
+
+          ${tempWarn}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">USGS Gauge (${esc(g?.id || "—")})</span>
+                <span class="px-2 py-0.5 rounded-full border font-semibold ${c.fb.cls}">${c.fb.label}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 tabular-nums">
+                <div><div class="text-[var(--muted-foreground)]">Flow</div><div class="text-base font-semibold">${g && typeof g.cfs === "number" ? `${g.cfs.toLocaleString()}` : "—"} <span class="text-[11px] font-normal text-[var(--muted-foreground)]">cfs</span></div></div>
+                <div><div class="text-[var(--muted-foreground)]">Height</div><div class="text-base font-semibold">${g && typeof g.gageFt === "number" ? g.gageFt.toFixed(2) : "—"} <span class="text-[11px] font-normal text-[var(--muted-foreground)]">ft</span></div></div>
+                <div><div class="text-[var(--muted-foreground)]">Water Temp</div><div class="text-base font-semibold">${g && typeof g.waterTempF === "number" ? `${g.waterTempF}°F` : "—"}</div></div>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden" title="Flow band relative to prime Tenkara wading range">
+                <div class="h-full rounded-full ${c.fb.code === "blown" ? "bg-[var(--error)]" : c.fb.code === "prime" ? "bg-[var(--success)]" : "bg-[var(--warning)]"}" style="width:${Math.round(c.fb.pct)}%"></div>
+              </div>
+              ${sparklineSvg(g?.cfsSeries)}
+              <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+                <span>${g ? esc(trendArrow(g.trend)) : "No gauge"} &middot; ${g && g.waterTempF == null ? "No temp sensor (use thermometer)" : "USGS sensor"}</span>
+                ${g ? `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">USGS &rarr;</a>` : ""}
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">Tenkara Weather &amp; Castability</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">${esc(ZONE_COORDS[w.zone]?.label || "")}</span>
+              </div>
+              ${wx ? `
+                <div class="flex items-center justify-between gap-3">
+                  <div class="tabular-nums">
+                    <div class="text-2xl font-semibold leading-none">${wx.tempF ?? "—"}&deg;F <span class="text-xs font-normal text-[var(--muted-foreground)]">Feels ${wx.chillF ?? "—"}&deg;F</span></div>
+                    <div class="text-[var(--muted-foreground)] mt-1">${esc(wx.short || "")} &middot; ${wx.precip ?? 0}% precip</div>
+                  </div>
+                  ${compassSvg(wx.windDir, wx.windMph)}
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] tabular-nums pt-1 border-t border-[var(--border)]">
+                  <div>Wind: <strong>${esc(wx.windDir || "Calm")} ${wx.windMph ?? 0} mph</strong></div>
+                  <div>Gusts: <strong class="${(wx.gustMph || 0) >= 16 ? "text-[var(--warning)]" : ""}">${wx.gustMph ?? wx.windMph ?? 0} mph</strong>${w.sheltered ? " (sheltered)" : ""}</div>
+                  <div>Dawn Bite: <strong>${sun.sunrise}–${sun.morningEnd}</strong></div>
+                  <div>Dusk Bite: <strong>${sun.eveningStart}–${sun.sunset}</strong></div>
+                </div>
+              ` : `<p class="text-[var(--muted-foreground)]">Tap <strong>Refresh Live</strong> above to pull NWS air temp, feels-like, wind gusts &amp; sky for ${esc(ZONE_COORDS[w.zone]?.label || "this basin")}.</p>
+                <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">Dawn: <strong>${sun.sunrise}–${sun.morningEnd}</strong> &middot; Dusk: <strong>${sun.eveningStart}–${sun.sunset}</strong></div>`}
+              <div class="text-[11px] text-[var(--muted-foreground)]">Rod/Line: <strong class="text-[var(--foreground)]">${esc(w.lineNote)}</strong></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--border)]">
+            <a href="${esc(state.hubs.troutroutes || "https://maps.troutinsights.com/")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] font-medium hover:opacity-90">TroutRoutes (Parcels) &rarr;</a>
+            <a href="${esc(state.hubs.onxBackcountry || "https://www.onxmaps.com/")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] font-medium hover:border-[var(--primary)]">onX Maps &rarr;</a>
+            <a href="${esc(state.hubs.nhStocking || "https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">NH F&amp;G Stocking &rarr;</a>
+            <a href="${esc(state.hubs.nhWaterAccess || "https://www.wildlife.nh.gov/fishing-new-hampshire")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Access Map &rarr;</a>
+            <a href="${esc(gMaps)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Directions &rarr;</a>
+            <a href="${esc(gearUrl)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Backpkr Gear &rarr;</a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">NH Hatch &amp; Kebari Matcher</h3>
+            <span class="text-[var(--muted-foreground)]">Species: <strong class="text-[var(--foreground)]">${esc(w.species)}</strong> &middot; ${esc(w.stocked)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${hatches.map(h => `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">${esc(h.bug)}</div>
+              <div class="text-[var(--primary)] font-medium">${esc(h.fly)} &middot; ${esc(h.size)} &middot; ${esc(h.tippet)}</div>
+              <div class="text-[var(--muted-foreground)]">${esc(h.note)}</div>
+            </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Private Catch Log &mdash; ${esc(w.name)} (${wCatches.length})</h3>
+            <button id="btn-log-catch-2" type="button" class="text-[var(--link)] hover:underline font-medium">+ Log Catch</button>
+          </div>
+          ${wCatches.length ? `<div class="space-y-2">${wCatches.map(ct => `
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="text-[var(--foreground)]">${esc(ct.species)} &times;${esc(ct.count)}${ct.sizeIn ? ` (max ${esc(ct.sizeIn)}")` : ""}</strong>
+                  <span class="text-[var(--muted-foreground)] tabular-nums">${esc((ct.dt || "").replace("T", " "))}</span>
+                </div>
+                <div class="text-[var(--muted-foreground)] tabular-nums">
+                  ${ct.fly ? `Fly: <strong class="text-[var(--foreground)]">${esc(ct.fly)}</strong> · ` : ""}
+                  ${ct.waterTempF != null ? `Water: <strong class="text-[var(--foreground)]">${esc(ct.waterTempF)}°F</strong> · ` : ""}
+                  ${ct.cfs != null ? `Flow: <strong class="text-[var(--foreground)]">${esc(ct.cfs)} cfs</strong> · ` : ""}
+                  ${ct.airF != null ? `Air: ${esc(ct.airF)}°F${ct.chillF != null ? ` (feels ${esc(ct.chillF)}°F)` : ""}` : ""}
+                </div>
+                ${ct.wx ? `<div class="text-[var(--muted-foreground)]">${esc(ct.wx)}</div>` : ""}
+                ${ct.note ? `<div class="text-[var(--foreground)]/90">${esc(ct.note)}</div>` : ""}
+              </div>
+              <div class="flex items-start gap-2 shrink-0">
+                ${ct.photo && SAFE_IMG_RE.test(ct.photo) ? `<img src="${ct.photo}" alt="Catch photo" class="w-16 h-12 rounded-lg object-cover border border-[var(--border)]" />` : ""}
+                <button type="button" data-del-catch="${esc(ct.id)}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 rounded" aria-label="Delete catch">&times;</button>
+              </div>
+            </div>`).join("")}</div>` : `<p class="text-[var(--muted-foreground)]">No catches logged for ${esc(w.name)} yet. Tap <strong>+ Log Catch</strong> to record water temp, feels-like weather, flow, and fly used privately in this browser.</p>`}
+        </div>
+      `;
+
+      $("btn-fav").addEventListener("click", () => {
+        const i = state.favIds.indexOf(w.id);
+        if (i >= 0) state.favIds.splice(i, 1); else state.favIds.push(w.id);
+        safeSet(LS_FAV, state.favIds);
+        renderAll();
+      });
+      $("btn-log-catch").addEventListener("click", () => openCatchModal(w));
+      $("btn-log-catch-2").addEventListener("click", () => openCatchModal(w));
+      $("detail-content").querySelectorAll("[data-del-catch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!confirm("Delete this catch log entry?")) return;
+          state.catches = state.catches.filter(x => x.id !== btn.dataset.delCatch);
+          safeSet(LS_CATCHES, state.catches);
+          announce("Deleted catch entry");
+          renderAll();
+        });
+      });
+    }
+
+    function renderDamsAndGpx() {
+      $("dams-grid").innerHTML = state.dams.map(d => `
+        <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] p-2.5 transition block space-y-0.5">
+          <div class="font-semibold text-[var(--foreground)]">${esc(d.name)}</div>
+          <div class="text-[11px] text-[var(--primary)]">${esc(d.river)} &middot; ${esc(d.town)}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">${esc(d.note)}</div>
+        </a>`).join("");
+      const gBox = $("private-gpx-box");
+      if (state.gpxPins.length) {
+        gBox.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-1">
+          <div class="flex items-center justify-between"><strong class="text-[var(--foreground)]">Imported Private Pins (${state.gpxPins.length})</strong><button id="btn-clear-gpx" type="button" class="text-[var(--link)] hover:underline">Clear</button></div>
+          <div class="max-h-28 overflow-y-auto space-y-0.5 tabular-nums">${state.gpxPins.slice(0, 20).map(pt => `<div class="flex justify-between gap-2"><span class="truncate">${esc(pt.name)}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lon}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline shrink-0">${pt.lat.toFixed(3)}, ${pt.lon.toFixed(3)}</a></div>`).join("")}</div>
+        </div>`;
+        $("btn-clear-gpx").addEventListener("click", () => { if (confirm("Remove imported private GPX pins from this browser?")) { state.gpxPins = []; safeSet(LS_GPX, []); renderDamsAndGpx(); } });
+      } else {
+        gBox.textContent = "Optional: import your own exported onX / TroutRoutes .gpx waypoints to keep them handy locally.";
+      }
+    }
+
+    function renderAll() { renderTop(); renderList(); renderDetail(); renderDamsAndGpx(); }
+
+    function selectWater(id, scroll = false) {
+      state.selectedId = id;
+      try { history.replaceState(null, "", `#${id}`); } catch {}
+      renderAll();
+      if (scroll && window.innerWidth < 1024) $("detail-pane").scrollIntoView({ behavior: state.a11y.reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+
+    // ---- Catch Modal ----
+    let _lastTrig = null;
+    function openCatchModal(w) {
+      _lastTrig = document.activeElement;
+      const g = getGauge(w.gaugeId);
+      const wx = getZoneWx(w.zone);
+      const now = new Date();
+      const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      $("catch-modal-title").textContent = `Log Catch — ${w.name}`;
+      $("cf-dt").value = localIso;
+      $("cf-count").value = "1";
+      $("cf-size").value = "";
+      $("cf-fly").value = "";
+      $("cf-wtemp").value = (g && typeof g.waterTempF === "number") ? String(g.waterTempF) : "";
+      $("cf-cfs").value = (g && typeof g.cfs === "number") ? String(Math.round(g.cfs)) : "";
+      $("cf-air").value = (wx && wx.tempF != null) ? String(wx.tempF) : "";
+      $("cf-chill").value = (wx && wx.chillF != null) ? String(wx.chillF) : "";
+      $("cf-wx").value = wx ? `${wx.short || ""} · ${wx.windDir || "Calm"} ${wx.windMph ?? 0} mph (gusts ${wx.gustMph ?? wx.windMph ?? 0})`.trim() : "";
+      $("cf-note").value = "";
+      $("cf-photo-name").textContent = "No photo attached";
+      state.pendingPhoto = "";
+      $("catch-err").classList.add("hidden");
+      $("catch-modal").classList.remove("hidden");
+      $("cf-species").focus();
+    }
+    function closeCatchModal() {
+      $("catch-modal").classList.add("hidden");
+      if (_lastTrig && typeof _lastTrig.focus === "function") try { _lastTrig.focus(); } catch {}
+      _lastTrig = null;
+    }
+
+    $("btn-catch-close").addEventListener("click", closeCatchModal);
+    $("btn-catch-cancel").addEventListener("click", closeCatchModal);
+    $("catch-modal").addEventListener("click", e => { if (e.target.id === "catch-modal") closeCatchModal(); });
+    $("btn-cf-photo").addEventListener("click", () => { $("cf-photo").value = ""; $("cf-photo").click(); });
+    $("cf-photo").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { $("catch-err").textContent = "Only JPEG, PNG, or WebP images allowed."; $("catch-err").classList.remove("hidden"); e.target.value = ""; return; }
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 480 / Math.max(img.width || 1, img.height || 1));
+          const cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(img.width * s));
+          cv.height = Math.max(1, Math.round(img.height * s));
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          const url = cv.toDataURL("image/jpeg", 0.72);
+          if (SAFE_IMG_RE.test(url) && url.length <= MAX_PHOTO_CHARS) {
+            state.pendingPhoto = url;
+            $("cf-photo-name").textContent = `Attached (${Math.round(url.length * 2 / 1024)} KB)`;
+          }
+        };
+        img.src = String(r.result);
+      };
+      r.readAsDataURL(f);
+    });
+    $("catch-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const w = state.waters.find(x => x.id === state.selectedId);
+      if (!w) return;
+      const numOrNull = id => { const v = $(id).value; if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+      const entry = {
+        id: `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        waterId: w.id, waterName: w.name,
+        dt: String($("cf-dt").value || "").slice(0, 20),
+        species: String($("cf-species").value || "Brook Trout (Wild)").slice(0, 60),
+        count: Math.max(0, Math.min(200, Math.round(Number($("cf-count").value) || 0))),
+        sizeIn: numOrNull("cf-size"),
+        fly: String($("cf-fly").value || "").trim().slice(0, 80),
+        waterTempF: numOrNull("cf-wtemp"),
+        cfs: numOrNull("cf-cfs"),
+        airF: numOrNull("cf-air"),
+        chillF: numOrNull("cf-chill"),
+        wx: String($("cf-wx").value || "").trim().slice(0, 100),
+        note: String($("cf-note").value || "").trim().slice(0, 500),
+        photo: state.pendingPhoto || ""
+      };
+      state.catches.push(entry);
+      if (!safeSet(LS_CATCHES, state.catches)) { state.catches.pop(); return; }
+      closeCatchModal();
+      announce(`Saved catch for ${w.name}`);
+      renderAll();
+    });
+
+    // ---- Live USGS & NWS Refresh ----
+    async function fetchJsonTimeout(url, timeoutMs = 10000) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, { signal: ctrl ? ctrl.signal : undefined });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally { if (t) clearTimeout(t); }
+    }
+
+    async function refreshLive(silent = false) {
+      $("refresh-icon").classList.add("animate-spin");
+      $("refresh-label").textContent = "Fetching...";
+      let usgsOk = 0, wxOk = 0;
+      try {
+        const siteIds = state.gauges.map(g => g.id).join(",");
+        const uData = await fetchJsonTimeout(`https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${siteIds}&parameterCd=00060,00065,00010&period=P2D&siteStatus=active`);
+        const tsList = uData?.value?.timeSeries || [];
+        const parsed = new Map(state.gauges.map(g => [g.id, {}]));
+        for (const ts of tsList) {
+          const sid = ts?.sourceInfo?.siteCode?.[0]?.value;
+          if (!parsed.has(sid)) continue;
+          const vCode = ts?.variable?.variableCode?.[0]?.value;
+          const raw = (ts?.values?.[0]?.value || []).map(v => Number(v.value)).filter(n => Number.isFinite(n) && n > -99999);
+          if (!raw.length) continue;
+          const target = parsed.get(sid);
+          if (vCode === "00060") {
+            target.cfs = Math.round(raw[raw.length - 1] * 10) / 10;
+            const step = Math.max(1, raw.length / 24);
+            target.cfsSeries = Array.from({ length: Math.min(24, raw.length) }, (_, i) => raw[Math.min(raw.length - 1, Math.floor(i * step))]);
+            target.cfsSeries[target.cfsSeries.length - 1] = raw[raw.length - 1];
+            const prior = raw[Math.max(0, raw.length - 25)];
+            const pct = prior ? (raw[raw.length - 1] - prior) / prior : 0;
+            target.trend = pct >= 0.08 ? "rising" : pct <= -0.08 ? "falling" : "steady";
+          } else if (vCode === "00065") target.gageFt = Math.round(raw[raw.length - 1] * 100) / 100;
+          else if (vCode === "00010") target.waterTempF = Math.round(((raw[raw.length - 1] * 9 / 5) + 32) * 10) / 10;
+        }
+        state.gauges.forEach(g => { const inf = parsed.get(g.id); if (inf && Object.keys(inf).length) { Object.assign(g, inf); usgsOk++; } });
+        if (usgsOk) {
+          state.fetchedAt = new Date().toISOString();
+          state.source = "live";
+          safeSet(LS_USGS_CACHE, { fetchedAt: state.fetchedAt, gauges: state.gauges });
+        }
+      } catch {}
+
+      await Promise.allSettled(Object.entries(ZONE_COORDS).map(async ([z, pt]) => {
+        const meta = await fetchJsonTimeout(`https://api.weather.gov/points/${pt.lat},${pt.lon}`);
+        const pr = meta.properties;
+        const fc = await fetchJsonTimeout(pr.forecast);
+        const per = fc?.properties?.periods?.[0];
+        if (!per) return;
+        const nums = String(per.windSpeed || "0").match(/\d+/g);
+        const windMph = nums ? parseInt(nums[nums.length - 1], 10) : 0;
+        const gustMph = Math.round(windMph * 1.25);
+        state.wxByZone[z] = {
+          tempF: per.temperature,
+          chillF: windChillF(per.temperature, windMph),
+          windMph, gustMph, windDir: per.windDirection || "",
+          precip: per.probabilityOfPrecipitation?.value || 0,
+          short: per.shortForecast || ""
+        };
+        wxOk++;
+      }));
+      if (wxOk) safeSet(LS_WX_CACHE, state.wxByZone);
+
+      if (!silent) {
+        if (usgsOk || wxOk) showNote(`Updated ${usgsOk}/${state.gauges.length} USGS gauges & ${wxOk}/3 NWS weather zones.`);
+        else showNote("Offline or API unreachable — showing cached/baseline data.");
+      }
+      $("refresh-icon").classList.remove("animate-spin");
+      $("refresh-label").textContent = "Refresh Live";
+      renderAll();
+    }
+
+    // ---- Export / Import / GPX ----
+    function downloadFile(name, content, mime) {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    $("btn-export-json").addEventListener("click", () => {
+      const payload = { app: "tenkara-aid", version: 1, exportedAt: new Date().toISOString(), catches: state.catches, favIds: state.favIds, gpxPins: state.gpxPins };
+      downloadFile(`tenkara-aid-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+      state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() };
+      safeSet(LS_BACKUP_META, state.backupMeta);
+      showNote(`Exported ${state.catches.length} catch log(s) & ${state.gpxPins.length} private GPX pin(s).`);
+      renderTop();
+    });
+    $("btn-import-json").addEventListener("click", () => { $("file-import-json").value = ""; $("file-import-json").click(); });
+    $("file-import-json").addEventListener("change", e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      if (f.size > 4 * 1024 * 1024) { showNote("Backup file too large (max 4 MB)."); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          if (!p || p.app !== "tenkara-aid" || !Array.isArray(p.catches)) throw new Error("bad");
+          if (!confirm(`Restore ${p.catches.length} catch log(s) from backup?`)) return;
+          state.catches = p.catches.slice(0, 500).filter(x => x && typeof x === "object" && !BANNED.has(x.id) && typeof x.waterId === "string");
+          if (Array.isArray(p.favIds)) state.favIds = p.favIds.filter(id => typeof id === "string");
+          if (Array.isArray(p.gpxPins)) state.gpxPins = p.gpxPins.filter(pt => pt && Number.isFinite(Number(pt.lat)) && Number.isFinite(Number(pt.lon))).map(pt => ({ name: String(pt.name || "Pin").slice(0, 80), lat: Number(pt.lat), lon: Number(pt.lon) }));
+          safeSet(LS_CATCHES, state.catches); safeSet(LS_FAV, state.favIds); safeSet(LS_GPX, state.gpxPins);
+          state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() }; safeSet(LS_BACKUP_META, state.backupMeta);
+          showNote(`Restored ${state.catches.length} catch log(s).`); renderAll();
+        } catch { showNote("Invalid Tenkara-Aid backup JSON file."); }
+        finally { e.target.value = ""; }
+      };
+      r.readAsText(f);
+    });
+    $("btn-export-csv").addEventListener("click", () => {
+      if (!state.catches.length) { showNote("Log at least one catch before exporting CSV."); return; }
+      const q = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+      const lines = [["Date", "Water", "Species", "Count", "MaxIn", "Fly", "WaterTempF", "FlowCFS", "AirF", "FeelsLikeF", "Weather", "Notes"].map(q).join(",")];
+      for (const c of state.catches) lines.push([c.dt, c.waterName, c.species, c.count, c.sizeIn ?? "", c.fly, c.waterTempF ?? "", c.cfs ?? "", c.airF ?? "", c.chillF ?? "", c.wx, c.note].map(q).join(","));
+      downloadFile(`tenkara-aid-catches-${new Date().toISOString().slice(0, 10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8;");
+    });
+    $("btn-import-gpx").addEventListener("click", () => { $("file-import-gpx").value = ""; $("file-import-gpx").click(); });
+    $("file-import-gpx").addEventListener("change", e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { showNote("GPX file too large (max 2 MB)."); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const doc = new DOMParser().parseFromString(String(r.result), "text/xml");
+          const wpts = Array.from(doc.getElementsByTagName("wpt")).slice(0, 200);
+          const pins = wpts.map(el => ({
+            name: String(el.getElementsByTagName("name")[0]?.textContent || "Waypoint").trim().slice(0, 80),
+            lat: Number(el.getAttribute("lat")),
+            lon: Number(el.getAttribute("lon"))
+          })).filter(pt => Number.isFinite(pt.lat) && Number.isFinite(pt.lon));
+          if (!pins.length) { showNote("No <wpt> waypoints found in that GPX file."); return; }
+          state.gpxPins = pins;
+          safeSet(LS_GPX, pins);
+          showNote(`Imported ${pins.length} private GPX waypoint(s) into local browser storage.`);
+          renderDamsAndGpx();
+        } catch { showNote("Could not parse GPX file."); }
+        finally { e.target.value = ""; }
+      };
+      r.readAsText(f);
+    });
+
+    // ---- Global Events ----
+    document.querySelectorAll(".zone-tab").forEach(b => b.addEventListener("click", () => { state.zone = b.dataset.zone; renderAll(); }));
+    document.querySelectorAll(".qf-chip").forEach(b => b.addEventListener("click", () => { const c = b.dataset.chip; const i = state.chips.indexOf(c); if (i >= 0) state.chips.splice(i, 1); else state.chips.push(c); renderAll(); }));
+    $("search-input").addEventListener("input", e => { state.query = e.target.value; renderList(); });
+    $("search-input").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.target.value = ""; state.query = ""; renderList(); } });
+    $("sort-select").addEventListener("change", e => { state.sortBy = e.target.value; renderList(); });
+    $("btn-refresh").addEventListener("click", () => refreshLive(false));
+    $("btn-theme").addEventListener("click", () => { const o = ["auto","light","dark"]; state.themePref = o[(o.indexOf(state.themePref) + 1) % 3]; try { localStorage.setItem(THEME_KEY, state.themePref); } catch {} applyTheme(); });
+    const setA11y = (open, restore = false) => { $("a11y-panel").classList.toggle("hidden", !open); $("btn-a11y").setAttribute("aria-expanded", open ? "true" : "false"); if (!open && restore) try { $("btn-a11y").focus(); } catch {} };
+    $("btn-a11y").addEventListener("click", e => { e.stopPropagation(); setA11y($("a11y-panel").classList.contains("hidden")); });
+    document.addEventListener("click", e => { if (!$("a11y-panel").classList.contains("hidden") && !e.target.closest?.(".a11y-wrap")) setA11y(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("catch-modal").classList.contains("hidden")) closeCatchModal(); else if (!$("a11y-panel").classList.contains("hidden")) setA11y(false, true); } });
+    document.querySelectorAll(".a11y-f").forEach(b => b.addEventListener("click", () => { state.a11y.font = b.dataset.a11yFont; safeSet(A11Y_KEY, state.a11y); applyA11y(); }));
+    $("chk-hc").addEventListener("change", e => { state.a11y.highContrast = e.target.checked; safeSet(A11Y_KEY, state.a11y); applyA11y(); });
+    $("chk-rm").addEventListener("change", e => { state.a11y.reduceMotion = e.target.checked; safeSet(A11Y_KEY, state.a11y); applyA11y(); });
+
+    renderAll();
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      const ageMs = state.fetchedAt ? (Date.now() - new Date(state.fetchedAt).getTime()) : Infinity;
+      if (isNaN(ageMs) || ageMs > 30 * 60 * 1000) refreshLive(true);
+    }
+  </script>
+</body>
+</html>

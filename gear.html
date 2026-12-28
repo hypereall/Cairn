@@ -260,7 +260,7 @@
       </div>
 
       <div class="no-print row">
-        <a href="./index.html" class="btn">&larr; Weather Guide</a>
+        <a id="back-nav-link" href="./index.html" class="btn">&larr; Weather Guide</a>
         <div class="a11y-wrap">
           <button id="btn-a11y" type="button" class="btn" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility settings">Aa</button>
           <div id="a11y-panel" class="a11y-pop hidden" role="dialog" aria-label="Accessibility settings">
@@ -1240,10 +1240,20 @@
       });
     }
 
-    // Optional URL preset + live weather context handoff from index.html (otherwise restore autosaved draft)
+    // Optional URL preset + live weather context handoff from index.html or fish.html (otherwise restore autosaved draft)
     refreshTripDropdown("");
+    const initParams = new URLSearchParams(window.location.search);
+    if (initParams.get("from") === "fish") {
+      const backLink = $("back-nav-link");
+      const rawWater = (initParams.get("water") || "").trim();
+      const safeWater = /^[a-z0-9-]+$/i.test(rawWater) ? `#${encodeURIComponent(rawWater)}` : "";
+      if (backLink) {
+        backLink.href = `./fish.html${safeWater}`;
+        backLink.textContent = "\u2190 Tenkara-Aid";
+      }
+    }
     weatherCtx = parseWeatherCtx(window.location.search);
-    const urlPreset = new URLSearchParams(window.location.search).get("preset");
+    const urlPreset = initParams.get("preset");
     if (urlPreset && Object.hasOwn(PRESETS, urlPreset)) {
       applyPreset(urlPreset);
       if (weatherCtx?.name) $("tripName").value = `${weatherCtx.name} — ${PRESETS[urlPreset].name}`;
