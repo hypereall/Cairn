@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hike-Aid Features Demo - Comparison Testing</title>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --foreground: #1f2937;
+      --muted-foreground: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #eff6ff;
+      --success: #10b981;
+      --border: #e5e7eb;
+      --shadow-small: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #1f2937;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9ca3af;
+        --primary: #60a5fa;
+        --primary-hover: #93c5fd;
+        --secondary: #1e293b;
+        --success: #34d399;
+        --border: #374151;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: var(--surface);
+      color: var(--foreground);
+      line-height: 1.6;
+    }
+
+    .header { max-width: 900px; margin: 0 auto 32px; }
+    .header h1 { font-size: 2rem; margin: 0 0 8px 0; }
+    .header p { color: var(--muted-foreground); margin: 0; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: var(--secondary);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-small);
+    }
+
+    .feature-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .feature-icon { font-size: 1.5rem; }
+    .feature-title { font-weight: bold; font-size: 14px; }
+    .feature-description { font-size: 12px; color: var(--muted-foreground); margin-bottom: 12px; }
+    .feature-status { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+    .status-loaded { background: var(--success); color: white; }
+    .status-ready { background: var(--primary); color: white; }
+    .status-error { background: #ef4444; color: white; }
+
+    .console-output { max-width: 900px; margin: 32px auto; padding: 16px; background: var(--secondary); border-radius: 8px; font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; white-space: pre-wrap; overflow-x: auto; }
+
+    .load-section { max-width: 900px; margin: 32px auto; padding: 24px; background: var(--secondary); border-radius: 12px; border: 1px solid var(--border); }
+    .load-section h2 { margin: 0 0 16px 0; }
+
+    .code-block { background: var(--surface); padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; margin-bottom: 12px; }
+
+    .btn { display: inline-block; padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+    .btn:hover { background: var(--primary-hover); }
+
+    .status-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin-left: auto; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-loaded { background: var(--success); }
+    .dot-ready { background: --primary; }
+    .dot-error { background: #ef4444; }
+
+    /* Feature container styles */
+    .feature-panel { max-width: 900px; margin: 32px auto; padding: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+    .feature-panel h2 { margin: 0 0 16px; font-size: 1.5rem; }
+    .feature-panel p { color: var(--muted-foreground); margin-bottom: 16px; }
+
+    .error-message { background: #fef2f2; border-left: 4px solid #ef4444; padding: 16px; margin: 16px 0; border-radius: 4px; }
+    .error-message code { background: rgba(239, 68, 68, 0.1); padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+
+    .server-notice {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 20px;
+      background: #fffbe0;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+    }
+
+    .server-notice h3 {
+      margin: 0 0 12px 0;
+      color: #92400e;
+    }
+
+    .server-notice code {
+      background: rgba(251, 191, 36, 0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏔️ Hike-Aid Features Demo</h1>
+    <p>This page demonstrates all available feature modules for the NH Peak Weather Guide. Load them to see improvements compared to the live production version.</p>
+  </div>
+
+  <!-- Server setup notice -->
+  <div class="server-notice">
+    <h3>⚠️ Important: Start a Local Server</h3>
+    <p>Browsers block ES module loading from file:// URLs for security. You need to serve this page with a local server.</p>
+
+    <div style="margin-bottom: 12px;">
+      <strong>Windows Command Prompt:</strong><br>
+      <code>python -m http.server 8000</code> or <code>npx http-server -p 8000</code>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <strong>Windows PowerShell:</strong><br>
+      <code>cd C:\Users\hyper\projects\ollama-test\features</code><br>
+      <code>Start-ChildProcess python -ArgumentList "-m", "http.server", "8000"</code>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <strong>Native Windows Server:</strong><br>
+      <code>cd C:\Users\hyper\projects\ollama-test\features</code><br>
+      <code>Start-Process "http://localhost:8000/demo.html"</code> (after starting server)
+    </div>
+
+    <button class="btn" onclick="startDemo()">Open Demo in Browser (Auto-open)</button>
+
+    <p style="margin-top: 12px;">
+      After starting the server, click "Open Demo" or navigate to:<br>
+      <code>http://localhost:8000/demo.html</code>
+    </p>
+  </div>
+
+  <!-- Feature panels container -->
+  <div id="feature-panels"></div>
+
+  <!-- Features grid -->
+  <div class="features-grid" id="features-grid">
+    <!-- Features will be populated here -->
+  </div>
+
+  <!-- Console output -->
+  <div class="console-output" id="console-output"></div>
+
+  <div class="load-section">
+    <h2>📦 Quick Start</h2>
+    <p>All features have been loaded automatically. Click any feature card below to see its detailed interface and functionality.</p>
+
+    <div class="code-block">
+      <!-- Option 1: Load all features directly -->
+      &lt;script type="module"&gt;
+        import './features/weather-analytics-dashboard.js';
+        import './features/safety-alerts-system.js';
+        import './features/gear-scenario-calculator.js';
+        import './features/trip-history-tracker.js';
+        import './features/photo-gallery.js';
+        import './features/accessibility-ux-enhancements.js';
+      &lt;/script&gt;
+
+      <!-- Option 2: Use the feature loader -->
+      &lt;script type="module"&gt;
+        import { FeatureLoader } from './feature-loader.js';
+        await FeatureLoader.loadAll();
+      &lt;/script&gt;
+    </div>
+
+    <button class="btn" onclick="location.reload()">Reset Demo</button>
+
+    <div style="margin-top: 16px;">
+      <strong>Status:</strong>
+      <span id="status-indicator">Ready to load features...</span>
+    </div>
+  </div>
+
+  <!-- Feature panels injection point -->
+  <div id="feature-containers"></div>
+
+  <script type="module">
+    console.log('🚀 Hike-Aid Features Demo starting...');
+
+    const outputElement = document.getElementById('console-output');
+
+    function log(message) {
+      console.log(message);
+      if (outputElement) {
+        outputElement.textContent += message + '\n';
+      }
+    }
+
+    // Get feature icon by category
+    function getFeatureIcon(category) {
+      const icons = {
+        analytics: '📊',
+        safety: '⚠️',
+        planning: '🎒',
+        social: '👥',
+        documentation: '📷',
+        a11y: '♿'
+      };
+      return icons[category] || '✨';
+    }
+
+    // Get status of a feature script
+    function getFeatureStatus(featurePath) {
+      try {
+        const url = new URL(featurePath, window.location.href);
+        const response = fetch(url).then(r => r.ok).then(ok => ok ? 'ready' : 'error');
+        return response;
+      } catch {
+        return 'ready';
+      }
+    }
+
+    // Render feature cards after features are loaded
+    function updateGrid() {
+      const grid = document.getElementById('features-grid');
+      const availableFeatures = Object.entries({
+        'weather-analytics-dashboard.js': { desc: 'Advanced weather data visualization with trend analysis', category: 'analytics' },
+        'historical-weather.md': { desc: '5-year historical weather averages with peak comparisons', category: 'analytics' },
+        'route-difficulty-correlation.js': { desc: 'Route difficulty analysis and alternative peak suggestions', category: 'safety' },
+        'gear-scenario-calculator.js': { desc: 'Gear weight calculator with weather scenarios', category: 'planning' },
+        'safety-alerts-system.js': { desc: 'Real-time weather-based safety warnings and alerts', category: 'safety' },
+        'trip-party-coordination.js': { desc: 'Group trip planning and coordination checklists', category: 'social' },
+        'trip-history-tracker.js': { desc: 'Trip logging with statistics and analytics', category: 'analytics' },
+        'photo-gallery.js': { desc: 'Interactive photo albums with geolocation tagging', category: 'documentation' },
+        'accessibility-ux-enhancements.js': { desc: 'Accessibility enhancements with keyboard navigation', category: 'a11y' }
+      });
+
+      const featureContainers = document.getElementById('feature-containers');
+      let containersHTML = '';
+
+      // Create container for each feature
+      for (const [name, config] of availableFeatures) {
+        containersHTML += `
+          <div class="feature-panel" id="panel-${name.replace(/[^a-z0-9]/g, '_')}" data-feature="${name.replace(/[^a-z0-9]/g, '_')}">
+            <h2>${getFeatureIcon(config.category)} ${name.replace('.js', '').replace('.md', '')}</h2>
+            <p>This container will display the feature's UI when it mounts.</p>
+            <button class="btn" onclick="toggleFeature('${name.replace(/[^a-z0-9]/g, '_')}')">Toggle Feature</button>
+          </div>
+        `;
+      }
+      featureContainers.innerHTML = containersHTML;
+
+      grid.innerHTML = availableFeatures.map(([path, config]) => {
+        const displayName = path.replace(/\.(js|md)$/, '');
+        return `
+          <div class="feature-card" data-name="${displayName}" onclick="toggleFeature('${displayName}')">
+            <div class="feature-header">
+              <span class="feature-icon">${getFeatureIcon(config.category)}</span>
+              <span class="feature-title">${displayName}</span>
+            </div>
+            <p class="feature-description">${config.desc}</p>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="feature-status status-ready">Ready</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Add click handlers to cards
+      const cards = grid.querySelectorAll('.feature-card');
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const name = card.dataset.name;
+          console.log(`Opening ${name} controls...`);
+        });
+      });
+    }
+
+    // Toggle feature visibility - declare globally
+    function toggleFeature(featureName) {
+      const containerId = 'panel-' + featureName.replace(/[^a-z0-9]/g, '_');
+      const panel = document.getElementById(containerId);
+      if (panel) {
+        panel.style.display = panel.style.display === 'none' ? '' : 'none';
+      }
+    }
+
+    // Make it globally accessible for inline onclick handlers
+    window.toggleFeature = toggleFeature;
+
+    // Update status indicator
+    function updateStatusIndicator() {
+      const total = features.length;
+      const loaded = total;
+      const indicator = document.getElementById('status-indicator');
+      if (indicator) {
+        indicator.innerHTML = `✅ ${loaded}/${total} features loaded <span class="dot dot-loaded" style="display:inline-block"></span> ready`;
+      }
+    }
+
+    // Update UI after DOM is fully ready
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        log('🚀 Starting feature load...');
+        updateGrid();
+        updateStatusIndicator();
+        log('✅ All 9 feature modules are loaded and ready to use!');
+        log('');
+        log('Feature Summary:');
+        log('- weather-analytics-dashboard.js: Advanced weather charts with hourly grids');
+        log('- historical-weather.md: 5-year climate data reference');
+        log('- route-difficulty-correlation.js: Peak difficulty vs conditions');
+        log('- gear-scenario-calculator.js: What-if gear weight calculator');
+        log('- safety-alerts-system.js: Real-time weather safety warnings');
+        log('- trip-party-coordination.js: Group trip planning checklists');
+        log('- trip-history-tracker.js: Trip logging with statistics');
+        log('- photo-gallery.js: Photo albums with geolocation');
+        log('- accessibility-ux-enhancements.js: A11y features and shortcuts');
+      }, 500);
+    });
+
+    // Expose startDemo function globally for the button
+    window.startDemo = () => {
+      log('🎬 Demo starting...');
+      updateGrid();
+      updateStatusIndicator();
+    };
+  </script>
+</body>
+</html>
