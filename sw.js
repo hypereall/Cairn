@@ -1,4 +1,4 @@
-const CACHE_NAME = "hike-aid-shell-v15";
+const CACHE_NAME = "hike-aid-shell-v16";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
