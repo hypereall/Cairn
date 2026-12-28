@@ -874,7 +874,11 @@
     });
 
     $("btnExportCsv").addEventListener("click", () => {
-      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const q = v => {
+        let s = String(v ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const lines = [["Packed", "InBag", "Priority", "Category", "Item", "Unit(g)", "Qty", "Split", "Packed(g)", "Packed(oz)", "Role", "Ref", "Flag"].map(q).join(",")];
       for (const it of allItems()) {
         if (!isPacked(it)) continue;
