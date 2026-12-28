@@ -6,6 +6,12 @@
   <title>Hike-Aid — NH Peak Weather Guide (Belknap Range &amp; White Mountains)</title>
   <meta name="description" content="Summit-adjusted hiking weather guide for the Belknap Range (Laconia, NH) and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, dynamic sunrise/sunset, onX/AllTrails links, and offline PWA support." />
   <meta name="theme-color" content="#0e6b8a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Hike-Aid — NH Peak Weather Guide" />
+  <meta property="og:description" content="Summit-adjusted hiking weather guide for the Belknap Range and White Mountains, NH with live NWS forecasts, lapse-rate wind chill, daylight planner, and offline PWA support." />
+  <meta property="og:url" content="https://hypereall.github.io/Hike-Aid/" />
+  <meta property="og:image" content="https://hypereall.github.io/Hike-Aid/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -3625,7 +3631,7 @@
       if (scrollDetail && window.innerWidth < 1024) {
         document.getElementById("btn-mobile-back").classList.remove("hidden");
         document.getElementById("btn-mobile-back").classList.add("inline-flex");
-        document.getElementById("detail-pane").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("detail-pane").scrollIntoView({ behavior: state.a11y.reduceMotion ? "auto" : "smooth", block: "start" });
       }
     }
 
@@ -3949,7 +3955,7 @@
     document.getElementById("toggle-lapse").addEventListener("change", e => { state.lapseEnabled = e.target.checked; renderAll(); });
     document.getElementById("sort-select").addEventListener("change", e => { state.sortBy = e.target.value; renderPeakList(); });
     document.getElementById("search-input").addEventListener("input", e => { state.query = e.target.value; renderPeakList(); });
-    document.getElementById("btn-mobile-back").addEventListener("click", () => document.getElementById("peak-list-pane").scrollIntoView({ behavior: "smooth", block: "start" }));
+    document.getElementById("btn-mobile-back").addEventListener("click", () => document.getElementById("peak-list-pane").scrollIntoView({ behavior: state.a11y.reduceMotion ? "auto" : "smooth", block: "start" }));
     document.getElementById("btn-map").addEventListener("click", () => {
       setMapsPopoverOpen(false);
       renderMapModal();
