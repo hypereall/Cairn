@@ -1,8 +1,9 @@
-const CACHE_NAME = "hike-aid-shell-v16";
+const CACHE_NAME = "hike-aid-shell-v17";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./gear.html",
+  "./fish.html",
   "./styles.css",
   "./manifest.json",
   "./icon.svg",
@@ -13,7 +14,9 @@ const SHELL_ASSETS = [
   "./data/peaks.js",
   "./data/peaks.json",
   "./data/gear.js",
-  "./data/gear.json"
+  "./data/gear.json",
+  "./data/waters.js",
+  "./data/waters.json"
 ];
 
 function canonicalCacheKey(req) {
@@ -52,7 +55,7 @@ self.addEventListener("fetch", event => {
   }
 
   const key = canonicalCacheKey(req);
-  const isDailyData = /\/data\/peaks\.(js|json)$/.test(url.pathname);
+  const isDailyData = /\/data\/(peaks|waters)\.(js|json)$/.test(url.pathname);
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || isDailyData) {
     event.respondWith(
       fetch(req)
