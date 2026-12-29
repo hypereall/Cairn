@@ -333,14 +333,17 @@ kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monosp
 .bg-black\/55 { background-color:rgba(0,0,0,0.55); }
 .col-span-2 { grid-column:span 2 / span 2; }
 .gap-3\.5 { gap:0.875rem; }
+.cursor-default { cursor:default; }
 .h-11 { height:2.75rem; }
 .h-12 { height:3rem; }
 .h-16 { height:4rem; }
 .leading-tight { line-height:1.25; }
 .max-h-28 { max-height:7rem; }
+.max-w-3xl { max-width:48rem; }
 .mb-2\.5 { margin-bottom:0.625rem; }
 .min-w-\[160px\] { min-width:160px; }
 .ml-auto { margin-left:auto; }
+.mr-auto { margin-right:auto; }
 .opacity-\[0\.22\] { opacity:0.22; }
 .p-3\.5 { padding:0.875rem; }
 .pb-6 { padding-bottom:1.5rem; }
