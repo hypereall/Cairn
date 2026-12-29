@@ -298,8 +298,8 @@
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R23",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "Size Large confirmed. 6.6 oz (187 g) claimed manufacturer weight (reference size unspecified; L typically ~5–15 g heavier)."
+      "flag": "OK — Verified",
+      "note": "187 g, user-confirmed; owns 2× for redundancy/backup (bump Qty to 2 if packing both)"
     },
     {
       "id": "R24",
@@ -310,20 +310,20 @@
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R24",
-      "flag": "REVIEW — Estimate",
-      "note": "Approximate weight, size Large, user-provided"
+      "flag": "OK — Verified",
+      "note": "730 g, user-confirmed (size Large)"
     },
     {
       "id": "R25",
       "cat": "Outerwear",
       "item": "Fjallraven High Coast Wind Jacket - Large",
       "pri": "P2",
-      "g": 345.0,
+      "g": 340.0,
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R25",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "Size Large confirmed. Official Men's size M ref = 345 g; L typically ~360–370 g."
+      "flag": "OK — Verified",
+      "note": "340 g, user-provided (size Large)"
     },
     {
       "id": "R26",
@@ -354,12 +354,12 @@
       "cat": "Footwear",
       "item": "Altra Timp 5 BOA trail runners - Size 10",
       "pri": "P1",
-      "g": 286.0,
+      "g": 285.0,
       "qty": 2,
       "role": "Worn",
       "ref": "R28",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "Size 10 confirmed. 286 g PER SHOE (not pair) per Altra reference; REI lists Men's half-pair at 10.9 oz / 309 g (1 lb 5.7 oz / 615 g pair). Multiply ×2 for pair."
+      "flag": "OK — Verified",
+      "note": "285 g PER SHOE (570 g pair), user-provided; size 10"
     },
     {
       "id": "R29",
@@ -370,8 +370,8 @@
       "qty": 2,
       "role": "Worn",
       "ref": "R29",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "Size 10 confirmed. 719 g PER BOOT (not pair) per KEEN reference (Zappos size 8.5 = 680 g / 1 lb 8 oz per boot; size 10 slightly heavier). Multiply ×2 for pair."
+      "flag": "OK — Verified",
+      "note": "719 g PER BOOT (1,438 g pair), user-confirmed; size 10"
     },
     {
       "id": "R30",
@@ -382,8 +382,8 @@
       "qty": 2,
       "role": "Worn",
       "ref": "R30",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "PER BOOT (not pair), size 9 ref for Bugaboot Plus IV (24.8 oz / 701 g; Celsius = 673 g). Size 10 runs slightly heavier; confirm tongue tag."
+      "flag": "OK — Verified",
+      "note": "701 g PER BOOT (1,402 g pair), user-confirmed; size 10"
     },
     {
       "id": "R31",
@@ -406,8 +406,8 @@
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R32",
-      "flag": "REVIEW — Estimate",
-      "note": "Est. hat-only weight (~3.3 oz). Amazon listing (B0B5LK1QY3) shows 0.35 lb (160 g) incl. gift box — weigh hat alone to confirm."
+      "flag": "OK — Verified",
+      "note": "95 g, user-confirmed (hat only)"
     },
     {
       "id": "R61",
@@ -490,8 +490,8 @@
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R38",
-      "flag": "REVIEW — Verify Variant",
-      "note": "Standard G10 reference; confirm your exact variant"
+      "flag": "OK — Verified",
+      "note": "108 g, user-confirmed"
     },
     {
       "id": "R39",
@@ -538,8 +538,8 @@
       "qty": 1,
       "role": "Carried-ON",
       "ref": "R43",
-      "flag": "REVIEW — Verify Variant",
-      "note": "Flash system without fuel stabilizer; confirm Fractile generation"
+      "flag": "OK — Verified",
+      "note": "371 g, user-confirmed (Flash system w/o fuel stabilizer)"
     },
     {
       "id": "R44",
@@ -594,24 +594,24 @@
       "cat": "Water Filtration",
       "item": "GRAYL GeoPress plastic version - capacity/color unconfirmed",
       "pri": "P1",
-      "g": 451.0,
+      "g": 450.0,
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R48",
-      "flag": "REVIEW — Verify Variant",
-      "note": "Approx. 15.9 oz empty, user-provided (confirm plastic variant). Full purifier (viruses, chemicals, heavy metals); doubles as water bottle (no extra bottle wt co…"
+      "flag": "OK — Verified",
+      "note": "450 g empty, user-provided; full purifier (viruses, chemicals, heavy metals); doubles as water bottle"
     },
     {
       "id": "R49",
       "cat": "Water Filtration",
       "item": "Sawyer Squeeze water filter (filter + 1x 32 oz pouch)",
       "pri": "P2",
-      "g": 113.0,
+      "g": 112.0,
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R49",
-      "flag": "REVIEW — Verify Variant",
-      "note": "Trail-stripped: 85 g filter + 28 g 1x 32 oz pouch w/ cap (full SP129 kit ~232 g owned). Bacteria/protozoa/microplastics only (no viruses/chemicals) — location-d…"
+      "flag": "OK — Verified",
+      "note": "112 g trail-stripped (filter + 1× 32 oz pouch), user-provided; bacteria/protozoa/microplastics only"
     },
     {
       "id": "R50",
@@ -642,12 +642,12 @@
       "cat": "Water Bottles",
       "item": "Cnoc Outdoors Vesica Collapsible Water Bottle - 1 L (28 mm)",
       "pri": "P2",
-      "g": 60.0,
+      "g": 58.0,
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R52",
-      "flag": "REVIEW — Estimate",
-      "note": "Collapsible 0.4 mm TPU, 28 mm thread (fits Sawyer Squeeze / Mini / Micro). Classic spec 60 g / 2.1 oz; newer Vesica revision listed 67 g / 2.4 oz — weigh to con…"
+      "flag": "OK — Verified",
+      "note": "58 g, user-provided; collapsible 0.4 mm TPU, 28 mm thread (fits Sawyer Squeeze / Mini / Micro)"
     },
     {
       "id": "R53",
@@ -678,12 +678,12 @@
       "cat": "Water Bottles",
       "item": "Cnoc Outdoors Vesica Collapsible Water Bottle - 1 L (42 mm Wide)",
       "pri": "P2",
-      "g": 60.0,
+      "g": 59.0,
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R55",
-      "flag": "REVIEW — Estimate",
-      "note": "Collapsible 0.4 mm TPU, 42 mm wide mouth (Amazon B09ZG1W6VP; fits Katadyn BeFree / HydraPak 42 mm). Classic spec 60 g / 2.1 oz; newer revision 67 g / 2.4 oz — w…"
+      "flag": "OK — Verified",
+      "note": "59 g, user-provided; collapsible 0.4 mm TPU, 42 mm wide mouth (fits Katadyn BeFree / HydraPak 42 mm)"
     },
     {
       "id": "R56",
@@ -694,8 +694,8 @@
       "qty": 1,
       "role": "Carried-Day",
       "ref": "R56",
-      "flag": "REVIEW — Size/Ref Est.",
-      "note": "PER PAIR. Lightweight 8 mm spikes (softshell toe); Size L fits Men's 10. BD ref 200–230 g."
+      "flag": "OK — Verified",
+      "note": "200 g PER PAIR, user-confirmed; Size L (fits Men's 10)"
     },
     {
       "id": "R57",
