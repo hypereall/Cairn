@@ -1,4 +1,4 @@
-const CACHE_NAME = "cairn-shell-v23";
+const CACHE_NAME = "cairn-shell-v24";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -56,7 +56,7 @@ self.addEventListener("fetch", event => {
   }
 
   const key = canonicalCacheKey(req);
-  const isDailyData = /\/data\/(peaks|waters)\.(js|json)$/.test(url.pathname);
+  const isDailyData = /\/data\/(peaks|waters|gear)\.(js|json)$/.test(url.pathname);
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || isDailyData) {
     event.respondWith(
       fetch(req)
