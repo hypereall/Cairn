@@ -5,7 +5,7 @@
 | App | Live Link | Purpose |
 | :--- | :--- | :--- |
 | **Cairn** | **[hypereall.github.io/Cairn/](https://hypereall.github.io/Cairn/)** | Summit-adjusted hiking weather, wind compass, elevation profiles, daylight planner & trip logs (`index.html`) |
-| **Cairn Kit** | **[hypereall.github.io/Cairn/gear.html](https://hypereall.github.io/Cairn/gear.html)** | Offline gear & pack checklist builder with 75 items, 6 seasonal presets, Big 3 breakdown & weather alerts (`gear.html`) |
+| **Cairn Kit** | **[hypereall.github.io/Cairn/gear.html](https://hypereall.github.io/Cairn/gear.html)** | Offline gear & pack checklist builder with 76 items, 6 seasonal presets, Big 3 breakdown & weather alerts (`gear.html`) |
 | **Cairn Riffle** | **[hypereall.github.io/Cairn/fish.html](https://hypereall.github.io/Cairn/fish.html)** | Tenkara fishing guide with 38 NH waters, live USGS gauges, 6 dams, hatch matcher & private catch log (`fish.html`) |
 
 *(Previously named **Hike-Aid** / **Tenkara-Aid**. Internal `localStorage` keys were preserved and all JSON backup importers still accept legacy backup files.)*
@@ -44,7 +44,7 @@
 ---
 
 ## PWA, Privacy & Security
-- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v24`, network-first for `data/peaks.*`, `data/gear.*`, and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and custom Cairn sunset icons (`favicon.ico`, `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`).
+- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v25`, network-first for `data/peaks.*`, `data/gear.*`, and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and custom Cairn sunset icons (`favicon.ico`, `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`).
 - **Strict Client-Side Security:** Content Security Policy (`connect-src 'self' https://api.weather.gov` on `index.html`, `'self'` on `gear.html`, `'self' https://api.weather.gov https://waterservices.usgs.gov` on `fish.html`), `strict-origin-when-cross-origin` referrer policy, same-origin HTTP-200 Service Worker cache guards, escaped outputs, CSV formula-injection guard, raster-only photo checks (SVG rejected), job-scoped GitHub Actions `contents: write` permissions, and `Object.hasOwn()` / prototype-pollution checks on backups (accepting **Full Cairn Suite** `cairn-suite`, single-app `Cairn` / `cairn-kit` / `cairn-riffle`, and legacy `Hike-Aid` / `hike-aid-gear` / `tenkara-aid` files). See [`SECURITY.md`](./SECURITY.md).
 - **Accessibility:** High-contrast mode, text size scaler (`Normal` / `Large` / `XL`), reduced-motion toggle, and screen-reader announcements synced across all three pages.
 
