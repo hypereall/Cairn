@@ -1,4 +1,4 @@
-const CACHE_NAME = "cairn-shell-v25";
+const CACHE_NAME = "cairn-shell-v26";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,11 @@ const SHELL_ASSETS = [
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon-180.png",
+  "./riffle-favicon.ico",
+  "./riffle-icon.svg",
+  "./riffle-icon-192.png",
+  "./riffle-icon-512.png",
+  "./riffle-apple-touch-icon-180.png",
   "./data/peaks.js",
   "./data/peaks.json",
   "./data/gear.js",

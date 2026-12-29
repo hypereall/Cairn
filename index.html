@@ -234,73 +234,121 @@
 
     <!-- Header -->
     <header id="hero-header" data-mood="clear" class="topo-header rounded-2xl bg-[var(--card)] border border-[var(--border)] px-4 sm:px-5 py-4 relative overflow-hidden">
-      <svg aria-hidden="true" class="hero-scene text-[var(--primary)]" viewBox="0 0 960 150" preserveAspectRatio="xMidYMax slice" fill="none">
+      <svg aria-hidden="true" class="hero-scene text-[var(--primary)]" viewBox="0 0 960 100" preserveAspectRatio="xMidYMid slice" fill="none">
         <defs>
-          <radialGradient id="hdr-sun-glow" cx="62%" cy="28%" r="34%">
-            <stop offset="0%" stop-color="var(--chart-3)" stop-opacity="0.58"/>
-            <stop offset="48%" stop-color="var(--chart-2)" stop-opacity="0.18"/>
-            <stop offset="100%" stop-color="var(--chart-2)" stop-opacity="0"/>
+          <linearGradient id="hdr-sky-clear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#203140" stop-opacity="0.72"/>
+            <stop offset="46%" stop-color="#697d8e" stop-opacity="0.62"/>
+            <stop offset="76%" stop-color="#e6a974" stop-opacity="0.78"/>
+            <stop offset="100%" stop-color="#f9d09c" stop-opacity="0.62"/>
+          </linearGradient>
+          <radialGradient id="hdr-sun-glow" cx="54%" cy="54%" r="24%">
+            <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.94"/>
+            <stop offset="44%" stop-color="#f4b378" stop-opacity="0.54"/>
+            <stop offset="100%" stop-color="#f4b378" stop-opacity="0"/>
           </radialGradient>
+          <linearGradient id="hdr-sky-overcast" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#24303c" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.42"/>
+          </linearGradient>
+          <linearGradient id="hdr-sky-rain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e2431" stop-opacity="0.76"/>
+            <stop offset="56%" stop-color="#194356" stop-opacity="0.66"/>
+            <stop offset="100%" stop-color="#2e6f82" stop-opacity="0.56"/>
+          </linearGradient>
+          <linearGradient id="hdr-sky-snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94b8d0" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#e2f0fa" stop-opacity="0.62"/>
+          </linearGradient>
+          <linearGradient id="hdr-sky-wind" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#163242" stop-opacity="0.68"/>
+            <stop offset="68%" stop-color="#3a6378" stop-opacity="0.56"/>
+            <stop offset="100%" stop-color="#e2a573" stop-opacity="0.52"/>
+          </linearGradient>
           <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.08"/>
+            <stop offset="0%" stop-color="#586a7c" stop-opacity="0.86"/>
+            <stop offset="100%" stop-color="#354656" stop-opacity="0.72"/>
           </linearGradient>
           <linearGradient id="ridge-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--chart-2)" stop-opacity="0.38"/>
-            <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.16"/>
+            <stop offset="0%" stop-color="#374b5d" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#1b2a36" stop-opacity="0.88"/>
           </linearGradient>
           <linearGradient id="ridge-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.46"/>
-            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.20"/>
+            <stop offset="0%" stop-color="#223546" stop-opacity="0.94"/>
+            <stop offset="100%" stop-color="#14222e" stop-opacity="0.96"/>
+          </linearGradient>
+          <linearGradient id="hdr-stone" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5a83a4"/>
+            <stop offset="55%" stop-color="#304e68"/>
+            <stop offset="100%" stop-color="#1a2f42"/>
           </linearGradient>
         </defs>
-        <!-- Weather Mood: Clear (sun disk + gentle rays) -->
+        <!-- Weather Mood: Clear Sunset -->
         <g class="hero-mood-layer mood-clear">
-          <rect width="960" height="150" fill="url(#hdr-sun-glow)"/>
-          <circle cx="595" cy="40" r="19" fill="var(--chart-3)" fill-opacity="0.72"/>
-          <circle cx="595" cy="40" r="32" stroke="var(--chart-3)" stroke-opacity="0.38" stroke-width="1.4"/>
-          <circle cx="595" cy="40" r="48" stroke="var(--chart-3)" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 6"/>
+          <rect width="960" height="100" fill="url(#hdr-sky-clear)"/>
+          <rect width="960" height="100" fill="url(#hdr-sun-glow)"/>
+          <circle cx="518" cy="54" r="24" fill="#ffe1ba" fill-opacity="0.86"/>
         </g>
-        <!-- Weather Mood: Overcast (valley cloud bank) -->
+        <!-- Weather Mood: Overcast -->
         <g class="hero-mood-layer mood-overcast">
-          <ellipse cx="470" cy="38" rx="115" ry="18" fill="var(--muted-foreground)" fill-opacity="0.26"/>
-          <ellipse cx="565" cy="30" rx="88" ry="16" fill="var(--muted-foreground)" fill-opacity="0.22"/>
-          <ellipse cx="705" cy="44" rx="120" ry="20" fill="var(--muted-foreground)" fill-opacity="0.20"/>
+          <rect width="960" height="100" fill="url(#hdr-sky-overcast)"/>
+          <ellipse cx="430" cy="24" rx="108" ry="14" fill="var(--muted-foreground)" fill-opacity="0.28"/>
+          <ellipse cx="565" cy="18" rx="92" ry="13" fill="var(--muted-foreground)" fill-opacity="0.24"/>
+          <ellipse cx="695" cy="28" rx="116" ry="15" fill="var(--muted-foreground)" fill-opacity="0.22"/>
         </g>
-        <!-- Weather Mood: Rain (angled streaks) -->
-        <g class="hero-mood-layer mood-rain" stroke="var(--chart-2)" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.55">
-          <line x1="410" y1="8" x2="398" y2="34"/><line x1="452" y1="18" x2="440" y2="46"/>
-          <line x1="496" y1="6" x2="484" y2="32"/><line x1="544" y1="22" x2="532" y2="50"/>
-          <line x1="592" y1="10" x2="580" y2="38"/><line x1="636" y1="24" x2="624" y2="54"/>
-          <line x1="684" y1="12" x2="672" y2="40"/><line x1="732" y1="20" x2="720" y2="48"/>
-          <line x1="780" y1="6" x2="768" y2="34"/><line x1="836" y1="18" x2="824" y2="46"/>
+        <!-- Weather Mood: Rain -->
+        <g class="hero-mood-layer mood-rain">
+          <rect width="960" height="100" fill="url(#hdr-sky-rain)"/>
+          <g stroke="#67e8f9" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.58">
+            <line x1="340" y1="4" x2="328" y2="30"/><line x1="378" y1="26" x2="366" y2="52"/>
+            <line x1="418" y1="6" x2="406" y2="32"/><line x1="468" y1="10" x2="456" y2="34"/>
+            <line x1="518" y1="4" x2="506" y2="30"/><line x1="556" y1="28" x2="544" y2="56"/>
+            <line x1="600" y1="6" x2="588" y2="32"/><line x1="646" y1="14" x2="634" y2="42"/>
+            <line x1="684" y1="6" x2="672" y2="32"/>
+          </g>
         </g>
-        <!-- Weather Mood: Snow (crisp drifting flakes) -->
-        <g class="hero-mood-layer mood-snow" fill="#e0f2fe" fill-opacity="0.78">
-          <circle cx="388" cy="24" r="2.2"/><circle cx="428" cy="42" r="1.6"/><circle cx="468" cy="18" r="2.5"/>
-          <circle cx="512" cy="36" r="1.8"/><circle cx="556" cy="22" r="2.6"/><circle cx="598" cy="46" r="1.5"/>
-          <circle cx="642" cy="16" r="2.3"/><circle cx="688" cy="38" r="2.0"/><circle cx="728" cy="24" r="1.7"/>
-          <circle cx="774" cy="44" r="2.4"/><circle cx="818" cy="20" r="1.9"/><circle cx="866" cy="34" r="2.2"/>
-          <circle cx="910" cy="18" r="1.6"/>
+        <!-- Weather Mood: Snow -->
+        <g class="hero-mood-layer mood-snow">
+          <rect width="960" height="100" fill="url(#hdr-sky-snow)"/>
+          <g fill="#ffffff" fill-opacity="0.94">
+            <circle cx="352" cy="18" r="2.2"/><circle cx="394" cy="36" r="1.8"/><circle cx="430" cy="14" r="2.4"/>
+            <circle cx="476" cy="24" r="2.0"/><circle cx="520" cy="14" r="2.3"/><circle cx="566" cy="34" r="1.9"/>
+            <circle cx="628" cy="20" r="2.2"/><circle cx="668" cy="38" r="1.9"/><circle cx="496" cy="46" r="1.6"/>
+          </g>
         </g>
-        <!-- Weather Mood: Wind (alpine ridge gusts) -->
-        <g class="hero-mood-layer mood-wind" stroke="var(--chart-3)" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.55">
-          <path d="M350 30 Q425 22 495 30 T610 26"/>
-          <path d="M410 48 Q490 40 570 48 T705 42"/>
-          <path d="M540 20 Q630 14 720 22 T845 18"/>
+        <!-- Weather Mood: Wind -->
+        <g class="hero-mood-layer mood-wind">
+          <rect width="960" height="100" fill="url(#hdr-sky-wind)"/>
+          <g stroke="#f7c892" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.58">
+            <path d="M350 22 Q430 14 505 22 T625 18"/>
+            <path d="M405 38 Q485 30 565 38 T705 32"/>
+            <path d="M525 14 Q615 8 705 16 T835 12"/>
+          </g>
         </g>
 
-        <!-- Distant Presidential Range silhouette -->
-        <path d="M180 150 L290 92 L352 106 L444 52 L500 76 L576 36 L638 66 L706 44 L768 72 L846 38 L920 68 L960 54 L960 150 Z" fill="url(#ridge-far)" stroke="var(--primary)" stroke-opacity="0.34" stroke-width="1.1"/>
-        <!-- Subtle snow-cap ridge highlights -->
-        <path d="M444 52 L426 66 L440 62 L448 68 L458 60 Z M576 36 L552 54 L570 49 L579 58 L596 47 Z M846 38 L822 55 L840 50 L850 58 L866 49 Z" fill="#e0f2fe" fill-opacity="0.32"/>
-        <!-- Mid alpine ridge -->
-        <path d="M270 150 L372 102 L438 118 L528 70 L584 92 L670 60 L734 90 L812 66 L876 92 L960 76 L960 150 Z" fill="url(#ridge-mid)" stroke="var(--chart-2)" stroke-opacity="0.48" stroke-width="1.2"/>
-        <!-- Foreground forested foothill + spruce line -->
-        <path d="M360 150 Q480 102 595 118 T820 96 T960 110 L960 150 Z" fill="url(#ridge-near)"/>
-        <path d="M512 118 l4 -12 l4 12 z M524 117 l5 -15 l5 15 z M542 120 l4 -11 l4 11 z M690 112 l4 -13 l4 13 z M702 114 l5 -16 l5 16 z M718 110 l3.5 -10 l3.5 10 z M858 104 l4.5 -14 l4.5 14 z M874 106 l5 -16 l5 16 z M894 108 l4 -12 l4 12 z" fill="var(--primary)" fill-opacity="0.52"/>
-        <!-- Fine topo contour line -->
-        <path d="M120 150 Q260 88 415 110 T710 74 T960 58" stroke="var(--chart-2)" stroke-opacity="0.28" stroke-width="0.9" stroke-dasharray="5 6"/>
+        <!-- Granite ridges matching icon.svg -->
+        <path d="M120 100 L260 58 L340 72 L430 34 L502 58 L586 30 L664 56 L748 34 L840 60 L960 44 L960 100 Z" fill="url(#ridge-far)"/>
+        <path d="M220 100 L356 68 L442 82 L528 52 L610 74 L700 48 L784 72 L878 56 L960 72 L960 100 Z" fill="url(#ridge-mid)"/>
+        <path d="M320 100 Q468 74 590 84 T850 72 T960 84 L960 100 Z" fill="url(#ridge-near)"/>
+        <!-- Subtle snow-cap highlights (shown on snow mood) -->
+        <path class="hero-mood-layer mood-snow" d="M430 34 L414 45 L426 42 L433 47 L442 40 Z M586 30 L568 43 L582 39 L590 45 L603 37 Z M748 34 L732 45 L744 42 L751 47 L761 40 Z" fill="#f0f9ff" fill-opacity="0.72"/>
+        <!-- Fine spruce accent along far ridge -->
+        <path d="M642 78 l4 -12 l4 12 z M654 79 l4.5 -14 l4.5 14 z M668 80 l3.5 -10 l3.5 10 z" fill="#14222e" fill-opacity="0.72"/>
+        <!-- Prominent 5-stone stacked slate-blue Cairn in center clearing -->
+        <g stroke="#12212e" stroke-width="1.6">
+          <ellipse cx="478" cy="84" rx="28" ry="6.6" fill="url(#hdr-stone)"/>
+          <ellipse cx="479" cy="72" rx="21" ry="5.5" fill="url(#hdr-stone)"/>
+          <ellipse cx="477" cy="62" rx="15.5" ry="4.6" fill="url(#hdr-stone)"/>
+          <ellipse cx="478" cy="52" rx="10.8" ry="3.8" fill="url(#hdr-stone)"/>
+          <ellipse cx="478" cy="43" rx="6.6" ry="3.2" fill="url(#hdr-stone)"/>
+        </g>
+        <!-- Warm sunset rim arcs (clear & wind moods) -->
+        <g class="hero-mood-layer mood-clear" fill="none" stroke="#f5be89" stroke-opacity="0.78" stroke-width="1.4" stroke-linecap="round">
+          <path d="M497 79 C504 81, 506 84, 504 87"/>
+          <path d="M493 68 C499 70, 500 73, 498 76"/>
+          <path d="M488 58 C493 60, 494 63, 492 65"/>
+          <path d="M485 49 C489 51, 490 53, 488 55"/>
+        </g>
       </svg>
       <div class="hero-scrim" aria-hidden="true"></div>
 

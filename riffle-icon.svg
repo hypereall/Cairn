@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Slate-grey to light-orange sunset sky (matches Cairn icon.svg) -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c2a35"/>
+      <stop offset="22%" stop-color="#334a5d"/>
+      <stop offset="40%" stop-color="#697d8e"/>
+      <stop offset="56%" stop-color="#e2a573"/>
+      <stop offset="69%" stop-color="#f7c892"/>
+      <stop offset="82%" stop-color="#fce0b8"/>
+      <stop offset="100%" stop-color="#e8b88a"/>
+    </linearGradient>
+    <!-- Soft sunset horizon halo -->
+    <radialGradient id="sunGlow" cx="62%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.92"/>
+      <stop offset="38%" stop-color="#f5b476" stop-opacity="0.56"/>
+      <stop offset="100%" stop-color="#f5b476" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Far & mid granite ridges -->
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#586a7c"/>
+      <stop offset="100%" stop-color="#354656"/>
+    </linearGradient>
+    <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#374b5d"/>
+      <stop offset="100%" stop-color="#1b2a36"/>
+    </linearGradient>
+    <!-- Cool slate-teal mountain stream / pool -->
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#174c60"/>
+      <stop offset="32%" stop-color="#0f3646"/>
+      <stop offset="100%" stop-color="#0a1c26"/>
+    </linearGradient>
+    <!-- Sunset shimmer reflecting on water -->
+    <linearGradient id="waterGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7c892" stop-opacity="0.44"/>
+      <stop offset="65%" stop-color="#22b8cf" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0a1c26" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Slate-blue stacked cairn stone fill -->
+    <linearGradient id="stoneBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e7391"/>
+      <stop offset="52%" stop-color="#304e68"/>
+      <stop offset="100%" stop-color="#1a2f42"/>
+    </linearGradient>
+    <linearGradient id="stoneRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb1ce" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#4e7391" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Natural cork tenkara grip -->
+    <linearGradient id="corkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2ba8b"/>
+      <stop offset="55%" stop-color="#c4925e"/>
+      <stop offset="100%" stop-color="#8c5f36"/>
+    </linearGradient>
+    <clipPath id="roundClip">
+      <rect x="0" y="0" width="512" height="512" rx="104" ry="104"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundClip)">
+    <!-- Sky backdrop -->
+    <rect width="512" height="410" fill="url(#sky)"/>
+    <rect width="512" height="410" fill="url(#sunGlow)"/>
+
+    <!-- Low sunset disk right of center, framing the tenkara rod tip -->
+    <circle cx="322" cy="276" r="76" fill="#ffe1ba" fill-opacity="0.88"/>
+
+    <!-- Far NH ridge silhouette -->
+    <path d="M0 330 L68 272 L148 298 L232 248 L314 282 L408 242 L512 292 L512 412 L0 412 Z" fill="url(#ridgeFar)"/>
+
+    <!-- Mid slate ridge -->
+    <path d="M0 364 L104 314 L196 342 L292 298 L398 334 L512 300 L512 412 L0 412 Z" fill="url(#ridgeMid)"/>
+
+    <!-- Subtle pine silhouettes on far left/right banks -->
+    <g fill="#192834" fill-opacity="0.86">
+      <path d="M44 360 l8-26 8 26z M58 364 l10-32 10 32z M448 346 l8-24 8 24z M466 350 l10-30 10 30z"/>
+    </g>
+
+    <!-- Calm mountain brook / pool -->
+    <rect x="0" y="384" width="512" height="128" fill="url(#waterGrad)"/>
+    <ellipse cx="322" cy="396" rx="135" ry="48" fill="url(#waterGlow)"/>
+
+    <!-- Soft sunset reflection streaks on the stream -->
+    <g fill="#fde68a" fill-opacity="0.34">
+      <rect x="278" y="394" width="84" height="3.5" rx="2"/>
+      <rect x="292" y="406" width="60" height="3" rx="1.5" fill-opacity="0.26"/>
+      <rect x="304" y="418" width="42" height="2.5" rx="1.2" fill-opacity="0.20"/>
+    </g>
+
+    <!-- Gentle cyan current lines -->
+    <g fill="none" stroke="#67e8f9" stroke-linecap="round">
+      <path d="M0 434 Q78 424 148 432" stroke-width="2.5" stroke-opacity="0.25"/>
+      <path d="M18 468 Q128 456 238 470 T482 464" stroke-width="2.8" stroke-opacity="0.26"/>
+      <path d="M108 494 Q256 484 410 496" stroke-width="2.5" stroke-opacity="0.20"/>
+    </g>
+
+    <!-- Foreground dark mossy granite bank / boulder under the cairn -->
+    <path d="M0 444 L0 398 Q62 374 142 380 Q222 376 286 404 Q306 416 296 426 Q216 446 0 444 Z" fill="#14222d"/>
+    <path d="M22 396 Q98 378 192 386 Q244 390 278 408" fill="none" stroke="#5b7a94" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Ground shadow under cairn -->
+    <ellipse cx="174" cy="404" rx="84" ry="12" fill="#09121a" fill-opacity="0.72"/>
+
+    <!-- 5-stone stacked slate-blue Cairn (offset left so rod + line breathe across right) -->
+    <!-- Base stone -->
+    <path d="M94 388 C94 366, 118 352, 174 351 C232 350, 254 364, 254 386 C254 402, 226 408, 174 408 C120 408, 94 402, 94 388 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4.5"/>
+    <path d="M112 368 C130 359, 154 356, 206 358 C226 359, 239 364, 242 370 C216 365, 154 364, 112 368 Z" fill="url(#stoneRim)"/>
+    <path d="M232 360 C246 367, 251 378, 248 391" fill="none" stroke="#f5be89" stroke-opacity="0.52" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Stone 2 -->
+    <path d="M116 339 C116 322, 136 312, 176 312 C216 312, 234 322, 234 338 C234 352, 214 358, 176 358 C134 358, 116 352, 116 339 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4.5"/>
+    <path d="M130 324 C146 317, 166 316, 199 318 C213 319, 222 323, 223 326 C199 322, 157 322, 130 324 Z" fill="url(#stoneRim)"/>
+    <path d="M217 319 C228 324, 231 334, 229 343" fill="none" stroke="#f5be89" stroke-opacity="0.56" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Stone 3 -->
+    <path d="M132 296 C132 281, 148 272, 174 272 C202 272, 218 282, 218 296 C218 308, 200 315, 174 315 C146 315, 132 308, 132 296 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4.2"/>
+    <path d="M144 283 C155 277, 170 276, 195 278 C204 279, 209 282, 210 285 C190 281, 160 281, 144 283 Z" fill="url(#stoneRim)"/>
+    <path d="M204 279 C212 284, 215 292, 213 301" fill="none" stroke="#f5be89" stroke-opacity="0.60" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Stone 4 -->
+    <path d="M146 258 C146 246, 158 238, 176 238 C194 238, 206 246, 206 258 C206 269, 194 275, 176 275 C158 275, 146 269, 146 258 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4"/>
+    <path d="M156 247 C165 242, 176 242, 192 244 C197 245, 200 247, 201 249 C187 246, 167 246, 156 247 Z" fill="url(#stoneRim)"/>
+    <path d="M195 244 C202 248, 204 255, 202 262" fill="none" stroke="#f5be89" stroke-opacity="0.64" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Cap stone -->
+    <path d="M158 224 C158 214, 166 205, 175 205 C185 205, 192 214, 192 224 C192 234, 185 240, 175 240 C165 240, 158 234, 158 224 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="3.8"/>
+    <path d="M166 214 C170 209, 176 208, 183 211" fill="none" stroke="#8bb1ce" stroke-opacity="0.85" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M185 212 C189 216, 190 223, 188 229" fill="none" stroke="#f5be89" stroke-opacity="0.68" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- TENKARA ROD (no reel!) leaning cleanly against the cairn -->
+    <!-- Shadow cast onto right edge of cairn -->
+    <line x1="196" y1="362" x2="214" y2="288" stroke="#0b151e" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Telescoping rod blank curving gracefully toward sunset sky -->
+    <path d="M174 378 C222 308, 286 206, 356 146 C378 128, 398 118, 422 118" fill="none" stroke="#0e1b26" stroke-width="11" stroke-linecap="round"/>
+    <path d="M174 378 C222 308, 286 206, 356 146 C378 128, 398 118, 422 118" fill="none" stroke="#2d4254" stroke-width="7.5" stroke-linecap="round"/>
+    <!-- Subtle warm sunset highlight along the rod blank (tapers thinner toward tip) -->
+    <path d="M214 322 C258 256, 306 192, 358 148" fill="none" stroke="#f7c892" stroke-opacity="0.68" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M358 148 C378 130, 398 118, 422 118" fill="none" stroke="#ffe1ba" stroke-opacity="0.92" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Dark telescoping segment rings (collars) -->
+    <path d="M244 274 l7 5 M290 212 l6 5 M338 160 l5 5" stroke="#0b151e" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Natural cork tenkara grip resting on bank boulder (clearly no reel!) -->
+    <path d="M128 424 L182 362" stroke="#101c26" stroke-width="22" stroke-linecap="round"/>
+    <path d="M128 424 L182 362" stroke="url(#corkGrad)" stroke-width="16" stroke-linecap="round"/>
+    <!-- Subtle cork ring bands -->
+    <path d="M138 408 l7 6 M150 394 l7 6 M162 380 l7 6 M172 368 l7 6" stroke="#8a5d34" stroke-opacity="0.45" stroke-width="1.6"/>
+    <!-- Winding check & butt cap -->
+    <line x1="179" y1="360" x2="188" y2="368" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="127" cy="425" r="8" fill="#1f3140" stroke="#94a3b8" stroke-width="2"/>
+
+    <!-- Hi-vis orange/gold level line arcing gracefully from rod tip down to water -->
+    <path d="M422 118 C438 184, 412 292, 376 420" fill="none" stroke="#fb923c" stroke-opacity="0.42" stroke-width="5" stroke-linecap="round"/>
+    <path d="M422 118 C438 184, 412 292, 376 420" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Concentric cyan water ripples where the kebari kisses the stream -->
+    <ellipse cx="375" cy="432" rx="14" ry="4.5" fill="none" stroke="#a5f3fc" stroke-width="2.8" stroke-opacity="0.95"/>
+    <ellipse cx="375" cy="432" rx="34" ry="10.5" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-opacity="0.68"/>
+    <ellipse cx="375" cy="432" rx="58" ry="17" fill="none" stroke="#0891b2" stroke-width="1.8" stroke-opacity="0.42"/>
+
+    <!-- Tiny sakasa kebari silhouette touching the ripple center -->
+    <g transform="translate(375,428)">
+      <path d="M-9 -6 L0 0 L9 -6" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="4.5" ry="2.2" fill="#f97316"/>
+    </g>
+
+    <!-- Subtle inner border frame matching Cairn icon.svg -->
+    <rect x="3" y="3" width="506" height="506" rx="101" ry="101" fill="none" stroke="#cbd5e1" stroke-opacity="0.18" stroke-width="6"/>
+  </g>
+</svg>
