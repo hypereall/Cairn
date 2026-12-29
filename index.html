@@ -2768,7 +2768,7 @@
               <div class="flex items-center justify-between gap-2 mt-1">
                 <div class="min-w-0">
                   <div class="text-base font-semibold tabular-nums leading-tight">${fmtWind(m.sustainEst)}</div>
-                  <div class="text-[var(--muted-foreground)] mt-0.5 tabular-nums truncate">${esc(m.windDir || "Calm")} &middot; gusts ${fmtWind(m.gustEst)}</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5 tabular-nums leading-snug">${esc(m.windDir || "Calm")}<br/>Gusts ${fmtWind(m.gustEst)}</div>
                 </div>
                 ${windCompassSvg(deg, m.windDir, /exposed|headwind/i.test(wx.label || ""))}
               </div>

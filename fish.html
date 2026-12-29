@@ -492,8 +492,13 @@
     function getGauge(id) { return state.gauges.find(g => g.id === id) || null; }
     function getZoneWx(zone) { return Object.hasOwn(state.wxByZone, zone) ? state.wxByZone[zone] : null; }
 
+    function isWinterSeason() { const m = new Date().getMonth(); return m >= 10 || m <= 3; }
     function flowBand(g) {
-      if (!g || typeof g.cfs !== "number") return { code: "unknown", label: "CHECK LIVE", cls: "status-base", pct: 0, risk: 1 };
+      if (!g || typeof g.cfs !== "number") {
+        return isWinterSeason()
+          ? { code: "unknown", label: "ICE / OFFLINE", cls: "status-base", pct: 0, risk: 1 }
+          : { code: "unknown", label: "CHECK LIVE", cls: "status-base", pct: 0, risk: 1 };
+      }
       if (g.cfs < g.lowCfs) return { code: "low", label: "LOW", cls: "status-caution", pct: Math.max(8, (g.cfs / g.primeMaxCfs) * 50), risk: 1 };
       if (g.cfs <= g.primeMaxCfs) return { code: "prime", label: "PRIME", cls: "status-go", pct: 32 + ((g.cfs - g.lowCfs) / Math.max(1, g.primeMaxCfs - g.lowCfs)) * 34, risk: 0 };
       if (g.cfs <= g.highMaxCfs) return { code: "high", label: "HIGH", cls: "status-caution", pct: 68 + ((g.cfs - g.primeMaxCfs) / Math.max(1, g.highMaxCfs - g.primeMaxCfs)) * 22, risk: 2 };
@@ -553,7 +558,9 @@
 
     function sparklineSvg(series) {
       if (!Array.isArray(series) || series.length < 2) {
-        return `<div class="text-[11px] text-[var(--muted-foreground)]">Tap <strong>Refresh Live</strong> to plot the 48h flow curve.</div>`;
+        return isWinterSeason()
+          ? `<div class="text-[11px] text-[var(--muted-foreground)] leading-snug">No active USGS reading — small NH mountain gauges are often ice-affected or seasonal in winter. Check the USGS link or a mainstem gauge.</div>`
+          : `<div class="text-[11px] text-[var(--muted-foreground)]">Tap <strong>Refresh Live</strong> to plot the 48h flow curve.</div>`;
       }
       const w = 320, h = 44, p = 4;
       const min = Math.min(...series), max = Math.max(...series);
@@ -743,7 +750,7 @@
               </div>
               ${sparklineSvg(g?.cfsSeries)}
               <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-                <span>${g ? esc(trendArrow(g.trend)) : "No gauge"} &middot; ${g && g.waterTempF == null ? "No temp sensor (use thermometer)" : "USGS sensor"}</span>
+                <span>${g ? (typeof g.cfs === "number" ? esc(trendArrow(g.trend)) : (isWinterSeason() ? "Likely ice-affected / offline" : "No active reading")) : "No gauge"} &middot; ${g && g.waterTempF == null ? "No temp sensor (use thermometer)" : "USGS sensor"}</span>
                 ${g ? `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">USGS &rarr;</a>` : ""}
               </div>
             </div>
