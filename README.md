@@ -44,7 +44,7 @@
 ---
 
 ## PWA, Privacy & Security
-- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v19`, network-first for daily `data/peaks.*` and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and split `any` / `maskable` SVG & PNG icons.
+- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v20`, network-first for daily `data/peaks.*` and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and split `any` / `maskable` SVG & PNG icons.
 - **Strict Client-Side Security:** Content Security Policy (`connect-src 'self' https://api.weather.gov` on `index.html`, `'self'` on `gear.html`, `'self' https://api.weather.gov https://waterservices.usgs.gov` on `fish.html`), `strict-origin-when-cross-origin` referrer policy, same-origin HTTP-200 Service Worker cache guards, escaped outputs, CSV formula-injection guard, raster-only photo checks (SVG rejected), job-scoped GitHub Actions `contents: write` permissions, and `Object.hasOwn()` / prototype-pollution checks on backups (accepting both `Cairn` / `cairn-kit` / `cairn-riffle` and legacy `Hike-Aid` / `hike-aid-gear` / `tenkara-aid` files). See [`SECURITY.md`](./SECURITY.md).
 - **Accessibility:** High-contrast mode, text size scaler (`Normal` / `Large` / `XL`), reduced-motion toggle, and screen-reader announcements synced across all three pages.
 

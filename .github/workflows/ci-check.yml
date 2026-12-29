@@ -1,0 +1,76 @@
+name: CI Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Compile Python scripts
+        run: python3 -m py_compile scripts/sync_data.py scripts/update_forecasts.py scripts/update_fishing.py
+
+      - name: Check JSON/JS data parity & manifest
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+
+          for name, var in [('peaks', 'HIKE_AID_PEAKS'), ('gear', 'HIKE_AID_GEAR'), ('waters', 'HIKE_AID_WATERS')]:
+              j = json.load(open(f'data/{name}.json', encoding='utf-8'))
+              js = open(f'data/{name}.js', encoding='utf-8').read()
+              assert f'window.{var} =' in js, f'data/{name}.js missing window.{var}'
+              payload = js.split('=', 1)[1].strip().rstrip(';')
+              assert json.loads(payload) == j, f'data/{name}.json and data/{name}.js are out of sync (run scripts/sync_data.py)'
+
+          m = json.load(open('manifest.json', encoding='utf-8'))
+          for sc in m.get('shortcuts', []):
+              target = sc['url'].lstrip('./')
+              assert os.path.exists(target), f'manifest shortcut missing: {target}'
+
+          for fname in ['index.html', 'gear.html', 'fish.html']:
+              html = open(fname, encoding='utf-8').read()
+              assert 'Content-Security-Policy' in html, f'{fname} missing CSP meta tag'
+              ext = re.findall(r'<(?:script|link|img)\b[^>]+(?:src|href)=["\']https?://[^"\']+["\']', html, re.I)
+              assert not ext, f'{fname} has external runtime resource: {ext}'
+
+          print('PASS: JSON/JS parity, manifest shortcuts, and CSP/external-free checks')
+          PY
+
+      - name: Syntax-check JS and inline HTML scripts
+        run: |
+          node --check sw.js data/peaks.js data/gear.js data/waters.js
+          node - <<'JS'
+          const fs = require('fs'), cp = require('child_process'), os = require('os'), path = require('path');
+          for (const f of ['index.html', 'gear.html', 'fish.html']) {
+            const h = fs.readFileSync(f, 'utf8');
+            const scripts = [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+            if (!scripts.length) throw new Error(`${f} has no inline scripts`);
+            scripts.forEach((sc, i) => {
+              const tmp = path.join(os.tmpdir(), `ci-${f}-${i}.js`);
+              fs.writeFileSync(tmp, sc);
+              try { cp.execFileSync('node', ['--check', tmp], { stdio: 'inherit' }); }
+              finally { fs.unlinkSync(tmp); }
+            });
+          }
+          console.log('PASS: All JS syntax checks OK');
+          JS
