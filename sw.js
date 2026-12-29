@@ -1,4 +1,4 @@
-const CACHE_NAME = "cairn-shell-v21";
+const CACHE_NAME = "cairn-shell-v22";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   "./fish.html",
   "./styles.css",
   "./manifest.json",
+  "./favicon.ico",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",

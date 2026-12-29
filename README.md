@@ -6,7 +6,7 @@
 | :--- | :--- | :--- |
 | **Cairn** | **[hypereall.github.io/Cairn/](https://hypereall.github.io/Cairn/)** | Summit-adjusted hiking weather, wind compass, elevation profiles, daylight planner & trip logs (`index.html`) |
 | **Cairn Kit** | **[hypereall.github.io/Cairn/gear.html](https://hypereall.github.io/Cairn/gear.html)** | Offline gear & pack checklist builder with 75 items, 6 seasonal presets, Big 3 breakdown & weather alerts (`gear.html`) |
-| **Cairn Riffle** | **[hypereall.github.io/Cairn/fish.html](https://hypereall.github.io/Cairn/fish.html)** | Tenkara fishing guide with 36 NH waters, live USGS gauges, 6 dams, hatch matcher & private catch log (`fish.html`) |
+| **Cairn Riffle** | **[hypereall.github.io/Cairn/fish.html](https://hypereall.github.io/Cairn/fish.html)** | Tenkara fishing guide with 38 NH waters, live USGS gauges, 6 dams, hatch matcher & private catch log (`fish.html`) |
 
 *(Previously named **Hike-Aid** / **Tenkara-Aid**. Internal `localStorage` keys were preserved and all JSON backup importers still accept legacy backup files.)*
 
@@ -24,9 +24,9 @@
 ---
 
 ## Cairn Riffle — Tenkara Fishing ([`fish.html`](./fish.html))
-- **Waters Included (36):**
-  - **Belknap / Laconia (13):** Poorfarm Brook, Gunstock River, Tioga River, Durkee Brook, Jewett Brook, Black Brook, Badger Brook, Chapman Brook, Durgin Brook, West Alton Brook, Winnipesaukee River, Saltmarsh Pond, Lily Pond
-  - **Sandwich Range & Kanc (13):** Flat Mountain Pond, Pond Brook, Drakes Brook, Bearcamp River, Cold River, Swift River, Hobbs Brook, Champney Brook, Rob Brook, Stony Brook (Albany), Deer Brook, Mad River, Beebe River
+- **Waters Included (38):**
+  - **Belknap / Laconia (14):** Poorfarm Brook, Gunstock River, Tioga River, Durkee Brook, Jewett Brook, Black Brook, Badger Brook, Chapman Brook, Durgin Brook, West Alton Brook, Winnipesaukee River, Saltmarsh Pond, Lily Pond, Shannon Brook (Brook Walk)
+  - **Sandwich Range & Kanc (14):** Flat Mountain Pond, Pond Brook, Drakes Brook, Smarts Brook, Bearcamp River, Cold River, Swift River, Hobbs Brook, Champney Brook, Rob Brook, Stony Brook (Albany), Deer Brook, Mad River, Beebe River
   - **Jackson / Saco Valley (10):** Slippery Brook, Saco River, Ellis River, Rocky Branch, Wildcat Brook, East Branch Saco River, Albany Brook, Bartlett Brook, Razor Brook, Stony Brook (Bartlett)
 - **Live USGS Stream Gauges (8) + Twice-Daily Snapshot:** Tracks discharge (`cfs`), gage height (`ft`), water temp (`°F`, when reported), flow trend (`rising` / `falling` / `steady`), and **24-point sparkline SVGs** via [`scripts/update_fishing.py`](./scripts/update_fishing.py) and [`.github/workflows/update-fishing.yml`](./.github/workflows/update-fishing.yml) (`11:30 & 21:30 UTC`):
   - Winnipesaukee River at Tilton (`01081000`), Bearcamp River at South Tamworth (`01064801`), Swift River below Hobbs Br (`01064485`), East Branch Pemigewasset at Lincoln (`01074520`), Pemigewasset River at Plymouth (`01076500`), Baker River near Rumney (`01076000`), Ellis River near Jackson (`01064300`), Saco River near Conway (`01064500`). *(Smaller mountain gauges may report no data during late-December ice conditions.)*
@@ -44,7 +44,7 @@
 ---
 
 ## PWA, Privacy & Security
-- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v21`, network-first for daily `data/peaks.*` and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and split `any` / `maskable` SVG & PNG icons.
+- **Installable Offline PWA:** [`manifest.json`](./manifest.json) (shortcuts: `Cairn`, `Kit`, `Riffle`), [`sw.js`](./sw.js) (`cairn-shell-v22`, network-first for daily `data/peaks.*` and `data/waters.*` snapshots, offline fallback), self-hosted [`styles.css`](./styles.css) (zero external runtime CDNs), and custom Cairn sunset icons (`favicon.ico`, `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`).
 - **Strict Client-Side Security:** Content Security Policy (`connect-src 'self' https://api.weather.gov` on `index.html`, `'self'` on `gear.html`, `'self' https://api.weather.gov https://waterservices.usgs.gov` on `fish.html`), `strict-origin-when-cross-origin` referrer policy, same-origin HTTP-200 Service Worker cache guards, escaped outputs, CSV formula-injection guard, raster-only photo checks (SVG rejected), job-scoped GitHub Actions `contents: write` permissions, and `Object.hasOwn()` / prototype-pollution checks on backups (accepting **Full Cairn Suite** `cairn-suite`, single-app `Cairn` / `cairn-kit` / `cairn-riffle`, and legacy `Hike-Aid` / `hike-aid-gear` / `tenkara-aid` files). See [`SECURITY.md`](./SECURITY.md).
 - **Accessibility:** High-contrast mode, text size scaler (`Normal` / `Large` / `XL`), reduced-motion toggle, and screen-reader announcements synced across all three pages.
 
@@ -68,11 +68,11 @@ python3 scripts/update_fishing.py
 ## Repo Files
 - [`index.html`](./index.html) — **Cairn** weather app UI & live NWS refresh
 - [`gear.html`](./gear.html) — **Cairn Kit** offline Pack Builder
-- [`fish.html`](./fish.html) — **Cairn Riffle** Tenkara companion (36 waters, USGS gauges, dams & catch log)
+- [`fish.html`](./fish.html) — **Cairn Riffle** Tenkara companion (38 waters, USGS gauges, dams & catch log)
 - [`styles.css`](./styles.css) — Self-hosted offline stylesheet shared by `index.html` and `fish.html`
 - [`data/peaks.json`](./data/peaks.json) & [`data/peaks.js`](./data/peaks.js) — 25 NH peaks & NWS forecast snapshot
 - [`data/gear.json`](./data/gear.json) & [`data/gear.js`](./data/gear.js) — 75 gear items, swap groups & presets
-- [`data/waters.json`](./data/waters.json) & [`data/waters.js`](./data/waters.js) — 36 NH waters, 8 USGS gauges, 6 dams, hatches & official links
+- [`data/waters.json`](./data/waters.json) & [`data/waters.js`](./data/waters.js) — 38 NH waters, 8 USGS gauges, 6 dams, hatches & official links
 - [`scripts/sync_data.py`](./scripts/sync_data.py) — Generates `file://`-safe `data/*.js` wrappers from `data/*.json`
 - [`scripts/update_forecasts.py`](./scripts/update_forecasts.py) — Stdlib-only NWS updater
 - [`scripts/update_fishing.py`](./scripts/update_fishing.py) — Stdlib-only USGS Instantaneous Values updater
