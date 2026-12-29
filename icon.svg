@@ -1,41 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
+    <!-- Slate-grey to light-orange sunset sky (visible above the ridges!) -->
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1e293b"/>
-      <stop offset="48%" stop-color="#0e5f7f"/>
-      <stop offset="78%" stop-color="#22b8cf"/>
-      <stop offset="100%" stop-color="#cfe9f2"/>
+      <stop offset="0%" stop-color="#1e2b36"/>
+      <stop offset="22%" stop-color="#354b5e"/>
+      <stop offset="40%" stop-color="#697d8e"/>
+      <stop offset="56%" stop-color="#e2a573"/>
+      <stop offset="70%" stop-color="#f7c892"/>
+      <stop offset="100%" stop-color="#fce0b8"/>
     </linearGradient>
-    <radialGradient id="sun" cx="50%" cy="52%" r="36%">
-      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.98"/>
-      <stop offset="45%" stop-color="#f6bd60" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#22b8cf" stop-opacity="0"/>
+    <!-- Soft sunset horizon halo -->
+    <radialGradient id="sunGlow" cx="50%" cy="56%" r="48%">
+      <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.95"/>
+      <stop offset="38%" stop-color="#f5b476" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#f5b476" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="ridgeBack" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#475569"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+    <!-- Far & mid granite ridge gradients -->
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#586a7c"/>
+      <stop offset="100%" stop-color="#364656"/>
     </linearGradient>
-    <linearGradient id="ridgeFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#334155"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b4d5f"/>
+      <stop offset="100%" stop-color="#1f2c38"/>
     </linearGradient>
-    <clipPath id="round">
-      <rect width="512" height="512" rx="112"/>
+    <!-- Slate-blue stacked cairn stone fill -->
+    <linearGradient id="stoneBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e7391"/>
+      <stop offset="52%" stop-color="#304e68"/>
+      <stop offset="100%" stop-color="#1a2f42"/>
+    </linearGradient>
+    <linearGradient id="stoneRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb1ce" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#4e7391" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="roundClip">
+      <rect x="0" y="0" width="512" height="512" rx="104" ry="104"/>
     </clipPath>
   </defs>
-  <g clip-path="url(#round)">
+
+  <g clip-path="url(#roundClip)">
+    <!-- Sky backdrop -->
     <rect width="512" height="512" fill="url(#sky)"/>
-    <circle cx="290" cy="245" r="145" fill="url(#sun)"/>
-    <circle cx="290" cy="245" r="46" fill="#fef3c7" fill-opacity="0.92"/>
-    <!-- Distant hazy slate-blue range -->
-    <path d="M-20 385 L125 225 L235 322 L338 195 L430 302 L532 238 L532 520 L-20 520 Z" fill="url(#ridgeBack)" fill-opacity="0.92"/>
-    <!-- Sunlit cyan-frost snow cap -->
-    <path d="M338 195 L368 232 L346 226 L332 240 L318 228 Z" fill="#e0f2fe" fill-opacity="0.9"/>
-    <path d="M125 225 L152 254 L132 248 L118 262 L106 248 Z" fill="#dbeafe" fill-opacity="0.82"/>
-    <!-- Foreground dark slate-grey peak -->
-    <path d="M-20 445 L108 320 L195 390 L282 288 L398 415 L532 330 L532 520 L-20 520 Z" fill="url(#ridgeFront)"/>
-    <path d="M282 288 L314 324 L290 317 L272 332 L259 318 Z" fill="#bae6fd" fill-opacity="0.92"/>
-    <!-- Subtle cyan horizon mist ribbon -->
-    <path d="M64 438 Q186 408 268 430 T456 426" fill="none" stroke="#67e8f9" stroke-width="11" stroke-linecap="round" stroke-opacity="0.72"/>
+    <rect width="512" height="512" fill="url(#sunGlow)"/>
+
+    <!-- Low sunset disk behind the ridge -->
+    <circle cx="256" cy="298" r="78" fill="#ffe1ba" fill-opacity="0.88"/>
+
+    <!-- Far NH ridge silhouette -->
+    <path d="M0 360 L78 296 L154 320 L236 270 L318 308 L406 266 L512 318 L512 512 L0 512 Z" fill="url(#ridgeFar)"/>
+
+    <!-- Mid slate ridge -->
+    <path d="M0 398 L108 338 L206 372 L308 326 L414 366 L512 332 L512 512 L0 512 Z" fill="url(#ridgeMid)"/>
+
+    <!-- Foreground dark slate ledge / ground -->
+    <path d="M0 438 Q128 408 256 416 T512 436 L512 512 L0 512 Z" fill="#16212b"/>
+
+    <!-- Subtle warm sunset rim reflection on the ledge -->
+    <ellipse cx="256" cy="422" rx="126" ry="12" fill="#f4b378" fill-opacity="0.18"/>
+
+    <!-- Ground shadow under cairn -->
+    <ellipse cx="256" cy="424" rx="108" ry="14" fill="#0d151c" fill-opacity="0.65"/>
+
+    <!-- Iconic 5-stone stacked Cairn (slate-blue with subtle warm sunset edge) -->
+    <!-- Base stone -->
+    <path d="M150 404 C150 376, 178 360, 254 358 C332 356, 362 374, 362 402 C362 422, 326 428, 256 428 C184 428, 150 422, 150 404 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="5"/>
+    <path d="M172 380 C196 368, 228 364, 294 366 C322 367, 340 374, 344 381 C308 375, 228 374, 172 380 Z" fill="url(#stoneRim)"/>
+    <path d="M332 369 C352 377, 358 392, 354 408" fill="none" stroke="#f5be89" stroke-opacity="0.48" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Stone 2 -->
+    <path d="M178 340 C178 318, 204 304, 258 304 C312 304, 336 318, 336 338 C336 356, 308 364, 256 364 C202 364, 178 356, 178 340 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="5"/>
+    <path d="M196 320 C216 311, 242 309, 288 311 C306 312, 318 318, 320 322 C288 317, 232 316, 196 320 Z" fill="url(#stoneRim)"/>
+    <path d="M312 313 C326 320, 332 332, 329 345" fill="none" stroke="#f5be89" stroke-opacity="0.52" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Stone 3 -->
+    <path d="M198 282 C198 263, 220 252, 254 252 C292 252, 314 264, 314 282 C314 298, 290 307, 256 307 C218 307, 198 298, 198 282 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="5"/>
+    <path d="M214 266 C228 259, 248 257, 282 260 C294 261, 301 265, 302 268 C276 263, 236 263, 214 266 Z" fill="url(#stoneRim)"/>
+    <path d="M294 260 C306 266, 310 276, 307 288" fill="none" stroke="#f5be89" stroke-opacity="0.55" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Stone 4 -->
+    <path d="M218 232 C218 216, 234 206, 258 206 C282 206, 298 216, 298 232 C298 247, 282 254, 258 254 C234 254, 218 247, 218 232 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4.5"/>
+    <path d="M230 218 C242 212, 258 211, 278 214 C285 215, 289 218, 290 220 C272 216, 246 216, 230 218 Z" fill="url(#stoneRim)"/>
+    <path d="M283 213 C292 218, 294 227, 292 237" fill="none" stroke="#f5be89" stroke-opacity="0.58" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Cap stone -->
+    <path d="M234 188 C234 174, 244 162, 256 162 C269 162, 278 174, 278 188 C278 200, 270 208, 256 208 C242 208, 234 200, 234 188 Z" fill="url(#stoneBody)" stroke="#12212e" stroke-width="4"/>
+    <path d="M244 174 C249 168, 256 166, 266 170" fill="none" stroke="#8bb1ce" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M269 172 C274 177, 275 186, 272 194" fill="none" stroke="#f5be89" stroke-opacity="0.62" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Subtle inner border frame for classic favicon polish -->
+    <rect x="3" y="3" width="506" height="506" rx="101" ry="101" fill="none" stroke="#cbd5e1" stroke-opacity="0.18" stroke-width="6"/>
   </g>
 </svg>

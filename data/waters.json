@@ -340,8 +340,8 @@
       "maxTempF": 48,
       "bug": "Early Black Stoneflies & Midges",
       "fly": "Black Kebari / Zebra Midge",
-      "size": "#16–#20",
-      "tippet": "5X–6X",
+      "size": "#16\u2013#20",
+      "tippet": "5X\u20136X",
       "note": "Fish slow afternoon pockets once sun warms the water."
     },
     {
@@ -353,7 +353,7 @@
       "maxTempF": 56,
       "bug": "Hendrickson / Quill Gordon",
       "fly": "Adams Kebari / Hare's Ear Sakasa",
-      "size": "#12–#14",
+      "size": "#12\u2013#14",
       "tippet": "5X",
       "note": "Classic NH spring hatch; look for overcast afternoons."
     },
@@ -366,8 +366,8 @@
       "maxTempF": 62,
       "bug": "Caddis (Grannon / Tan)",
       "fly": "Elk Hair Caddis / Partridged Kebari",
-      "size": "#14–#16",
-      "tippet": "4X–5X",
+      "size": "#14\u2013#16",
+      "tippet": "4X\u20135X",
       "note": "Pulsing a wet kebari through riffles triggers fierce strikes."
     },
     {
@@ -379,9 +379,9 @@
       "maxTempF": 66,
       "bug": "Sulphurs & Yellow Sally",
       "fly": "Yellow Sakasa Kebari / Light Cahill",
-      "size": "#14–#18",
+      "size": "#14\u2013#18",
       "tippet": "5X",
-      "note": "Best low-light / dusk window; monitor water temp ≥65°F."
+      "note": "Best low-light / dusk window; monitor water temp \u226565\u00b0F."
     },
     {
       "months": [
@@ -393,9 +393,9 @@
       "maxTempF": 68,
       "bug": "Terrestrials (Ants, Beetles, Hoppers)",
       "fly": "Foam Ant / Beetle / Stimulator",
-      "size": "#12–#16",
-      "tippet": "4X–5X",
-      "note": "Drop tight to undercut banks & shady brook canopies; stop fishing trout ≥68°F."
+      "size": "#12\u2013#16",
+      "tippet": "4X\u20135X",
+      "note": "Drop tight to undercut banks & shady brook canopies; stop fishing trout \u226568\u00b0F."
     },
     {
       "months": [
@@ -407,9 +407,9 @@
       "maxTempF": 56,
       "bug": "Blue-Winged Olive (BWO) & Isonychia",
       "fly": "Olive Kebari / Pheasant Tail Sakasa",
-      "size": "#16–#18",
-      "tippet": "5X–6X",
-      "note": "Fall brookies color up — handle with wet hands and barbless hooks."
+      "size": "#16\u2013#18",
+      "tippet": "5X\u20136X",
+      "note": "Fall brookies color up \u2014 handle with wet hands and barbless hooks."
     },
     {
       "months": [
@@ -421,7 +421,7 @@
       "maxTempF": 42,
       "bug": "Winter Midges (Open Waters Only)",
       "fly": "Small Beadhead Sakasa / Midge",
-      "size": "#18–#22",
+      "size": "#18\u2013#22",
       "tippet": "6X",
       "note": "Check NH F&G year-round open waters list; watch for shelf ice."
     }
@@ -441,7 +441,7 @@
       "gaugeId": "01081000",
       "lat": 43.543,
       "lon": -71.367,
-      "lineNote": "Short 9–11 ft Tenkara rod; tight canopy pocket water",
+      "lineNote": "Short 9\u201311 ft Tenkara rod; tight canopy pocket water",
       "note": "Runs along the Gunstock Mountain corridor with a Belknap County Conservation District trout habitat restoration reach. Respect private stretches and check TroutRoutes parcel lines."
     },
     {
@@ -458,7 +458,7 @@
       "gaugeId": "01081000",
       "lat": 43.551,
       "lon": -71.396,
-      "lineNote": "10–12 ft rod, 4X–5X tippet; riffles, bends & culverts",
+      "lineNote": "10\u201312 ft rod, 4X\u20135X tippet; riffles, bends & culverts",
       "note": "Local Gilford stream feeding Lake Winnipesaukee; cool spring pockets plus lower warmwater bass near the lake."
     },
     {
@@ -476,7 +476,7 @@
       "lat": 43.448,
       "lon": -71.487,
       "lineNote": "12 ft rod, longer level line for open bends",
-      "note": "Influenced by Tioga River Dam; warmer in midsummer — check stream thermometer before releasing trout."
+      "note": "Influenced by Tioga River Dam; warmer in midsummer \u2014 check stream thermometer before releasing trout."
     },
     {
       "id": "durkee-brook",
@@ -509,7 +509,7 @@
       "gaugeId": "01081000",
       "lat": 43.524,
       "lon": -71.425,
-      "lineNote": "Compact 9–10.5 ft rod; wooded banks",
+      "lineNote": "Compact 9\u201310.5 ft rod; wooded banks",
       "note": "Local Belknap County brook feeding Lake Winnisquam/Opechee area; best spring and fall when flows stay cool."
     },
     {
@@ -526,7 +526,7 @@
       "gaugeId": "01081000",
       "lat": 43.532,
       "lon": -71.482,
-      "lineNote": "Short 8–10 ft rod; brushy local stream",
+      "lineNote": "Short 8\u201310 ft rod; brushy local stream",
       "note": "Local Laconia tributary; verify land boundaries and public crossings before entering."
     },
     {
@@ -577,7 +577,7 @@
       "gaugeId": "01081000",
       "lat": 43.462,
       "lon": -71.448,
-      "lineNote": "Short rod, light 5X–6X tippet",
+      "lineNote": "Short rod, light 5X\u20136X tippet",
       "note": "Local Belmont brook; fish early morning or overcast afternoons when water is coolest."
     },
     {
@@ -594,7 +594,7 @@
       "gaugeId": "01081000",
       "lat": 43.523,
       "lon": -71.298,
-      "lineNote": "10–11 ft rod; cool shaded feeder",
+      "lineNote": "10\u201311 ft rod; cool shaded feeder",
       "note": "Flows into Lake Winnipesaukee along the east side of the Belknap Range."
     },
     {
@@ -611,7 +611,7 @@
       "gaugeId": "01081000",
       "lat": 43.442,
       "lon": -71.589,
-      "lineNote": "12–13 ft rod; bigger runs & dam pools",
+      "lineNote": "12\u201313 ft rod; bigger runs & dam pools",
       "note": "Directly monitored at Tilton gauge (01081000); check Avery & Lakeport Dam flows before wading."
     },
     {
@@ -645,8 +645,8 @@
       "gaugeId": "01081000",
       "lat": 43.548,
       "lon": -71.441,
-      "lineNote": "Stiff Tenkara rod, 3X–4X tippet for bass bugs/streamers",
-      "note": "Warmwater backup on hot summer days when local brooks climb above 68°F."
+      "lineNote": "Stiff Tenkara rod, 3X\u20134X tippet for bass bugs/streamers",
+      "note": "Warmwater backup on hot summer days when local brooks climb above 68\u00b0F."
     },
     {
       "id": "flat-mountain-pond",
@@ -699,8 +699,8 @@
       "lat": 43.914,
       "lon": -71.498,
       "peakId": "sandwich-mountain-drakes-brook",
-      "lineNote": "Short 9–11 ft rod; stealthy upstream pocket drift",
-      "note": "Classic Sandwich Dome trail companion brook; cool shaded mountain water holding native brook trout — handle barbless & wet hands."
+      "lineNote": "Short 9\u201311 ft rod; stealthy upstream pocket drift",
+      "note": "Classic Sandwich Dome trail companion brook; cool shaded mountain water holding native brook trout \u2014 handle barbless & wet hands."
     },
     {
       "id": "bearcamp-river",
@@ -733,7 +733,7 @@
       "gaugeId": "01064801",
       "lat": 43.854,
       "lon": -71.394,
-      "lineNote": "10–11.5 ft rod; boulders & plunge pools",
+      "lineNote": "10\u201311.5 ft rod; boulders & plunge pools",
       "note": "Cold Sandwich Range stream; best flow proxy is Bearcamp River (01064801)."
     },
     {
@@ -751,7 +751,7 @@
       "lat": 43.997,
       "lon": -71.367,
       "lineNote": "12 ft rod; scenic Kancamagus granite runs",
-      "note": "Directly gauged below Hobbs Brook (01064485). Busy summer swimming holes — fish early morning or shoulder season."
+      "note": "Directly gauged below Hobbs Brook (01064485). Busy summer swimming holes \u2014 fish early morning or shoulder season."
     },
     {
       "id": "hobbs-brook",
@@ -767,7 +767,7 @@
       "gaugeId": "01064485",
       "lat": 43.972,
       "lon": -71.318,
-      "lineNote": "9–10.5 ft rod; tight woods & cold pockets",
+      "lineNote": "9\u201310.5 ft rod; tight woods & cold pockets",
       "note": "WMNF Swift River tributary in Albany; check Swift River gauge (01064485) for runoff."
     },
     {
@@ -853,8 +853,8 @@
       "gaugeId": "01074520",
       "lat": 43.916,
       "lon": -71.568,
-      "lineNote": "11–12 ft rod; fast mountain boulders",
-      "note": "Right beside Waterville Valley & Drakes Brook access; rises quickly after rain — verify Lincoln/Plymouth gauges."
+      "lineNote": "11\u201312 ft rod; fast mountain boulders",
+      "note": "Right beside Waterville Valley & Drakes Brook access; rises quickly after rain \u2014 verify Lincoln/Plymouth gauges."
     },
     {
       "id": "beebe-river",
@@ -870,7 +870,7 @@
       "gaugeId": "01076500",
       "lat": 43.844,
       "lon": -71.562,
-      "lineNote": "10–12 ft rod; classic Sandwich Notch brookie water",
+      "lineNote": "10\u201312 ft rod; classic Sandwich Notch brookie water",
       "note": "Cold tributary flowing out of the Sandwich Range toward the Pemigewasset; check Sandwich Notch Rd seasonal status."
     },
     {
@@ -905,8 +905,8 @@
       "gaugeId": "01064500",
       "lat": 44.079,
       "lon": -71.281,
-      "lineNote": "12–14 ft rod; wide open casting, wind-sensitive",
-      "note": "Directly monitored at Conway gauge (01064500). Huge summer tubing/kayak traffic lower down — head upstream or fish early."
+      "lineNote": "12\u201314 ft rod; wide open casting, wind-sensitive",
+      "note": "Directly monitored at Conway gauge (01064500). Huge summer tubing/kayak traffic lower down \u2014 head upstream or fish early."
     },
     {
       "id": "ellis-river",
@@ -923,7 +923,7 @@
       "lat": 44.145,
       "lon": -71.186,
       "peakId": "mount-washington",
-      "lineNote": "11–12 ft rod; fast cold mountain water",
+      "lineNote": "11\u201312 ft rod; fast cold mountain water",
       "note": "Directly monitored at Jackson gauge (01064300); chilly snowmelt into late spring, stays cold in summer."
     },
     {
@@ -940,8 +940,8 @@
       "gaugeId": "01064300",
       "lat": 44.104,
       "lon": -71.246,
-      "lineNote": "10–12 ft rod; big boulders & slick granite",
-      "note": "Remote wild-feel WMNF river entering the Saco in Bartlett; rises fast in rain — watch crossings carefully."
+      "lineNote": "10\u201312 ft rod; big boulders & slick granite",
+      "note": "Remote wild-feel WMNF river entering the Saco in Bartlett; rises fast in rain \u2014 watch crossings carefully."
     },
     {
       "id": "wildcat-brook",
@@ -957,7 +957,7 @@
       "gaugeId": "01064300",
       "lat": 44.149,
       "lon": -71.178,
-      "lineNote": "10–11 ft rod; Wild & Scenic stream",
+      "lineNote": "10\u201311 ft rod; Wild & Scenic stream",
       "note": "Designated Wild & Scenic river flowing right through Jackson village; respect private banks near village."
     },
     {
@@ -974,7 +974,7 @@
       "gaugeId": "01064300",
       "lat": 44.112,
       "lon": -71.114,
-      "lineNote": "10–12 ft rod; rocky pools below Slippery Brook",
+      "lineNote": "10\u201312 ft rod; rocky pools below Slippery Brook",
       "note": "Receives Slippery Brook downstream; cold mountain freestone drainage best fished at moderate flows."
     },
     {
@@ -991,7 +991,7 @@
       "gaugeId": "01064500",
       "lat": 44.072,
       "lon": -71.258,
-      "lineNote": "Short 9–10 ft rod; cool shaded brook",
+      "lineNote": "Short 9\u201310 ft rod; cool shaded brook",
       "note": "Small Bartlett tributary entering the Saco valley; quiet alternative to the main Saco."
     },
     {
@@ -1008,7 +1008,7 @@
       "gaugeId": "01064500",
       "lat": 44.076,
       "lon": -71.295,
-      "lineNote": "Short 9–10 ft rod; tight woods casting",
+      "lineNote": "Short 9\u201310 ft rod; tight woods casting",
       "note": "Small Bartlett mountain feeder stream near the Saco corridor."
     },
     {
@@ -1042,8 +1042,43 @@
       "gaugeId": "01064500",
       "lat": 44.063,
       "lon": -71.224,
-      "lineNote": "Short 9–10.5 ft rod; rocky pools",
-      "note": "Distinct from Albany's Stony Brook — sits on the Bartlett Saco corridor."
+      "lineNote": "Short 9\u201310.5 ft rod; rocky pools",
+      "note": "Distinct from Albany's Stony Brook \u2014 sits on the Bartlett Saco corridor."
+    },
+    {
+      "id": "smarts-brook",
+      "name": "Smarts Brook",
+      "zone": "sandwich",
+      "town": "Thornton / Waterville Valley, NH",
+      "type": "Brook",
+      "character": "Pocket Water & Cascades",
+      "access": "WMNF",
+      "species": "Brook Trout",
+      "stocked": "Wild / Verify",
+      "sheltered": true,
+      "gaugeId": "01074520",
+      "lat": 43.892,
+      "lon": -71.5743,
+      "peakId": "sandwich-mountain-drakes-brook",
+      "lineNote": "Short 9\u201311 ft Tenkara rod; shaded cascades & emerald pools",
+      "note": "Mad River tributary off the NH-49 / Sandwich Range corridor near Drakes Brook. Holds wild brook trout in cool, shaded pools \u2014 check Lincoln/Plymouth gauges after rain and handle barbless."
+    },
+    {
+      "id": "shannon-brook",
+      "name": "Shannon Brook (Brook Walk)",
+      "zone": "belknap",
+      "town": "Moultonborough, NH",
+      "type": "Brook",
+      "character": "Cascades & Pocket Water",
+      "access": "Conservation / Verify",
+      "species": "Brook Trout",
+      "stocked": "Check NH F&G",
+      "sheltered": true,
+      "gaugeId": "01081000",
+      "lat": 43.719,
+      "lon": -71.3189,
+      "lineNote": "Short 8.5\u201310 ft rod; steep gorge pools below waterfalls",
+      "note": "Castle in the Clouds Conservation Area (LRCT) along Brook Walk & Falls of Song. Verify current LRCT trail closures (sections near Turtleback Mtn / Brook Walk have closed periodically) and confirm fishing access before heading out."
     }
   ]
 }
