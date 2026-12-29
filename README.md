@@ -5,7 +5,7 @@
 | App | Live Link | Purpose |
 | :--- | :--- | :--- |
 | **Cairn** | **[hypereall.github.io/Cairn/](https://hypereall.github.io/Cairn/)** | Summit-adjusted hiking weather, wind compass, elevation profiles, daylight planner & trip logs (`index.html`) |
-| **Cairn Kit** | **[hypereall.github.io/Cairn/gear.html](https://hypereall.github.io/Cairn/gear.html)** | Offline gear & pack checklist builder with 75 items, 6 seasonal presets, Big 3 breakdown & weather alerts (`gear.html`) |
+| **Cairn Kit** | **[hypereall.github.io/Cairn/gear.html](https://hypereall.github.io/Cairn/gear.html)** | Offline gear & pack checklist builder with 76 items, 6 seasonal presets, Big 3 breakdown & weather alerts (`gear.html`) |
 | **Cairn Riffle** | **[hypereall.github.io/Cairn/fish.html](https://hypereall.github.io/Cairn/fish.html)** | Tenkara fishing guide with 38 NH waters, live USGS gauges, 6 dams, hatch matcher & private catch log (`fish.html`) |
 
 *(Previously named **Hike-Aid** / **Tenkara-Aid**. Internal `localStorage` keys were preserved and all JSON backup importers still accept legacy backup files.)*
