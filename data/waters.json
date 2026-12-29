@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T01:45:52.720360Z",
+  "fetchedAt": "2026-12-29T12:04:08.272010Z",
   "hubs": {
     "troutroutes": "https://maps.troutinsights.com/",
     "onxBackcountry": "https://www.onxmaps.com/backcountry/trails/hiking/us/new-hampshire",
@@ -23,37 +23,37 @@
       "primeMaxCfs": 650,
       "highMaxCfs": 1100,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01081000/",
-      "cfs": 512.0,
-      "gageFt": 3.12,
+      "cfs": 794.0,
+      "gageFt": 3.7,
       "waterTempF": null,
       "trend": "rising",
       "cfsSeries": [
-        585.0,
-        571.0,
-        553.0,
-        543.0,
-        530.0,
         516.0,
-        508.0,
+        503.0,
         495.0,
-        486.0,
-        477.0,
+        482.0,
+        473.0,
         469.0,
-        465.0,
-        456.0,
+        461.0,
         452.0,
-        444.0,
+        448.0,
         440.0,
         436.0,
         432.0,
         432.0,
         436.0,
         444.0,
-        444.0,
-        465.0,
-        512.0
+        440.0,
+        452.0,
+        503.0,
+        633.0,
+        623.0,
+        653.0,
+        702.0,
+        737.0,
+        794.0
       ],
-      "updatedAt": "2026-12-28T18:30:00.000-05:00"
+      "updatedAt": "2026-12-29T06:30:00.000-05:00"
     },
     {
       "id": "01064801",
@@ -63,37 +63,37 @@
       "primeMaxCfs": 220,
       "highMaxCfs": 450,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01064801/",
-      "cfs": 376.0,
-      "gageFt": 5.15,
+      "cfs": 1160.0,
+      "gageFt": 6.1,
       "waterTempF": null,
       "trend": "rising",
       "cfsSeries": [
-        691.0,
-        650.0,
-        602.0,
-        572.0,
-        550.0,
-        521.0,
+        514.0,
         493.0,
         466.0,
-        440.0,
-        428.0,
-        415.0,
+        447.0,
+        422.0,
+        409.0,
         397.0,
         385.0,
         376.0,
-        367.0,
-        358.0,
+        363.0,
+        353.0,
         349.0,
+        335.0,
+        325.0,
+        325.0,
+        325.0,
+        325.0,
         339.0,
-        330.0,
-        325.0,
-        325.0,
-        325.0,
-        330.0,
-        376.0
+        409.0,
+        550.0,
+        734.0,
+        1030.0,
+        1080.0,
+        1160.0
       ],
-      "updatedAt": "2026-12-28T19:00:00.000-05:00"
+      "updatedAt": "2026-12-29T06:00:00.000-05:00"
     },
     {
       "id": "01064485",
@@ -118,37 +118,37 @@
       "primeMaxCfs": 420,
       "highMaxCfs": 850,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01074520/",
-      "cfs": 762.0,
-      "gageFt": 5.47,
+      "cfs": 2350.0,
+      "gageFt": 7.46,
       "waterTempF": null,
       "trend": "rising",
       "cfsSeries": [
-        1140.0,
-        1090.0,
-        1040.0,
-        1010.0,
-        982.0,
-        951.0,
+        938.0,
         914.0,
         883.0,
         860.0,
         836.0,
-        825.0,
-        796.0,
+        819.0,
+        802.0,
         779.0,
         757.0,
-        741.0,
+        735.0,
         730.0,
-        714.0,
-        698.0,
-        682.0,
+        708.0,
+        693.0,
+        677.0,
+        667.0,
         672.0,
-        627.0,
-        682.0,
         688.0,
-        762.0
+        698.0,
+        842.0,
+        1380.0,
+        2710.0,
+        2840.0,
+        2570.0,
+        2350.0
       ],
-      "updatedAt": "2026-12-28T19:15:00.000-05:00"
+      "updatedAt": "2026-12-29T06:15:00.000-05:00"
     },
     {
       "id": "01076500",
@@ -158,37 +158,37 @@
       "primeMaxCfs": 1400,
       "highMaxCfs": 2600,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01076500/",
-      "cfs": 3740.0,
-      "gageFt": 3.72,
+      "cfs": 10900.0,
+      "gageFt": 8.29,
       "waterTempF": null,
-      "trend": "steady",
+      "trend": "rising",
       "cfsSeries": [
-        6970.0,
-        6550.0,
-        6200.0,
-        5910.0,
-        5660.0,
-        5440.0,
-        5270.0,
-        5090.0,
-        4940.0,
-        4820.0,
-        4680.0,
-        4590.0,
-        4460.0,
-        4380.0,
-        4270.0,
-        4200.0,
-        4120.0,
-        4040.0,
-        3970.0,
-        3880.0,
-        3820.0,
+        5390.0,
+        5230.0,
+        5050.0,
+        4890.0,
+        4760.0,
+        4640.0,
+        4530.0,
+        4430.0,
+        4310.0,
+        4240.0,
+        4170.0,
+        4060.0,
+        3980.0,
+        3920.0,
+        3840.0,
         3780.0,
         3730.0,
-        3740.0
+        3740.0,
+        3830.0,
+        4080.0,
+        4830.0,
+        6880.0,
+        9460.0,
+        10900.0
       ],
-      "updatedAt": "2026-12-28T18:30:00.000-05:00"
+      "updatedAt": "2026-12-29T06:30:00.000-05:00"
     },
     {
       "id": "01076000",
@@ -198,37 +198,37 @@
       "primeMaxCfs": 280,
       "highMaxCfs": 580,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01076000/",
-      "cfs": 746.0,
-      "gageFt": 2.51,
+      "cfs": 1660.0,
+      "gageFt": 3.81,
       "waterTempF": null,
-      "trend": "steady",
+      "trend": "rising",
       "cfsSeries": [
-        1180.0,
-        1160.0,
-        1130.0,
-        1100.0,
-        1080.0,
-        1050.0,
-        1040.0,
-        1010.0,
-        983.0,
+        1060.0,
+        1020.0,
+        996.0,
+        976.0,
         957.0,
-        950.0,
-        918.0,
+        937.0,
         905.0,
-        879.0,
-        848.0,
-        830.0,
-        800.0,
-        782.0,
-        752.0,
-        740.0,
-        729.0,
+        892.0,
+        866.0,
+        842.0,
+        818.0,
+        788.0,
+        770.0,
+        746.0,
+        734.0,
         718.0,
         718.0,
-        746.0
+        746.0,
+        812.0,
+        963.0,
+        1200.0,
+        1450.0,
+        1570.0,
+        1660.0
       ],
-      "updatedAt": "2026-12-28T18:30:00.000-05:00"
+      "updatedAt": "2026-12-29T06:30:00.000-05:00"
     },
     {
       "id": "01064300",
@@ -253,37 +253,37 @@
       "primeMaxCfs": 950,
       "highMaxCfs": 1900,
       "url": "https://waterdata.usgs.gov/monitoring-location/USGS-01064500/",
-      "cfs": 2810.0,
-      "gageFt": 5.31,
+      "cfs": 9140.0,
+      "gageFt": 8.06,
       "waterTempF": null,
-      "trend": "steady",
+      "trend": "rising",
       "cfsSeries": [
-        5030.0,
-        4800.0,
-        4610.0,
-        4420.0,
-        4270.0,
-        4090.0,
+        4070.0,
         3960.0,
-        3830.0,
-        3700.0,
-        3590.0,
-        3480.0,
-        3380.0,
-        3310.0,
-        3230.0,
-        3140.0,
-        3060.0,
-        3000.0,
-        2920.0,
-        2850.0,
-        2790.0,
-        2760.0,
-        2730.0,
-        2730.0,
-        2810.0
+        3810.0,
+        3680.0,
+        3570.0,
+        3470.0,
+        3360.0,
+        3280.0,
+        3180.0,
+        3110.0,
+        3030.0,
+        2950.0,
+        2900.0,
+        2840.0,
+        2780.0,
+        2750.0,
+        2720.0,
+        2750.0,
+        2870.0,
+        3190.0,
+        4070.0,
+        6450.0,
+        8480.0,
+        9140.0
       ],
-      "updatedAt": "2026-12-28T18:45:00.000-05:00"
+      "updatedAt": "2026-12-29T05:45:00.000-05:00"
     }
   ],
   "dams": [
@@ -340,8 +340,8 @@
       "maxTempF": 48,
       "bug": "Early Black Stoneflies & Midges",
       "fly": "Black Kebari / Zebra Midge",
-      "size": "#16\u2013#20",
-      "tippet": "5X\u20136X",
+      "size": "#16–#20",
+      "tippet": "5X–6X",
       "note": "Fish slow afternoon pockets once sun warms the water."
     },
     {
@@ -353,7 +353,7 @@
       "maxTempF": 56,
       "bug": "Hendrickson / Quill Gordon",
       "fly": "Adams Kebari / Hare's Ear Sakasa",
-      "size": "#12\u2013#14",
+      "size": "#12–#14",
       "tippet": "5X",
       "note": "Classic NH spring hatch; look for overcast afternoons."
     },
@@ -366,8 +366,8 @@
       "maxTempF": 62,
       "bug": "Caddis (Grannon / Tan)",
       "fly": "Elk Hair Caddis / Partridged Kebari",
-      "size": "#14\u2013#16",
-      "tippet": "4X\u20135X",
+      "size": "#14–#16",
+      "tippet": "4X–5X",
       "note": "Pulsing a wet kebari through riffles triggers fierce strikes."
     },
     {
@@ -379,9 +379,9 @@
       "maxTempF": 66,
       "bug": "Sulphurs & Yellow Sally",
       "fly": "Yellow Sakasa Kebari / Light Cahill",
-      "size": "#14\u2013#18",
+      "size": "#14–#18",
       "tippet": "5X",
-      "note": "Best low-light / dusk window; monitor water temp \u226565\u00b0F."
+      "note": "Best low-light / dusk window; monitor water temp ≥65°F."
     },
     {
       "months": [
@@ -393,9 +393,9 @@
       "maxTempF": 68,
       "bug": "Terrestrials (Ants, Beetles, Hoppers)",
       "fly": "Foam Ant / Beetle / Stimulator",
-      "size": "#12\u2013#16",
-      "tippet": "4X\u20135X",
-      "note": "Drop tight to undercut banks & shady brook canopies; stop fishing trout \u226568\u00b0F."
+      "size": "#12–#16",
+      "tippet": "4X–5X",
+      "note": "Drop tight to undercut banks & shady brook canopies; stop fishing trout ≥68°F."
     },
     {
       "months": [
@@ -407,9 +407,9 @@
       "maxTempF": 56,
       "bug": "Blue-Winged Olive (BWO) & Isonychia",
       "fly": "Olive Kebari / Pheasant Tail Sakasa",
-      "size": "#16\u2013#18",
-      "tippet": "5X\u20136X",
-      "note": "Fall brookies color up \u2014 handle with wet hands and barbless hooks."
+      "size": "#16–#18",
+      "tippet": "5X–6X",
+      "note": "Fall brookies color up — handle with wet hands and barbless hooks."
     },
     {
       "months": [
@@ -421,7 +421,7 @@
       "maxTempF": 42,
       "bug": "Winter Midges (Open Waters Only)",
       "fly": "Small Beadhead Sakasa / Midge",
-      "size": "#18\u2013#22",
+      "size": "#18–#22",
       "tippet": "6X",
       "note": "Check NH F&G year-round open waters list; watch for shelf ice."
     }
@@ -441,7 +441,7 @@
       "gaugeId": "01081000",
       "lat": 43.543,
       "lon": -71.367,
-      "lineNote": "Short 9\u201311 ft Tenkara rod; tight canopy pocket water",
+      "lineNote": "Short 9–11 ft Tenkara rod; tight canopy pocket water",
       "note": "Runs along the Gunstock Mountain corridor with a Belknap County Conservation District trout habitat restoration reach. Respect private stretches and check TroutRoutes parcel lines."
     },
     {
@@ -458,7 +458,7 @@
       "gaugeId": "01081000",
       "lat": 43.551,
       "lon": -71.396,
-      "lineNote": "10\u201312 ft rod, 4X\u20135X tippet; riffles, bends & culverts",
+      "lineNote": "10–12 ft rod, 4X–5X tippet; riffles, bends & culverts",
       "note": "Local Gilford stream feeding Lake Winnipesaukee; cool spring pockets plus lower warmwater bass near the lake."
     },
     {
@@ -476,7 +476,7 @@
       "lat": 43.448,
       "lon": -71.487,
       "lineNote": "12 ft rod, longer level line for open bends",
-      "note": "Influenced by Tioga River Dam; warmer in midsummer \u2014 check stream thermometer before releasing trout."
+      "note": "Influenced by Tioga River Dam; warmer in midsummer — check stream thermometer before releasing trout."
     },
     {
       "id": "durkee-brook",
@@ -509,7 +509,7 @@
       "gaugeId": "01081000",
       "lat": 43.524,
       "lon": -71.425,
-      "lineNote": "Compact 9\u201310.5 ft rod; wooded banks",
+      "lineNote": "Compact 9–10.5 ft rod; wooded banks",
       "note": "Local Belknap County brook feeding Lake Winnisquam/Opechee area; best spring and fall when flows stay cool."
     },
     {
@@ -526,7 +526,7 @@
       "gaugeId": "01081000",
       "lat": 43.532,
       "lon": -71.482,
-      "lineNote": "Short 8\u201310 ft rod; brushy local stream",
+      "lineNote": "Short 8–10 ft rod; brushy local stream",
       "note": "Local Laconia tributary; verify land boundaries and public crossings before entering."
     },
     {
@@ -577,7 +577,7 @@
       "gaugeId": "01081000",
       "lat": 43.462,
       "lon": -71.448,
-      "lineNote": "Short rod, light 5X\u20136X tippet",
+      "lineNote": "Short rod, light 5X–6X tippet",
       "note": "Local Belmont brook; fish early morning or overcast afternoons when water is coolest."
     },
     {
@@ -594,7 +594,7 @@
       "gaugeId": "01081000",
       "lat": 43.523,
       "lon": -71.298,
-      "lineNote": "10\u201311 ft rod; cool shaded feeder",
+      "lineNote": "10–11 ft rod; cool shaded feeder",
       "note": "Flows into Lake Winnipesaukee along the east side of the Belknap Range."
     },
     {
@@ -611,7 +611,7 @@
       "gaugeId": "01081000",
       "lat": 43.442,
       "lon": -71.589,
-      "lineNote": "12\u201313 ft rod; bigger runs & dam pools",
+      "lineNote": "12–13 ft rod; bigger runs & dam pools",
       "note": "Directly monitored at Tilton gauge (01081000); check Avery & Lakeport Dam flows before wading."
     },
     {
@@ -645,8 +645,8 @@
       "gaugeId": "01081000",
       "lat": 43.548,
       "lon": -71.441,
-      "lineNote": "Stiff Tenkara rod, 3X\u20134X tippet for bass bugs/streamers",
-      "note": "Warmwater backup on hot summer days when local brooks climb above 68\u00b0F."
+      "lineNote": "Stiff Tenkara rod, 3X–4X tippet for bass bugs/streamers",
+      "note": "Warmwater backup on hot summer days when local brooks climb above 68°F."
     },
     {
       "id": "flat-mountain-pond",
@@ -699,8 +699,8 @@
       "lat": 43.914,
       "lon": -71.498,
       "peakId": "sandwich-mountain-drakes-brook",
-      "lineNote": "Short 9\u201311 ft rod; stealthy upstream pocket drift",
-      "note": "Classic Sandwich Dome trail companion brook; cool shaded mountain water holding native brook trout \u2014 handle barbless & wet hands."
+      "lineNote": "Short 9–11 ft rod; stealthy upstream pocket drift",
+      "note": "Classic Sandwich Dome trail companion brook; cool shaded mountain water holding native brook trout — handle barbless & wet hands."
     },
     {
       "id": "bearcamp-river",
@@ -733,7 +733,7 @@
       "gaugeId": "01064801",
       "lat": 43.854,
       "lon": -71.394,
-      "lineNote": "10\u201311.5 ft rod; boulders & plunge pools",
+      "lineNote": "10–11.5 ft rod; boulders & plunge pools",
       "note": "Cold Sandwich Range stream; best flow proxy is Bearcamp River (01064801)."
     },
     {
@@ -751,7 +751,7 @@
       "lat": 43.997,
       "lon": -71.367,
       "lineNote": "12 ft rod; scenic Kancamagus granite runs",
-      "note": "Directly gauged below Hobbs Brook (01064485). Busy summer swimming holes \u2014 fish early morning or shoulder season."
+      "note": "Directly gauged below Hobbs Brook (01064485). Busy summer swimming holes — fish early morning or shoulder season."
     },
     {
       "id": "hobbs-brook",
@@ -767,7 +767,7 @@
       "gaugeId": "01064485",
       "lat": 43.972,
       "lon": -71.318,
-      "lineNote": "9\u201310.5 ft rod; tight woods & cold pockets",
+      "lineNote": "9–10.5 ft rod; tight woods & cold pockets",
       "note": "WMNF Swift River tributary in Albany; check Swift River gauge (01064485) for runoff."
     },
     {
@@ -853,8 +853,8 @@
       "gaugeId": "01074520",
       "lat": 43.916,
       "lon": -71.568,
-      "lineNote": "11\u201312 ft rod; fast mountain boulders",
-      "note": "Right beside Waterville Valley & Drakes Brook access; rises quickly after rain \u2014 verify Lincoln/Plymouth gauges."
+      "lineNote": "11–12 ft rod; fast mountain boulders",
+      "note": "Right beside Waterville Valley & Drakes Brook access; rises quickly after rain — verify Lincoln/Plymouth gauges."
     },
     {
       "id": "beebe-river",
@@ -870,7 +870,7 @@
       "gaugeId": "01076500",
       "lat": 43.844,
       "lon": -71.562,
-      "lineNote": "10\u201312 ft rod; classic Sandwich Notch brookie water",
+      "lineNote": "10–12 ft rod; classic Sandwich Notch brookie water",
       "note": "Cold tributary flowing out of the Sandwich Range toward the Pemigewasset; check Sandwich Notch Rd seasonal status."
     },
     {
@@ -905,8 +905,8 @@
       "gaugeId": "01064500",
       "lat": 44.079,
       "lon": -71.281,
-      "lineNote": "12\u201314 ft rod; wide open casting, wind-sensitive",
-      "note": "Directly monitored at Conway gauge (01064500). Huge summer tubing/kayak traffic lower down \u2014 head upstream or fish early."
+      "lineNote": "12–14 ft rod; wide open casting, wind-sensitive",
+      "note": "Directly monitored at Conway gauge (01064500). Huge summer tubing/kayak traffic lower down — head upstream or fish early."
     },
     {
       "id": "ellis-river",
@@ -923,7 +923,7 @@
       "lat": 44.145,
       "lon": -71.186,
       "peakId": "mount-washington",
-      "lineNote": "11\u201312 ft rod; fast cold mountain water",
+      "lineNote": "11–12 ft rod; fast cold mountain water",
       "note": "Directly monitored at Jackson gauge (01064300); chilly snowmelt into late spring, stays cold in summer."
     },
     {
@@ -940,8 +940,8 @@
       "gaugeId": "01064300",
       "lat": 44.104,
       "lon": -71.246,
-      "lineNote": "10\u201312 ft rod; big boulders & slick granite",
-      "note": "Remote wild-feel WMNF river entering the Saco in Bartlett; rises fast in rain \u2014 watch crossings carefully."
+      "lineNote": "10–12 ft rod; big boulders & slick granite",
+      "note": "Remote wild-feel WMNF river entering the Saco in Bartlett; rises fast in rain — watch crossings carefully."
     },
     {
       "id": "wildcat-brook",
@@ -957,7 +957,7 @@
       "gaugeId": "01064300",
       "lat": 44.149,
       "lon": -71.178,
-      "lineNote": "10\u201311 ft rod; Wild & Scenic stream",
+      "lineNote": "10–11 ft rod; Wild & Scenic stream",
       "note": "Designated Wild & Scenic river flowing right through Jackson village; respect private banks near village."
     },
     {
@@ -974,7 +974,7 @@
       "gaugeId": "01064300",
       "lat": 44.112,
       "lon": -71.114,
-      "lineNote": "10\u201312 ft rod; rocky pools below Slippery Brook",
+      "lineNote": "10–12 ft rod; rocky pools below Slippery Brook",
       "note": "Receives Slippery Brook downstream; cold mountain freestone drainage best fished at moderate flows."
     },
     {
@@ -991,7 +991,7 @@
       "gaugeId": "01064500",
       "lat": 44.072,
       "lon": -71.258,
-      "lineNote": "Short 9\u201310 ft rod; cool shaded brook",
+      "lineNote": "Short 9–10 ft rod; cool shaded brook",
       "note": "Small Bartlett tributary entering the Saco valley; quiet alternative to the main Saco."
     },
     {
@@ -1008,7 +1008,7 @@
       "gaugeId": "01064500",
       "lat": 44.076,
       "lon": -71.295,
-      "lineNote": "Short 9\u201310 ft rod; tight woods casting",
+      "lineNote": "Short 9–10 ft rod; tight woods casting",
       "note": "Small Bartlett mountain feeder stream near the Saco corridor."
     },
     {
@@ -1042,8 +1042,8 @@
       "gaugeId": "01064500",
       "lat": 44.063,
       "lon": -71.224,
-      "lineNote": "Short 9\u201310.5 ft rod; rocky pools",
-      "note": "Distinct from Albany's Stony Brook \u2014 sits on the Bartlett Saco corridor."
+      "lineNote": "Short 9–10.5 ft rod; rocky pools",
+      "note": "Distinct from Albany's Stony Brook — sits on the Bartlett Saco corridor."
     },
     {
       "id": "smarts-brook",
@@ -1060,8 +1060,8 @@
       "lat": 43.892,
       "lon": -71.5743,
       "peakId": "sandwich-mountain-drakes-brook",
-      "lineNote": "Short 9\u201311 ft Tenkara rod; shaded cascades & emerald pools",
-      "note": "Mad River tributary off the NH-49 / Sandwich Range corridor near Drakes Brook. Holds wild brook trout in cool, shaded pools \u2014 check Lincoln/Plymouth gauges after rain and handle barbless."
+      "lineNote": "Short 9–11 ft Tenkara rod; shaded cascades & emerald pools",
+      "note": "Mad River tributary off the NH-49 / Sandwich Range corridor near Drakes Brook. Holds wild brook trout in cool, shaded pools — check Lincoln/Plymouth gauges after rain and handle barbless."
     },
     {
       "id": "shannon-brook",
@@ -1077,7 +1077,7 @@
       "gaugeId": "01081000",
       "lat": 43.719,
       "lon": -71.3189,
-      "lineNote": "Short 8.5\u201310 ft rod; steep gorge pools below waterfalls",
+      "lineNote": "Short 8.5–10 ft rod; steep gorge pools below waterfalls",
       "note": "Castle in the Clouds Conservation Area (LRCT) along Brook Walk & Falls of Song. Verify current LRCT trail closures (sections near Turtleback Mtn / Brook Walk have closed periodically) and confirm fishing access before heading out."
     }
   ]
