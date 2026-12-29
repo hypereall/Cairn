@@ -258,7 +258,7 @@
           <h2 class="text-sm font-semibold">Local Dams &amp; Tailwater Checks</h2>
           <div class="flex flex-wrap gap-2">
             <a id="lnk-des-dams" href="https://www.des.nh.gov/water/dams" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">NH DES Dam Bureau &rarr;</a>
-            <a id="lnk-stocking" href="https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">NH F&amp;G Stocking &rarr;</a>
+            <a id="lnk-stocking" href="https://www.wildlife.nh.gov/sites/g/files/ehbemt746/files/documents/stocking-report.pdf" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">NH F&amp;G Stocking &rarr;</a>
           </div>
         </div>
         <div id="dams-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -288,7 +288,7 @@
     </section>
 
     <footer class="pt-2 pb-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-      <div>Data: <a href="https://waterdata.usgs.gov/state/new-hampshire/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">USGS NWIS</a>, <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NWS (api.weather.gov)</a>, <a href="https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NH Fish &amp; Game</a>, <a href="https://maps.troutinsights.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">TroutRoutes / onX</a>. Handle wild brook trout gently (wet hands, barbless hooks, stop &ge;68&deg;F).</div>
+      <div>Data: <a href="https://waterdata.usgs.gov/state/new-hampshire/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">USGS NWIS</a>, <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NWS (api.weather.gov)</a>, <a href="https://www.wildlife.nh.gov/sites/g/files/ehbemt746/files/documents/stocking-report.pdf" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">NH Fish &amp; Game</a>, <a href="https://maps.troutinsights.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">TroutRoutes / onX</a>. Handle wild brook trout gently (wet hands, barbless hooks, stop &ge;68&deg;F).</div>
       <div id="footer-sun" class="tabular-nums shrink-0"></div>
     </footer>
   </div>
@@ -872,7 +872,7 @@
           <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--border)]">
             <a href="${esc(state.hubs.troutroutes || "https://maps.troutinsights.com/")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] font-medium hover:opacity-90">TroutRoutes (Parcels) &rarr;</a>
             <a href="${esc(state.hubs.onxBackcountry || "https://www.onxmaps.com/")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] font-medium hover:border-[var(--primary)]">onX Maps &rarr;</a>
-            <a href="${esc(state.hubs.nhStocking || "https://www.wildlife.nh.gov/fishing-new-hampshire/stocking-report")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">NH F&amp;G Stocking &rarr;</a>
+            <a href="${esc(state.hubs.nhStocking || "https://www.wildlife.nh.gov/sites/g/files/ehbemt746/files/documents/stocking-report.pdf")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">NH F&amp;G Stocking &rarr;</a>
             <a href="${esc(state.hubs.nhWaterAccess || "https://www.wildlife.nh.gov/fishing-new-hampshire")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Access Map &rarr;</a>
             <a href="${esc(gMaps)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Directions &rarr;</a>
             <a href="${esc(gearUrl)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--primary)]">Backpkr Gear &rarr;</a>
