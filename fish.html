@@ -70,18 +70,26 @@
     .hero-river {
       position: relative; overflow: hidden;
       background-image:
-        radial-gradient(ellipse at 92% 12%, var(--sunrise-c) 0%, transparent 46%),
-        radial-gradient(ellipse at 68% -10%, var(--sunrise-b) 0%, transparent 56%),
+        radial-gradient(ellipse at 82% 14%, var(--sunrise-c) 0%, transparent 48%),
+        radial-gradient(ellipse at 64% -10%, var(--sunrise-b) 0%, transparent 56%),
         radial-gradient(ellipse at 10% 110%, var(--sunrise-a) 0%, transparent 58%);
-      transition: background-color 0.3s ease;
+      transition: background-image 0.3s ease, background-color 0.3s ease;
     }
-    .hero-river[data-mood="clear"] { --sunrise-c: rgba(244, 162, 97, 0.22); --sunrise-b: rgba(34, 184, 207, 0.18); }
-    .hero-river[data-mood="overcast"] { --sunrise-c: rgba(100, 116, 139, 0.18); --sunrise-b: rgba(71, 85, 105, 0.18); }
-    .hero-river[data-mood="rain"] { --sunrise-c: rgba(14, 116, 144, 0.24); --sunrise-b: rgba(56, 189, 248, 0.16); }
-    .hero-river[data-mood="snow"] { --sunrise-c: rgba(224, 242, 254, 0.22); --sunrise-b: rgba(186, 230, 253, 0.18); }
-    .hero-river[data-mood="wind"] { --sunrise-c: rgba(244, 162, 97, 0.24); --sunrise-a: rgba(14, 107, 138, 0.2); }
-    .hero-svg { position: absolute; right: 0; bottom: 0; height: 100%; width: 58%; max-width: 560px; pointer-events: none; opacity: 0.34; }
-    body.theme-light .hero-svg { opacity: 0.26; }
+    .hero-river[data-mood="clear"] { --sunrise-c: rgba(244, 162, 97, 0.32); --sunrise-b: rgba(34, 184, 207, 0.24); }
+    .hero-river[data-mood="overcast"] { --sunrise-c: rgba(148, 163, 184, 0.26); --sunrise-b: rgba(71, 85, 105, 0.24); }
+    .hero-river[data-mood="rain"] { --sunrise-c: rgba(14, 116, 144, 0.34); --sunrise-b: rgba(56, 189, 248, 0.24); }
+    .hero-river[data-mood="snow"] { --sunrise-c: rgba(224, 242, 254, 0.30); --sunrise-b: rgba(125, 211, 252, 0.24); }
+    .hero-river[data-mood="wind"] { --sunrise-c: rgba(244, 162, 97, 0.28); --sunrise-a: rgba(14, 107, 138, 0.28); }
+    .hero-svg { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; opacity: 0.94; }
+    .hero-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--card) 0%, color-mix(in srgb, var(--card) 78%, transparent) 30%, color-mix(in srgb, var(--card) 14%, transparent) 64%, color-mix(in srgb, var(--card) 44%, transparent) 100%); }
+    body.theme-light .hero-svg { opacity: 0.85; }
+    body.high-contrast .hero-svg { opacity: 0.16; }
+    .hero-mood-layer { opacity: 0; transition: opacity 280ms ease; }
+    .hero-river[data-mood="clear"] .mood-clear,
+    .hero-river[data-mood="overcast"] .mood-overcast,
+    .hero-river[data-mood="rain"] .mood-rain,
+    .hero-river[data-mood="snow"] .mood-snow,
+    .hero-river[data-mood="wind"] .mood-wind { opacity: 1; }
     .status-go { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
     .status-caution { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 42%, transparent); background: color-mix(in srgb, var(--warning) 13%, transparent); }
     .status-avoid { color: var(--error); border-color: color-mix(in srgb, var(--error) 42%, transparent); background: color-mix(in srgb, var(--error) 12%, transparent); }
@@ -95,7 +103,7 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #111 !important; }
-      .hero-svg { display: none !important; }
+      .hero-svg, .hero-scrim { display: none !important; }
     }
   </style>
 </head>
@@ -105,26 +113,54 @@
   <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5">
     <!-- Hero Header with River & Pine Vector Art + Weather Mood Tint -->
     <header id="hero-header" class="hero-river rounded-2xl bg-[var(--card)] border border-[var(--border)] px-4 sm:px-5 py-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-mood="clear">
-      <svg class="hero-svg" viewBox="0 0 560 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <svg class="hero-svg" viewBox="0 0 960 130" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="tr-water" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="currentColor" stop-opacity="0"/>
-            <stop offset="55%" stop-color="#22b8cf" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.72"/>
+            <stop offset="0%" stop-color="var(--chart-2)" stop-opacity="0"/>
+            <stop offset="35%" stop-color="var(--chart-2)" stop-opacity="0.45"/>
+            <stop offset="80%" stop-color="#67e8f9" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.55"/>
+          </linearGradient>
+          <linearGradient id="tr-ridge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.08"/>
           </linearGradient>
         </defs>
+        <!-- Weather mood sky layers -->
+        <g class="hero-mood-layer mood-clear">
+          <circle cx="520" cy="30" r="16" fill="var(--chart-3)" fill-opacity="0.62"/>
+          <circle cx="520" cy="30" r="28" stroke="var(--chart-3)" stroke-opacity="0.3" stroke-width="1.2"/>
+        </g>
+        <g class="hero-mood-layer mood-overcast">
+          <ellipse cx="470" cy="30" rx="100" ry="16" fill="var(--muted-foreground)" fill-opacity="0.24"/>
+          <ellipse cx="620" cy="24" rx="88" ry="15" fill="var(--muted-foreground)" fill-opacity="0.22"/>
+        </g>
+        <g class="hero-mood-layer mood-rain" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.58">
+          <line x1="400" y1="6" x2="390" y2="32"/><line x1="448" y1="14" x2="438" y2="40"/>
+          <line x1="504" y1="6" x2="494" y2="32"/><line x1="556" y1="16" x2="546" y2="44"/>
+          <line x1="612" y1="8" x2="602" y2="34"/><line x1="668" y1="14" x2="658" y2="40"/>
+        </g>
+        <g class="hero-mood-layer mood-snow" fill="#e0f2fe" fill-opacity="0.75">
+          <circle cx="408" cy="20" r="2"/><circle cx="462" cy="34" r="1.6"/><circle cx="522" cy="18" r="2.2"/>
+          <circle cx="584" cy="30" r="1.8"/><circle cx="642" cy="16" r="2"/><circle cx="702" cy="28" r="1.6"/>
+        </g>
+        <g class="hero-mood-layer mood-wind" stroke="var(--chart-3)" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55">
+          <path d="M380 28 Q455 20 530 28 T660 22"/>
+          <path d="M440 44 Q520 36 600 44 T730 38"/>
+        </g>
         <!-- Distant soft NH ridge -->
-        <path d="M120 120 L215 62 L292 92 L385 38 L470 78 L560 44 L560 120 Z" fill="var(--primary)" fill-opacity="0.22"/>
+        <path d="M240 130 L345 72 L428 100 L526 42 L612 80 L702 36 L790 78 L882 48 L960 72 L960 130 Z" fill="url(#tr-ridge)" stroke="var(--primary)" stroke-opacity="0.32" stroke-width="1"/>
         <!-- Pine silhouettes -->
-        <path d="M312 104 l8 -26 l8 26 z M330 106 l10 -34 l10 34 z M486 98 l7 -22 l7 22 z M505 102 l9 -30 l9 30 z M526 105 l10 -26 l10 26 z" fill="var(--primary)" fill-opacity="0.34"/>
+        <path d="M442 108 l7 -24 l7 24 z M459 112 l9 -32 l9 32 z M634 102 l7 -24 l7 24 z M652 106 l9 -30 l9 30 z M674 109 l8 -26 l8 26 z M788 100 l8 -26 l8 26 z" fill="var(--primary)" fill-opacity="0.46"/>
         <!-- Flowing river & riffle ripples -->
-        <path d="M90 112 Q220 82 325 102 T560 94" fill="none" stroke="url(#tr-water)" stroke-width="5" stroke-linecap="round"/>
-        <path d="M190 118 Q310 96 420 112 T560 106" fill="none" stroke="#67e8f9" stroke-width="2" stroke-opacity="0.5" stroke-dasharray="18 10" stroke-linecap="round"/>
-        <!-- Subtle cast arc & rising trout ring -->
-        <path d="M235 42 Q305 10 398 78" fill="none" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 5" stroke-opacity="0.65"/>
-        <ellipse cx="404" cy="96" rx="18" ry="4" fill="none" stroke="#67e8f9" stroke-width="1.4" stroke-opacity="0.65"/>
-        <ellipse cx="404" cy="96" rx="8" ry="2" fill="none" stroke="#67e8f9" stroke-width="1.2" stroke-opacity="0.85"/>
+        <path d="M180 122 Q340 88 490 108 T760 98 T960 106" stroke="url(#tr-water)" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M290 128 Q440 104 590 120 T960 114" stroke="#67e8f9" stroke-width="2" stroke-opacity="0.58" stroke-dasharray="18 10" stroke-linecap="round"/>
+        <!-- Tenkara cast arc & rising trout rings -->
+        <path d="M352 44 Q432 8 544 84" stroke="var(--chart-3)" stroke-width="1.6" stroke-dasharray="4 5" stroke-opacity="0.72"/>
+        <ellipse cx="552" cy="100" rx="22" ry="4.6" stroke="#67e8f9" stroke-width="1.5" stroke-opacity="0.72"/>
+        <ellipse cx="552" cy="100" rx="9" ry="2.2" stroke="#67e8f9" stroke-width="1.3" stroke-opacity="0.9"/>
       </svg>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
       <div class="relative z-10 flex items-center gap-3 min-w-0">
         <div class="brand-mark w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">

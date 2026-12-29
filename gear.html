@@ -88,10 +88,12 @@
     @media (min-width: 640px) { .wrap { padding: 18px 24px 40px; gap: 14px; } }
 
     .topo-header {
+      position: relative;
+      overflow: hidden;
       background-color: var(--card);
       background-image:
-        radial-gradient(ellipse at 92% 12%, var(--sunrise-c) 0%, transparent 46%),
-        radial-gradient(ellipse at 72% -12%, var(--sunrise-b) 0%, transparent 56%),
+        radial-gradient(ellipse at 86% 18%, var(--sunrise-c) 0%, transparent 48%),
+        radial-gradient(ellipse at 65% -12%, var(--sunrise-b) 0%, transparent 56%),
         radial-gradient(ellipse at 12% 112%, var(--sunrise-a) 0%, transparent 58%);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -102,6 +104,10 @@
       justify-content: space-between;
       gap: 12px;
     }
+    .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero-scrim { position: absolute; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(90deg, var(--card) 0%, color-mix(in srgb, var(--card) 76%, transparent) 30%, color-mix(in srgb, var(--card) 14%, transparent) 64%, color-mix(in srgb, var(--card) 42%, transparent) 100%); }
+    .topo-header > .brand-row, .topo-header > .row { position: relative; z-index: 1; }
+    body.high-contrast .hero-scene { opacity: 0.16; }
     .brand-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
@@ -238,6 +244,7 @@
       .table-wrap { overflow: visible !important; }
       tr { break-inside: avoid; }
       .item-note { white-space: normal; max-width: none; }
+      .hero-scene, .hero-scrim { display: none !important; }
     }
   </style>
 </head>
@@ -245,6 +252,34 @@
   <div class="wrap">
     <!-- Mountain Sunrise Header -->
     <header class="topo-header">
+      <svg aria-hidden="true" class="hero-scene" viewBox="0 0 960 120" preserveAspectRatio="xMidYMax slice" fill="none">
+        <defs>
+          <radialGradient id="kit-sun" cx="62%" cy="22%" r="32%">
+            <stop offset="0%" stop-color="#f4a261" stop-opacity="0.46"/>
+            <stop offset="100%" stop-color="#22b8cf" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="kit-ridge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.08"/>
+          </linearGradient>
+        </defs>
+        <rect width="960" height="120" fill="url(#kit-sun)"/>
+        <circle cx="590" cy="30" r="14" fill="#f4a261" fill-opacity="0.58"/>
+        <circle cx="590" cy="30" r="24" stroke="#f4a261" stroke-opacity="0.26" stroke-width="1.2"/>
+        <!-- Subtle granite ridge silhouette -->
+        <path d="M220 120 L330 68 L415 90 L512 40 L602 74 L708 32 L808 72 L900 48 L960 66 L960 120 Z" fill="url(#kit-ridge)" stroke="var(--primary)" stroke-opacity="0.34" stroke-width="1.1"/>
+        <!-- Iconic stacked stone Cairn marker silhouette -->
+        <g fill="var(--primary)" fill-opacity="0.5" stroke="var(--card)" stroke-opacity="0.4" stroke-width="0.9">
+          <ellipse cx="472" cy="108" rx="22" ry="6"/>
+          <ellipse cx="473" cy="98" rx="16" ry="5"/>
+          <ellipse cx="471" cy="89" rx="11.5" ry="4.2"/>
+          <ellipse cx="472" cy="82" rx="7.5" ry="3.3"/>
+          <ellipse cx="472" cy="76.5" rx="4.2" ry="2.4"/>
+        </g>
+        <!-- Crisp topo contour arc -->
+        <path d="M180 116 Q360 72 540 94 T960 62" stroke="var(--chart-2, #22b8cf)" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="5 6"/>
+      </svg>
+      <div class="hero-scrim" aria-hidden="true"></div>
       <div class="brand-row">
         <div class="brand-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
