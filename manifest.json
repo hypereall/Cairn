@@ -55,7 +55,7 @@
       "short_name": "Riffle",
       "description": "Open NH streams, USGS river flows, water temps & catch log",
       "url": "./fish.html",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./riffle-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

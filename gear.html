@@ -253,32 +253,57 @@
   <div class="wrap">
     <!-- Mountain Sunrise Header -->
     <header class="topo-header">
-      <svg aria-hidden="true" class="hero-scene" viewBox="0 0 960 120" preserveAspectRatio="xMidYMax slice" fill="none">
+      <svg aria-hidden="true" class="hero-scene" viewBox="0 0 960 100" preserveAspectRatio="xMidYMid slice" fill="none">
         <defs>
-          <radialGradient id="kit-sun" cx="62%" cy="22%" r="32%">
-            <stop offset="0%" stop-color="#f4a261" stop-opacity="0.46"/>
-            <stop offset="100%" stop-color="#22b8cf" stop-opacity="0"/>
+          <linearGradient id="kit-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#203140" stop-opacity="0.72"/>
+            <stop offset="46%" stop-color="#697d8e" stop-opacity="0.62"/>
+            <stop offset="76%" stop-color="#e6a974" stop-opacity="0.76"/>
+            <stop offset="100%" stop-color="#f9d09c" stop-opacity="0.60"/>
+          </linearGradient>
+          <radialGradient id="kit-sun" cx="54%" cy="54%" r="24%">
+            <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.94"/>
+            <stop offset="44%" stop-color="#f4b378" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#f4b378" stop-opacity="0"/>
           </radialGradient>
-          <linearGradient id="kit-ridge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.08"/>
+          <linearGradient id="kit-ridge-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#586a7c" stop-opacity="0.86"/>
+            <stop offset="100%" stop-color="#354656" stop-opacity="0.72"/>
+          </linearGradient>
+          <linearGradient id="kit-ridge-mid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#374b5d" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#1b2a36" stop-opacity="0.88"/>
+          </linearGradient>
+          <linearGradient id="kit-ridge-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#223546" stop-opacity="0.94"/>
+            <stop offset="100%" stop-color="#14222e" stop-opacity="0.96"/>
+          </linearGradient>
+          <linearGradient id="kit-stone" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5a83a4"/>
+            <stop offset="55%" stop-color="#304e68"/>
+            <stop offset="100%" stop-color="#1a2f42"/>
           </linearGradient>
         </defs>
-        <rect width="960" height="120" fill="url(#kit-sun)"/>
-        <circle cx="590" cy="30" r="14" fill="#f4a261" fill-opacity="0.58"/>
-        <circle cx="590" cy="30" r="24" stroke="#f4a261" stroke-opacity="0.26" stroke-width="1.2"/>
-        <!-- Subtle granite ridge silhouette -->
-        <path d="M220 120 L330 68 L415 90 L512 40 L602 74 L708 32 L808 72 L900 48 L960 66 L960 120 Z" fill="url(#kit-ridge)" stroke="var(--primary)" stroke-opacity="0.34" stroke-width="1.1"/>
-        <!-- Iconic stacked stone Cairn marker silhouette -->
-        <g fill="var(--primary)" fill-opacity="0.5" stroke="var(--card)" stroke-opacity="0.4" stroke-width="0.9">
-          <ellipse cx="472" cy="108" rx="22" ry="6"/>
-          <ellipse cx="473" cy="98" rx="16" ry="5"/>
-          <ellipse cx="471" cy="89" rx="11.5" ry="4.2"/>
-          <ellipse cx="472" cy="82" rx="7.5" ry="3.3"/>
-          <ellipse cx="472" cy="76.5" rx="4.2" ry="2.4"/>
+        <rect width="960" height="100" fill="url(#kit-sky)"/>
+        <rect width="960" height="100" fill="url(#kit-sun)"/>
+        <circle cx="518" cy="54" r="24" fill="#ffe1ba" fill-opacity="0.84"/>
+        <path d="M120 100 L260 58 L340 72 L430 34 L502 58 L586 30 L664 56 L748 34 L840 60 L960 44 L960 100 Z" fill="url(#kit-ridge-far)"/>
+        <path d="M220 100 L356 68 L442 82 L528 52 L610 74 L700 48 L784 72 L878 56 L960 72 L960 100 Z" fill="url(#kit-ridge-mid)"/>
+        <path d="M320 100 Q468 74 590 84 T850 72 T960 84 L960 100 Z" fill="url(#kit-ridge-near)"/>
+        <g stroke="#12212e" stroke-width="1.6">
+          <ellipse cx="478" cy="84" rx="28" ry="6.6" fill="url(#kit-stone)"/>
+          <ellipse cx="479" cy="72" rx="21" ry="5.5" fill="url(#kit-stone)"/>
+          <ellipse cx="477" cy="62" rx="15.5" ry="4.6" fill="url(#kit-stone)"/>
+          <ellipse cx="478" cy="52" rx="10.8" ry="3.8" fill="url(#kit-stone)"/>
+          <ellipse cx="478" cy="43" rx="6.6" ry="3.2" fill="url(#kit-stone)"/>
         </g>
-        <!-- Crisp topo contour arc -->
-        <path d="M180 116 Q360 72 540 94 T960 62" stroke="var(--chart-2, #22b8cf)" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="5 6"/>
+        <g fill="none" stroke="#f5be89" stroke-opacity="0.74" stroke-width="1.4" stroke-linecap="round">
+          <path d="M497 79 C504 81, 506 84, 504 87"/>
+          <path d="M493 68 C499 70, 500 73, 498 76"/>
+          <path d="M488 58 C493 60, 494 63, 492 65"/>
+          <path d="M485 49 C489 51, 490 53, 488 55"/>
+        </g>
+        <path d="M180 96 Q360 56 540 78 T960 48" stroke="#22b8cf" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="5 6"/>
       </svg>
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="brand-row">

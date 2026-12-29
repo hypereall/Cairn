@@ -10,13 +10,13 @@
   <meta property="og:title" content="Cairn Riffle — NH Streams, Flows &amp; Catch Log" />
   <meta property="og:description" content="Live USGS streamflows, NWS Tenkara wind &amp; castability forecasts, NH hatch/kebari matcher, and private local catch journal for Laconia, Sandwich Range &amp; Saco Valley." />
   <meta property="og:url" content="https://hypereall.github.io/Cairn/fish.html" />
-  <meta property="og:image" content="https://hypereall.github.io/Cairn/icon-512.png" />
+  <meta property="og:image" content="https://hypereall.github.io/Cairn/riffle-icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.weather.gov https://waterservices.usgs.gov; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self';" />
-  <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+  <link rel="icon" href="./riffle-favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./riffle-icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./riffle-apple-touch-icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -114,64 +114,129 @@
   <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5">
     <!-- Hero Header with River & Pine Vector Art + Weather Mood Tint -->
     <header id="hero-header" class="hero-river rounded-2xl bg-[var(--card)] border border-[var(--border)] px-4 sm:px-5 py-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-mood="clear">
-      <svg class="hero-svg" viewBox="0 0 960 130" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+      <svg class="hero-svg" viewBox="0 0 960 100" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="tr-water" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="var(--chart-2)" stop-opacity="0"/>
-            <stop offset="35%" stop-color="var(--chart-2)" stop-opacity="0.45"/>
-            <stop offset="80%" stop-color="#67e8f9" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.55"/>
+          <linearGradient id="tr-sky-clear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#203140" stop-opacity="0.72"/>
+            <stop offset="46%" stop-color="#697d8e" stop-opacity="0.62"/>
+            <stop offset="76%" stop-color="#e6a974" stop-opacity="0.78"/>
+            <stop offset="100%" stop-color="#f9d09c" stop-opacity="0.62"/>
           </linearGradient>
-          <linearGradient id="tr-ridge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.08"/>
+          <radialGradient id="tr-sun-glow" cx="55%" cy="54%" r="24%">
+            <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.94"/>
+            <stop offset="44%" stop-color="#f4b378" stop-opacity="0.54"/>
+            <stop offset="100%" stop-color="#f4b378" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tr-sky-overcast" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#24303c" stop-opacity="0.64"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.44"/>
+          </linearGradient>
+          <linearGradient id="tr-sky-rain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e2431" stop-opacity="0.82"/>
+            <stop offset="56%" stop-color="#194356" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#2e6f82" stop-opacity="0.62"/>
+          </linearGradient>
+          <linearGradient id="tr-sky-snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94b8d0" stop-opacity="0.54"/>
+            <stop offset="100%" stop-color="#e2f0fa" stop-opacity="0.66"/>
+          </linearGradient>
+          <linearGradient id="tr-sky-wind" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#163242" stop-opacity="0.70"/>
+            <stop offset="68%" stop-color="#3a6378" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#e2a573" stop-opacity="0.52"/>
+          </linearGradient>
+          <linearGradient id="tr-ridge-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#586a7c" stop-opacity="0.84"/>
+            <stop offset="100%" stop-color="#354656" stop-opacity="0.72"/>
+          </linearGradient>
+          <linearGradient id="tr-ridge-mid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#374b5d" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#1b2a36" stop-opacity="0.88"/>
+          </linearGradient>
+          <linearGradient id="tr-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#174c60" stop-opacity="0.94"/>
+            <stop offset="100%" stop-color="#0b202b" stop-opacity="0.97"/>
+          </linearGradient>
+          <linearGradient id="tr-stone" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5a83a4"/>
+            <stop offset="55%" stop-color="#304e68"/>
+            <stop offset="100%" stop-color="#1a2f42"/>
           </linearGradient>
         </defs>
         <!-- Weather mood sky layers -->
         <g class="hero-mood-layer mood-clear">
-          <circle cx="520" cy="30" r="16" fill="var(--chart-3)" fill-opacity="0.62"/>
-          <circle cx="520" cy="30" r="28" stroke="var(--chart-3)" stroke-opacity="0.3" stroke-width="1.2"/>
+          <rect width="960" height="78" fill="url(#tr-sky-clear)"/>
+          <rect width="960" height="78" fill="url(#tr-sun-glow)"/>
+          <circle cx="534" cy="48" r="24" fill="#ffe1ba" fill-opacity="0.86"/>
         </g>
         <g class="hero-mood-layer mood-overcast">
-          <ellipse cx="470" cy="30" rx="100" ry="16" fill="var(--muted-foreground)" fill-opacity="0.24"/>
-          <ellipse cx="620" cy="24" rx="88" ry="15" fill="var(--muted-foreground)" fill-opacity="0.22"/>
+          <rect width="960" height="78" fill="url(#tr-sky-overcast)"/>
+          <ellipse cx="430" cy="22" rx="104" ry="14" fill="var(--muted-foreground)" fill-opacity="0.28"/>
+          <ellipse cx="595" cy="18" rx="92" ry="13" fill="var(--muted-foreground)" fill-opacity="0.24"/>
         </g>
-        <g class="hero-mood-layer mood-rain" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.58">
-          <line x1="400" y1="6" x2="390" y2="32"/><line x1="448" y1="14" x2="438" y2="40"/>
-          <line x1="504" y1="6" x2="494" y2="32"/><line x1="556" y1="16" x2="546" y2="44"/>
-          <line x1="612" y1="8" x2="602" y2="34"/><line x1="668" y1="14" x2="658" y2="40"/>
+        <g class="hero-mood-layer mood-rain">
+          <rect width="960" height="78" fill="url(#tr-sky-rain)"/>
+          <g stroke="#67e8f9" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.58">
+            <line x1="340" y1="4" x2="328" y2="30"/><line x1="378" y1="26" x2="366" y2="52"/>
+            <line x1="418" y1="6" x2="406" y2="32"/><line x1="468" y1="10" x2="456" y2="34"/>
+            <line x1="518" y1="4" x2="506" y2="30"/><line x1="556" y1="28" x2="544" y2="56"/>
+            <line x1="600" y1="6" x2="588" y2="32"/><line x1="646" y1="14" x2="634" y2="42"/>
+            <line x1="684" y1="6" x2="672" y2="32"/>
+          </g>
         </g>
-        <g class="hero-mood-layer mood-snow" fill="#e0f2fe" fill-opacity="0.75">
-          <circle cx="408" cy="20" r="2"/><circle cx="462" cy="34" r="1.6"/><circle cx="522" cy="18" r="2.2"/>
-          <circle cx="584" cy="30" r="1.8"/><circle cx="642" cy="16" r="2"/><circle cx="702" cy="28" r="1.6"/>
+        <g class="hero-mood-layer mood-snow">
+          <rect width="960" height="78" fill="url(#tr-sky-snow)"/>
+          <g fill="#ffffff" fill-opacity="0.95">
+            <circle cx="352" cy="18" r="2.2"/><circle cx="394" cy="36" r="1.8"/><circle cx="430" cy="14" r="2.4"/>
+            <circle cx="476" cy="24" r="2.0"/><circle cx="520" cy="14" r="2.3"/><circle cx="566" cy="34" r="1.9"/>
+            <circle cx="628" cy="20" r="2.2"/><circle cx="668" cy="38" r="1.9"/><circle cx="496" cy="46" r="1.6"/>
+          </g>
         </g>
-        <g class="hero-mood-layer mood-wind" stroke="var(--chart-3)" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55">
-          <path d="M380 28 Q455 20 530 28 T660 22"/>
-          <path d="M440 44 Q520 36 600 44 T730 38"/>
+        <g class="hero-mood-layer mood-wind">
+          <rect width="960" height="78" fill="url(#tr-sky-wind)"/>
+          <g stroke="#f7c892" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.58">
+            <path d="M350 22 Q430 14 505 22 T625 18"/>
+            <path d="M410 38 Q490 30 570 38 T700 32"/>
+          </g>
         </g>
-        <!-- Distant soft NH ridge -->
-        <path d="M240 130 L345 72 L428 100 L526 42 L612 80 L702 36 L790 78 L882 48 L960 72 L960 130 Z" fill="url(#tr-ridge)" stroke="var(--primary)" stroke-opacity="0.32" stroke-width="1"/>
-        <!-- Pine silhouettes -->
-        <path d="M442 108 l7 -24 l7 24 z M459 112 l9 -32 l9 32 z M634 102 l7 -24 l7 24 z M652 106 l9 -30 l9 30 z M674 109 l8 -26 l8 26 z M788 100 l8 -26 l8 26 z" fill="var(--primary)" fill-opacity="0.46"/>
-        <!-- Flowing river & riffle ripples -->
-        <path d="M180 122 Q340 88 490 108 T760 98 T960 106" stroke="url(#tr-water)" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="M290 128 Q440 104 590 120 T960 114" stroke="#67e8f9" stroke-width="2" stroke-opacity="0.58" stroke-dasharray="18 10" stroke-linecap="round"/>
-        <!-- Tenkara cast arc & rising trout rings -->
-        <path d="M352 44 Q432 8 544 84" stroke="var(--chart-3)" stroke-width="1.6" stroke-dasharray="4 5" stroke-opacity="0.72"/>
-        <ellipse cx="552" cy="100" rx="22" ry="4.6" stroke="#67e8f9" stroke-width="1.5" stroke-opacity="0.72"/>
-        <ellipse cx="552" cy="100" rx="9" ry="2.2" stroke="#67e8f9" stroke-width="1.3" stroke-opacity="0.9"/>
+        <!-- Granite ridges -->
+        <path d="M160 78 L280 46 L360 58 L448 28 L522 48 L608 26 L688 48 L774 30 L868 52 L960 38 L960 78 Z" fill="url(#tr-ridge-far)"/>
+        <path d="M240 78 L374 56 L458 66 L546 44 L628 60 L716 42 L808 62 L898 48 L960 58 L960 78 Z" fill="url(#tr-ridge-mid)"/>
+        <!-- Calm mountain brook strip -->
+        <rect x="0" y="72" width="960" height="28" fill="url(#tr-water)"/>
+        <rect class="hero-mood-layer mood-clear" x="504" y="77" width="60" height="2" rx="1" fill="#fde68a" fill-opacity="0.48"/>
+        <path d="M260 88 Q390 83 525 89 T820 86" stroke="#67e8f9" stroke-opacity="0.28" stroke-width="1.2"/>
+        <!-- Raindrop surface rings on rain mood -->
+        <g class="hero-mood-layer mood-rain" stroke="#a5f3fc" stroke-opacity="0.52" stroke-width="1.05">
+          <ellipse cx="524" cy="84" rx="6" ry="1.8"/>
+          <ellipse cx="548" cy="91" rx="4.5" ry="1.4"/>
+          <ellipse cx="642" cy="82" rx="5.5" ry="1.6"/>
+        </g>
+        <!-- Bank boulder + 5-stone slate-blue cairn -->
+        <path d="M376 89 Q428 66 490 81 Q502 86 494 92 Q434 96 376 89 Z" fill="#13222e"/>
+        <g stroke="#12212e" stroke-width="1.4">
+          <ellipse cx="446" cy="82" rx="23" ry="5.5" fill="url(#tr-stone)"/>
+          <ellipse cx="447" cy="72" rx="17" ry="4.6" fill="url(#tr-stone)"/>
+          <ellipse cx="445" cy="63" rx="12.5" ry="3.8" fill="url(#tr-stone)"/>
+          <ellipse cx="446" cy="55" rx="8.6" ry="3.1" fill="url(#tr-stone)"/>
+          <ellipse cx="446" cy="48" rx="5.2" ry="2.6" fill="url(#tr-stone)"/>
+        </g>
+        <!-- Leaning reel-less tenkara rod + cork grip -->
+        <path d="M446 80 C474 52, 514 26, 562 15 C580 11, 596 10, 612 12" stroke="#0d1923" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M446 80 C474 52, 514 26, 562 15 C580 11, 596 10, 612 12" stroke="#30485c" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M466 62 C494 38, 530 22, 562 15 C580 11, 596 10, 612 12" stroke="#fde68a" stroke-opacity="0.88" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M430 89 L450 74" stroke="#c4925e" stroke-width="5.8" stroke-linecap="round"/>
+        <!-- Golden level line down to kebari & cyan brook ripples -->
+        <path d="M612 12 C622 34, 608 56, 592 82" stroke="#fde68a" stroke-opacity="0.95" stroke-width="1.35" stroke-linecap="round"/>
+        <ellipse cx="592" cy="84" rx="7" ry="2.1" stroke="#a5f3fc" stroke-width="1.4" stroke-opacity="0.95"/>
+        <ellipse cx="592" cy="84" rx="18" ry="4.8" stroke="#22d3ee" stroke-width="1.15" stroke-opacity="0.62"/>
+        <ellipse cx="592" cy="84" rx="31" ry="7.4" stroke="#0891b2" stroke-width="0.9" stroke-opacity="0.36"/>
+        <ellipse cx="592" cy="82.5" rx="2.5" ry="1.2" fill="#f97316"/>
       </svg>
       <div class="hero-scrim" aria-hidden="true"></div>
 
       <div class="relative z-10 flex items-center gap-3 min-w-0">
-        <div class="brand-mark w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 17c2.5-2 5-2 7.5 0s5 2 7.5 0 2.5-1.5 3-1" stroke="#a5f3fc"/>
-            <path d="M4 12c4-5 10-7 16-6" stroke="#fde68a"/>
-            <path d="M19 6l-2 5"/>
-            <circle cx="16.5" cy="12" r="1.2" fill="#fde68a" stroke="none"/>
-          </svg>
-        </div>
+        <img src="./riffle-icon.svg" alt="" width="40" height="40" class="w-10 h-10 shrink-0 shadow-sm" style="border-radius:20%" />
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-tight">Cairn Riffle &middot; NH Waters</h1>
           <p id="hero-sub" class="text-xs text-[var(--muted-foreground)] truncate">Belknap, Sandwich &amp; Saco &middot; 38 waters &middot; USGS + NWS</p>
