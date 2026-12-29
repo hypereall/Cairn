@@ -1759,12 +1759,70 @@
       };
     }
 
+    const SUITE_EXACT_KEYS = new Set([
+      "hike_aid_theme_v1", "hike_aid_a11y_v1",
+      "hike_aid_custom_peaks_v1", "hike_aid_party_v1", "hike_aid_photos_v1",
+      "nh_hike_profiles_v1", "nh_hike_active_email_v1", "nh_hike_saved_guest_v1",
+      "nh_hike_gear_v1", "nh_hike_notes_v1", "nh_hike_hiked_v1", "nh_hike_hiked_log_v1",
+      "hike_aid_custom_trips_v2", "hike_aid_weight_overrides_v1", "hike_aid_gear_draft_v1",
+      "hike_aid_catch_log_v1", "hike_aid_catch_backup_meta_v1", "hike_aid_fish_fav_v1",
+      "hike_aid_fish_gpx_v1", "hike_aid_catch_last_v1"
+    ]);
+    const SUITE_PREFIXES = [
+      "nh_hike_gear_u_", "nh_hike_notes_u_", "nh_hike_hiked_u_", "nh_hike_hiked_log_u_",
+      "hike_aid_custom_peaks_u_", "hike_aid_party_u_", "hike_aid_photos_u_"
+    ];
+    function isAllowedSuiteKey(k) {
+      if (typeof k !== "string" || !k || BANNED_KEYS.has(k) || k.length > 160) return false;
+      if (SUITE_EXACT_KEYS.has(k)) return true;
+      return SUITE_PREFIXES.some(pf => k.startsWith(pf) && k.length > pf.length);
+    }
+    function buildSuiteBackupObject() {
+      const data = Object.create(null);
+      let count = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isAllowedSuiteKey(k)) {
+            const v = localStorage.getItem(k);
+            if (typeof v === "string") { data[k] = v; count++; }
+          }
+        }
+      } catch {}
+      return { app: "cairn-suite", version: 1, exportedAt: new Date().toISOString(), keyCount: count, data };
+    }
+
     function importBackupJson(rawText) {
       let data;
       try {
         data = JSON.parse(rawText);
       } catch {
         return { ok: false, error: "Invalid JSON file. Choose a Cairn backup .json file." };
+      }
+      if (data && typeof data === "object" && !Array.isArray(data) && data.app === "cairn-suite" && data.data && typeof data.data === "object" && !Array.isArray(data.data)) {
+        let restored = 0;
+        for (const k of Object.keys(data.data)) {
+          if (!isAllowedSuiteKey(k)) continue;
+          const v = data.data[k];
+          if (typeof v === "string") {
+            try { localStorage.setItem(k, v); restored++; } catch {}
+          }
+        }
+        if (!restored) return { ok: false, error: "Full Cairn backup contained no recognized keys." };
+        const email = state.user ? state.user.email : "";
+        const basePeaks = state.peaks.filter(p => !p.isCustom);
+        const baseIds = new Set(basePeaks.map(p => p.id));
+        state.savedIds = loadSavedIds(email);
+        state.hikedIds = loadHikedIds(email);
+        state.hikedLog = loadHikedLog(email);
+        state.notes = loadNotesState(email);
+        state.checkedGear = loadGearState(email);
+        state.customPeaks = loadCustomPeaks(baseIds, email);
+        state.party = loadParty(email);
+        state.photos = loadPhotos(email);
+        state.peaks = [...basePeaks, ...state.customPeaks];
+        renderAll();
+        return { ok: true, summary: `Restored Full Cairn Backup (${restored} records across Cairn, Kit & Riffle).` };
       }
       if (!data || typeof data !== "object" || Array.isArray(data) || (data.app !== "Cairn" && data.app !== "Hike-Aid")) {
         return { ok: false, error: "Not a valid Cairn backup file (missing app header)." };
@@ -3650,7 +3708,8 @@
             <span class="text-[11px] text-[var(--muted-foreground)]">Move data between devices</span>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-backup" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition">Export Backup (.json)</button>
+            <button id="btn-export-suite" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition" title="Export all Cairn + Kit + Riffle browser data in one file">Full Cairn Backup</button>
+            <button id="btn-export-backup" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition">Cairn Only (.json)</button>
             <button id="btn-import-backup" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium transition">Import Backup (.json)</button>
             <input id="backup-file-input" type="file" accept="application/json,.json" class="hidden" />
           </div>
@@ -3658,6 +3717,17 @@
         </div>
       `;
       const bindBackupControls = () => {
+        const suiteBtn = document.getElementById("btn-export-suite");
+        if (suiteBtn) suiteBtn.addEventListener("click", () => {
+          const obj = buildSuiteBackupObject();
+          const filename = `cairn-full-backup-${todayIsoLocal()}.json`;
+          downloadTextFile(filename, JSON.stringify(obj, null, 2), "application/json");
+          const st = document.getElementById("backup-status");
+          if (st) {
+            st.className = "text-xs rounded-lg px-2.5 py-1.5 bg-[var(--primary)]/10 text-[var(--foreground)] border border-[var(--primary)]/30";
+            st.textContent = `Downloaded ${filename} (${obj.keyCount} records across Cairn, Kit & Riffle)`;
+          }
+        });
         const expBtn = document.getElementById("btn-export-backup");
         if (expBtn) expBtn.addEventListener("click", () => {
           const filename = `cairn-backup-${todayIsoLocal()}.json`;
@@ -3675,8 +3745,8 @@
           fileIn.addEventListener("change", () => {
             const file = fileIn.files && fileIn.files[0];
             if (!file) return;
-            if (file.size > 4 * 1024 * 1024) {
-              renderLoginModal({ ok: false, text: "Backup file is too large (max 4 MB)." });
+            if (file.size > 8 * 1024 * 1024) {
+              renderLoginModal({ ok: false, text: "Backup file is too large (max 8 MB)." });
               return;
             }
             if (!confirm("Replace current saved guides, hiked logs, notes, gear checks, custom spots, party, and photos with this backup?")) {

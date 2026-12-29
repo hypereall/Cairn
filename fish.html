@@ -226,6 +226,10 @@
           <option value="name">Sort: A–Z</option>
           <option value="flow">Sort: Lowest Flow Risk</option>
         </select>
+        <button id="btn-map" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-medium transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Stream Map</span>
+        </button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <button type="button" data-chip="prime" class="qf-chip px-2.5 py-1 rounded-full border font-medium transition">Prime Flow</button>
@@ -268,7 +272,8 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5">
-          <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">Backup (.json)</button>
+          <button id="btn-export-suite" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition" title="Export all Cairn + Kit + Riffle browser data in one file">Full Cairn Backup</button>
+          <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Riffle Only (.json)</button>
           <button id="btn-import-json" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Restore (.json)</button>
           <input id="file-import-json" type="file" accept=".json,application/json" class="sr-only" tabindex="-1" />
           <button id="btn-export-csv" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">Export CSV</button>
@@ -366,6 +371,84 @@
     </div>
   </div>
 
+  <!-- Offline SVG Stream Map Modal -->
+  <div id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-modal-title" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="map-modal-title" class="text-base font-semibold">NH Stream &amp; GPX Map</h2>
+          <p id="map-readout" class="text-xs text-[var(--muted-foreground)]">Tap any dot to jump to that brook, river, or pond</p>
+        </div>
+        <button id="btn-map-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-medium">Close</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-map-zone="all" class="map-ztab px-2.5 py-1 rounded-lg border font-medium transition">All NH</button>
+          <button type="button" data-map-zone="belknap" class="map-ztab px-2.5 py-1 rounded-lg border font-medium transition">Belknap / Laconia</button>
+          <button type="button" data-map-zone="sandwich" class="map-ztab px-2.5 py-1 rounded-lg border font-medium transition">Sandwich / Kanc</button>
+          <button type="button" data-map-zone="saco" class="map-ztab px-2.5 py-1 rounded-lg border font-medium transition">Jackson / Saco</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--success)"></span>Prime</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--warning)"></span>Low / High</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--error)"></span>Blown / &ge;68&deg;F</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--muted-foreground)"></span>Offline</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-3);transform:rotate(45deg);display:inline-block"></span>GPX Pin</span>
+        </div>
+      </div>
+      <div id="stream-map-wrap" class="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden"></div>
+    </div>
+  </div>
+
+  <!-- Bank-Side Quick Log Modal (2-tap mobile/glove friendly) -->
+  <div id="quick-modal" role="dialog" aria-modal="true" aria-labelledby="quick-modal-title" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] p-3 sm:p-6 flex items-start sm:items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 id="quick-modal-title" class="text-base font-semibold">Bank-Side Quick Log</h2>
+          <p id="quick-modal-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <button id="btn-quick-close" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs">&times;</button>
+      </div>
+      <form id="quick-form" class="space-y-3 text-xs">
+        <label class="block space-y-1">
+          <span class="font-medium">Species</span>
+          <select id="qf-species" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm">
+            <option>Brook Trout (Wild)</option>
+            <option>Brook Trout (Stocked)</option>
+            <option>Rainbow Trout</option>
+            <option>Brown Trout</option>
+            <option>Smallmouth / Largemouth Bass</option>
+            <option>Other / Skunked</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <span class="font-medium block">Count</span>
+            <div class="flex items-center gap-1.5">
+              <button id="qf-minus" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-base font-semibold" aria-label="Decrease count">&minus;</button>
+              <input id="qf-count" type="number" min="0" max="200" value="1" class="w-full px-2 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-center text-base font-semibold tabular-nums" />
+              <button id="qf-plus" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-base font-semibold" aria-label="Increase count">+</button>
+            </div>
+          </div>
+          <label class="space-y-1">
+            <span class="font-medium">Water Temp (&deg;F)</span>
+            <input id="qf-wtemp" type="number" min="28" max="95" step="0.5" placeholder="Optional" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular-nums" />
+          </label>
+        </div>
+        <label class="block space-y-1">
+          <span class="font-medium">Fly / Kebari</span>
+          <input id="qf-fly" type="text" maxlength="80" placeholder="e.g. Black Kebari #14" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm" />
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btn-quick-full" type="button" class="mr-auto text-[var(--link)] hover:underline font-medium">Full Form &rarr;</button>
+          <button id="btn-quick-cancel" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">Save Catch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="./data/waters.js"></script>
   <script>
     const DATA = window.HIKE_AID_WATERS || { fetchedAt: "", hubs: {}, gauges: [], dams: [], hatches: [], waters: [] };
@@ -377,6 +460,7 @@
     const LS_WX_CACHE = "hike_aid_fish_wx_v1";
     const LS_USGS_CACHE = "hike_aid_fish_usgs_v1";
     const LS_GPX = "hike_aid_fish_gpx_v1";
+    const LS_LAST_CATCH = "hike_aid_catch_last_v1";
     const BANNED = new Set(["__proto__", "constructor", "prototype"]);
     const SAFE_IMG_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     const MAX_PHOTO_CHARS = 900000;
@@ -412,6 +496,8 @@
       favIds: Array.isArray(safeGet(LS_FAV, [])) ? safeGet(LS_FAV, []) : [],
       catches: Array.isArray(safeGet(LS_CATCHES, [])) ? safeGet(LS_CATCHES, []) : [],
       backupMeta: safeGet(LS_BACKUP_META, { lastCount: 0, lastAt: "" }),
+      lastCatch: safeGet(LS_LAST_CATCH, { species: "Brook Trout (Wild)", fly: "", waterTempF: null }),
+      mapZone: "all",
       gpxPins: Array.isArray(safeGet(LS_GPX, [])) ? safeGet(LS_GPX, []) : [],
       themePref: (() => { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch { return "auto"; } })(),
       a11y: (() => { const a = safeGet(A11Y_KEY, null); return { font: (a && ["normal","large","xlarge"].includes(a.font)) ? a.font : "normal", highContrast: !!a?.highContrast, reduceMotion: !!a?.reduceMotion }; })(),
@@ -729,7 +815,10 @@
               <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(w.type)} &middot; ${esc(w.character)} &middot; ${esc(w.town)} &middot; Access: <strong class="text-[var(--foreground)]">${esc(w.access)}</strong></p>
               <p class="text-xs text-[var(--foreground)]/90 mt-2 leading-relaxed">${esc(w.note)}</p>
             </div>
-            <button id="btn-log-catch" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">+ Log Catch</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-quick-log" type="button" class="px-3 py-2 rounded-xl border border-[var(--primary)]/45 bg-[var(--primary)]/10 text-[var(--primary)] text-xs font-semibold hover:opacity-90 transition whitespace-nowrap" title="2-tap bank-side catch log prefilled from your last entry">&#9889; Quick Log</button>
+              <button id="btn-log-catch" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition whitespace-nowrap">+ Log Catch</button>
+            </div>
           </div>
 
           ${tempWarn}
@@ -805,10 +894,14 @@
         </div>
 
         <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-semibold">Private Catch Log &mdash; ${esc(w.name)} (${wCatches.length})</h3>
-            <button id="btn-log-catch-2" type="button" class="text-[var(--link)] hover:underline font-medium">+ Log Catch</button>
+            <div class="flex items-center gap-3">
+              <button id="btn-quick-log-2" type="button" class="text-[var(--primary)] hover:underline font-medium">&#9889; Quick Log</button>
+              <button id="btn-log-catch-2" type="button" class="text-[var(--link)] hover:underline font-medium">+ Full Log</button>
+            </div>
           </div>
+          ${renderPatternStrip(w)}
           ${wCatches.length ? `<div class="space-y-2">${wCatches.map(ct => `
             <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div class="space-y-1 min-w-0">
@@ -829,7 +922,7 @@
                 ${ct.photo && SAFE_IMG_RE.test(ct.photo) ? `<img src="${ct.photo}" alt="Catch photo" class="w-16 h-12 rounded-lg object-cover border border-[var(--border)]" />` : ""}
                 <button type="button" data-del-catch="${esc(ct.id)}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 rounded" aria-label="Delete catch">&times;</button>
               </div>
-            </div>`).join("")}</div>` : `<p class="text-[var(--muted-foreground)]">No catches logged for ${esc(w.name)} yet. Tap <strong>+ Log Catch</strong> to record water temp, feels-like weather, flow, and fly used privately in this browser.</p>`}
+            </div>`).join("")}</div>` : `<p class="text-[var(--muted-foreground)]">No catches logged for ${esc(w.name)} yet. Tap <strong>&#9889; Quick Log</strong> on the bank or <strong>+ Log Catch</strong> to record water temp, feels-like weather, flow, and fly used privately in this browser.</p>`}
         </div>
       `;
 
@@ -839,6 +932,8 @@
         safeSet(LS_FAV, state.favIds);
         renderAll();
       });
+      $("btn-quick-log").addEventListener("click", () => openQuickModal(w));
+      $("btn-quick-log-2").addEventListener("click", () => openQuickModal(w));
       $("btn-log-catch").addEventListener("click", () => openCatchModal(w));
       $("btn-log-catch-2").addEventListener("click", () => openCatchModal(w));
       $("detail-content").querySelectorAll("[data-del-catch]").forEach(btn => {
@@ -880,6 +975,64 @@
       if (scroll && window.innerWidth < 1024) $("detail-pane").scrollIntoView({ behavior: state.a11y.reduceMotion ? "auto" : "smooth", block: "start" });
     }
 
+    // ---- What Worked Here Pattern Matcher ----
+    function renderPatternStrip(w) {
+      if (!state.catches.length) return "";
+      const g = getGauge(w.gaugeId);
+      const curBand = flowBand(g).code;
+      const curTemp = (g && typeof g.waterTempF === "number") ? g.waterTempF : null;
+      const curMonth = new Date().getMonth();
+      const monthDist = (dtStr) => {
+        const m = /^(\d{4})-(\d{2})/.exec(dtStr || "");
+        if (!m) return 6;
+        const diff = Math.abs((Number(m[2]) - 1) - curMonth);
+        return Math.min(diff, 12 - diff);
+      };
+      const scored = state.catches.map(ct => {
+        let s = 0;
+        const sameWater = ct.waterId === w.id;
+        if (sameWater) s += 4;
+        else {
+          const other = state.waters.find(x => x.id === ct.waterId);
+          if (other && other.zone === w.zone) s += 1.5;
+        }
+        if (monthDist(ct.dt) <= 1) s += 2;
+        if (curTemp != null && typeof ct.waterTempF === "number" && Math.abs(ct.waterTempF - curTemp) <= 5) s += 2;
+        if (g && typeof ct.cfs === "number" && curBand !== "unknown") {
+          const cb = flowBand({ cfs: ct.cfs, lowCfs: g.lowCfs, primeMaxCfs: g.primeMaxCfs, highMaxCfs: g.highMaxCfs }).code;
+          if (cb === curBand) s += 2;
+        }
+        return { ct, s, sameWater };
+      }).filter(x => x.s >= 2 && (Number(x.ct.count) || 0) > 0).sort((a, b) => b.s - a.s);
+      if (!scored.length) {
+        return `<div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/50 px-3 py-1.5 text-[11px] text-[var(--muted-foreground)]">Log a catch in similar month, temp, or flow conditions to unlock <strong>What Worked Here</strong> fly hints.</div>`;
+      }
+      const flyTotals = new Map();
+      let tempSum = 0, tempCnt = 0, cfsSum = 0, cfsCnt = 0, sameCnt = 0;
+      for (const { ct, sameWater } of scored.slice(0, 20)) {
+        if (sameWater) sameCnt++;
+        const fn = (ct.fly || "").trim();
+        if (fn) flyTotals.set(fn, (flyTotals.get(fn) || 0) + (Number(ct.count) || 1));
+        if (typeof ct.waterTempF === "number") { tempSum += ct.waterTempF; tempCnt++; }
+        if (typeof ct.cfs === "number") { cfsSum += ct.cfs; cfsCnt++; }
+      }
+      const topFlies = [...flyTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([f, n]) => `${esc(f)} (${n})`).join(" · ");
+      const scope = sameCnt > 0 ? `${sameCnt} on this water` : `${scored.length} similar NH match${scored.length === 1 ? "" : "es"}`;
+      const parts = [scope];
+      if (topFlies) parts.push(`Top fly: ${topFlies}`);
+      if (tempCnt) parts.push(`avg ${Math.round(tempSum / tempCnt)}°F`);
+      if (cfsCnt) parts.push(`avg ${Math.round(cfsSum / cfsCnt)} cfs`);
+      return `<div class="rounded-lg border border-[var(--success)]/35 bg-[var(--success)]/10 px-3 py-2 text-[11px] text-[var(--foreground)]"><strong class="text-[var(--success)]">What worked:</strong> ${parts.join(" &middot; ")}</div>`;
+    }
+
+    function saveCatchEntry(w, entry) {
+      state.catches.push(entry);
+      if (!safeSet(LS_CATCHES, state.catches)) { state.catches.pop(); return false; }
+      state.lastCatch = { species: entry.species, fly: entry.fly, waterTempF: entry.waterTempF, waterId: w.id };
+      safeSet(LS_LAST_CATCH, state.lastCatch);
+      return true;
+    }
+
     // ---- Catch Modal ----
     let _lastTrig = null;
     function openCatchModal(w) {
@@ -890,9 +1043,10 @@
       const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       $("catch-modal-title").textContent = `Log Catch — ${w.name}`;
       $("cf-dt").value = localIso;
+      if (state.lastCatch?.species) $("cf-species").value = state.lastCatch.species;
       $("cf-count").value = "1";
       $("cf-size").value = "";
-      $("cf-fly").value = "";
+      $("cf-fly").value = state.lastCatch?.fly || "";
       $("cf-wtemp").value = (g && typeof g.waterTempF === "number") ? String(g.waterTempF) : "";
       $("cf-cfs").value = (g && typeof g.cfs === "number") ? String(Math.round(g.cfs)) : "";
       $("cf-air").value = (wx && wx.tempF != null) ? String(wx.tempF) : "";
@@ -910,6 +1064,69 @@
       if (_lastTrig && typeof _lastTrig.focus === "function") try { _lastTrig.focus(); } catch {}
       _lastTrig = null;
     }
+
+    // ---- Bank-Side Quick Log Modal ----
+    function openQuickModal(w) {
+      _lastTrig = document.activeElement;
+      const g = getGauge(w.gaugeId);
+      const wx = getZoneWx(w.zone);
+      $("quick-modal-title").textContent = `Quick Log — ${w.name}`;
+      $("quick-modal-sub").textContent = `${g && typeof g.cfs === "number" ? `${Math.round(g.cfs)} cfs` : "Flow N/A"} · ${wx ? `${wx.tempF}°F air` : "Snapshot weather"}`;
+      if (state.lastCatch?.species) $("qf-species").value = state.lastCatch.species;
+      $("qf-count").value = "1";
+      $("qf-fly").value = state.lastCatch?.fly || "";
+      const wt = (g && typeof g.waterTempF === "number") ? g.waterTempF : (typeof state.lastCatch?.waterTempF === "number" ? state.lastCatch.waterTempF : "");
+      $("qf-wtemp").value = wt !== "" ? String(wt) : "";
+      $("quick-modal").classList.remove("hidden");
+      $("qf-plus").focus();
+    }
+    function closeQuickModal() {
+      $("quick-modal").classList.add("hidden");
+      if (_lastTrig && typeof _lastTrig.focus === "function") try { _lastTrig.focus(); } catch {}
+      _lastTrig = null;
+    }
+    $("btn-quick-close").addEventListener("click", closeQuickModal);
+    $("btn-quick-cancel").addEventListener("click", closeQuickModal);
+    $("quick-modal").addEventListener("click", e => { if (e.target.id === "quick-modal") closeQuickModal(); });
+    $("qf-minus").addEventListener("click", () => { $("qf-count").value = String(Math.max(0, (Number($("qf-count").value) || 0) - 1)); });
+    $("qf-plus").addEventListener("click", () => { $("qf-count").value = String(Math.min(200, (Number($("qf-count").value) || 0) + 1)); });
+    $("btn-quick-full").addEventListener("click", () => {
+      const w = state.waters.find(x => x.id === state.selectedId);
+      closeQuickModal();
+      if (w) openCatchModal(w);
+    });
+    $("quick-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const w = state.waters.find(x => x.id === state.selectedId);
+      if (!w) return;
+      const g = getGauge(w.gaugeId);
+      const wx = getZoneWx(w.zone);
+      const now = new Date();
+      const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const wtRaw = $("qf-wtemp").value;
+      const wtVal = wtRaw !== "" && Number.isFinite(Number(wtRaw)) ? Number(wtRaw) : null;
+      const entry = {
+        id: `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        waterId: w.id, waterName: w.name,
+        dt: localIso,
+        species: String($("qf-species").value || "Brook Trout (Wild)").slice(0, 60),
+        count: Math.max(0, Math.min(200, Math.round(Number($("qf-count").value) || 0))),
+        sizeIn: null,
+        fly: String($("qf-fly").value || "").trim().slice(0, 80),
+        waterTempF: wtVal,
+        cfs: (g && typeof g.cfs === "number") ? Math.round(g.cfs) : null,
+        airF: (wx && wx.tempF != null) ? wx.tempF : null,
+        chillF: (wx && wx.chillF != null) ? wx.chillF : null,
+        wx: wx ? `${wx.short || ""} · ${wx.windDir || "Calm"} ${wx.windMph ?? 0} mph`.trim() : "",
+        note: "Quick logged",
+        photo: ""
+      };
+      if (!saveCatchEntry(w, entry)) return;
+      closeQuickModal();
+      showNote(`Quick logged ${entry.count} × ${entry.species} on ${w.name}.`);
+      announce(`Quick logged catch for ${w.name}`);
+      renderAll();
+    });
 
     $("btn-catch-close").addEventListener("click", closeCatchModal);
     $("btn-catch-cancel").addEventListener("click", closeCatchModal);
@@ -959,8 +1176,7 @@
         note: String($("cf-note").value || "").trim().slice(0, 500),
         photo: state.pendingPhoto || ""
       };
-      state.catches.push(entry);
-      if (!safeSet(LS_CATCHES, state.catches)) { state.catches.pop(); return; }
+      if (!saveCatchEntry(w, entry)) return;
       closeCatchModal();
       announce(`Saved catch for ${w.name}`);
       renderAll();
@@ -1047,6 +1263,60 @@
       const a = document.createElement("a"); a.href = url; a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+    // ---- Unified Cairn Suite Backup (Cairn + Kit + Riffle) ----
+    const SUITE_EXACT_KEYS = new Set([
+      "hike_aid_theme_v1", "hike_aid_a11y_v1",
+      "hike_aid_custom_peaks_v1", "hike_aid_party_v1", "hike_aid_photos_v1",
+      "nh_hike_profiles_v1", "nh_hike_active_email_v1", "nh_hike_saved_guest_v1",
+      "nh_hike_gear_v1", "nh_hike_notes_v1", "nh_hike_hiked_v1", "nh_hike_hiked_log_v1",
+      "hike_aid_custom_trips_v2", "hike_aid_weight_overrides_v1", "hike_aid_gear_draft_v1",
+      "hike_aid_catch_log_v1", "hike_aid_catch_backup_meta_v1", "hike_aid_fish_fav_v1",
+      "hike_aid_fish_gpx_v1", "hike_aid_catch_last_v1"
+    ]);
+    const SUITE_PREFIXES = [
+      "nh_hike_gear_u_", "nh_hike_notes_u_", "nh_hike_hiked_u_", "nh_hike_hiked_log_u_",
+      "hike_aid_custom_peaks_u_", "hike_aid_party_u_", "hike_aid_photos_u_"
+    ];
+    function isAllowedSuiteKey(k) {
+      if (typeof k !== "string" || !k || BANNED.has(k) || k.length > 160) return false;
+      if (SUITE_EXACT_KEYS.has(k)) return true;
+      return SUITE_PREFIXES.some(pf => k.startsWith(pf) && k.length > pf.length);
+    }
+    function buildSuiteBackup() {
+      const data = Object.create(null);
+      let count = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isAllowedSuiteKey(k)) {
+            const v = localStorage.getItem(k);
+            if (typeof v === "string") { data[k] = v; count++; }
+          }
+        }
+      } catch {}
+      return { app: "cairn-suite", version: 1, exportedAt: new Date().toISOString(), keyCount: count, data };
+    }
+    function restoreSuiteBackup(p) {
+      if (!p || p.app !== "cairn-suite" || !p.data || typeof p.data !== "object" || Array.isArray(p.data)) return 0;
+      let restored = 0;
+      for (const k of Object.keys(p.data)) {
+        if (!isAllowedSuiteKey(k)) continue;
+        const v = p.data[k];
+        if (typeof v === "string") {
+          try { localStorage.setItem(k, v); restored++; } catch {}
+        }
+      }
+      return restored;
+    }
+
+    $("btn-export-suite").addEventListener("click", () => {
+      const payload = buildSuiteBackup();
+      downloadFile(`cairn-full-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+      state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() };
+      safeSet(LS_BACKUP_META, state.backupMeta);
+      showNote(`Exported Full Cairn Backup (${payload.keyCount} saved record${payload.keyCount === 1 ? "" : "s"} across Cairn, Kit & Riffle).`);
+      renderTop();
+    });
     $("btn-export-json").addEventListener("click", () => {
       const payload = { app: "cairn-riffle", version: 1, exportedAt: new Date().toISOString(), catches: state.catches, favIds: state.favIds, gpxPins: state.gpxPins };
       downloadFile(`cairn-riffle-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
@@ -1058,11 +1328,26 @@
     $("btn-import-json").addEventListener("click", () => { $("file-import-json").value = ""; $("file-import-json").click(); });
     $("file-import-json").addEventListener("change", e => {
       const f = e.target.files?.[0]; if (!f) return;
-      if (f.size > 4 * 1024 * 1024) { showNote("Backup file too large (max 4 MB)."); return; }
+      if (f.size > 8 * 1024 * 1024) { showNote("Backup file too large (max 8 MB)."); return; }
       const r = new FileReader();
       r.onload = () => {
         try {
           const p = JSON.parse(String(r.result));
+          if (p && p.app === "cairn-suite" && p.data && typeof p.data === "object") {
+            const keys = Object.keys(p.data).filter(isAllowedSuiteKey);
+            if (!keys.length) throw new Error("bad");
+            if (!confirm(`Restore Full Cairn Backup (${keys.length} saved records across Cairn, Kit & Riffle)? This updates your current browser data.`)) return;
+            const n = restoreSuiteBackup(p);
+            state.catches = Array.isArray(safeGet(LS_CATCHES, [])) ? safeGet(LS_CATCHES, []) : [];
+            state.favIds = Array.isArray(safeGet(LS_FAV, [])) ? safeGet(LS_FAV, []) : [];
+            state.gpxPins = Array.isArray(safeGet(LS_GPX, [])) ? safeGet(LS_GPX, []) : [];
+            state.lastCatch = safeGet(LS_LAST_CATCH, { species: "Brook Trout (Wild)", fly: "", waterTempF: null });
+            state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() };
+            safeSet(LS_BACKUP_META, state.backupMeta);
+            showNote(`Restored Full Cairn Backup (${n} records across Cairn, Kit & Riffle).`);
+            applyTheme(); applyA11y(); renderAll();
+            return;
+          }
           if (!p || (p.app !== "cairn-riffle" && p.app !== "tenkara-aid") || !Array.isArray(p.catches)) throw new Error("bad");
           if (!confirm(`Restore ${p.catches.length} catch log(s) from backup?`)) return;
           state.catches = p.catches.slice(0, 500).filter(x => x && typeof x === "object" && !BANNED.has(x.id) && typeof x.waterId === "string");
@@ -1071,11 +1356,110 @@
           safeSet(LS_CATCHES, state.catches); safeSet(LS_FAV, state.favIds); safeSet(LS_GPX, state.gpxPins);
           state.backupMeta = { lastCount: state.catches.length, lastAt: new Date().toISOString() }; safeSet(LS_BACKUP_META, state.backupMeta);
           showNote(`Restored ${state.catches.length} catch log(s).`); renderAll();
-        } catch { showNote("Invalid Cairn Riffle backup JSON file."); }
+        } catch { showNote("Invalid Cairn / Cairn Riffle backup JSON file."); }
         finally { e.target.value = ""; }
       };
       r.readAsText(f);
     });
+
+    // ---- Offline SVG Stream Map ----
+    function renderStreamMap() {
+      const z = state.mapZone || "all";
+      document.querySelectorAll(".map-ztab").forEach(b => {
+        const active = b.dataset.mapZone === z;
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+        b.className = "map-ztab px-2.5 py-1 rounded-lg border font-medium transition " +
+          (active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--primary)]");
+      });
+      const shownWaters = state.waters.filter(w => z === "all" || w.zone === z);
+      const pts = shownWaters.map(w => ({ lat: w.lat, lon: w.lon }));
+      if (z === "all") state.gpxPins.forEach(pt => pts.push({ lat: pt.lat, lon: pt.lon }));
+      if (!pts.length) { $("stream-map-wrap").innerHTML = ""; return; }
+      const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
+      let minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      let minLon = Math.min(...lons), maxLon = Math.max(...lons);
+      const padLat = Math.max(0.035, (maxLat - minLat) * 0.14);
+      const padLon = Math.max(0.05, (maxLon - minLon) * 0.14);
+      minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
+      const W = 680, H = 390, M = 28;
+      const cosLat = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
+      const dx = (maxLon - minLon) * cosLat, dy = Math.max(0.001, maxLat - minLat);
+      const scale = Math.min((W - M * 2) / dx, (H - M * 2) / dy);
+      const ox = (W - dx * scale) / 2, oy = (H - dy * scale) / 2;
+      const proj = (lat, lon) => [ox + (lon - minLon) * cosLat * scale, H - oy - (lat - minLat) * scale];
+      const dotColor = w => {
+        const g = getGauge(w.gaugeId);
+        if (g && typeof g.waterTempF === "number" && g.waterTempF >= 68) return "var(--error)";
+        const fb = flowBand(g);
+        if (fb.code === "blown") return "var(--error)";
+        if (fb.code === "prime") return (g && typeof g.waterTempF === "number" && g.waterTempF >= 65) ? "var(--warning)" : "var(--success)";
+        if (fb.code === "low" || fb.code === "high") return "var(--warning)";
+        return "var(--muted-foreground)";
+      };
+      const gpxInView = state.gpxPins.filter(pt => pt.lat >= minLat && pt.lat <= maxLat && pt.lon >= minLon && pt.lon <= maxLon);
+      const gpxSvg = gpxInView.map((pt, i) => {
+        const [x, y] = proj(pt.lat, pt.lon);
+        return `<g data-gpx-idx="${i}" class="cursor-default"><rect x="${(x - 4.5).toFixed(1)}" y="${(y - 4.5).toFixed(1)}" width="9" height="9" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.2"><title>${esc(pt.name)} (GPX Pin)</title></rect></g>`;
+      }).join("");
+      const showAllLabels = z !== "all";
+      const markersSvg = shownWaters.map(w => {
+        const [x, y] = proj(w.lat, w.lon);
+        const col = dotColor(w);
+        const isSel = w.id === state.selectedId;
+        const g = getGauge(w.gaugeId);
+        const fb = flowBand(g);
+        const labelShort = w.name.replace(/ River$/, " R.").replace(/ Brook$/, " Br.").replace(/ Pond$/, " Pd.");
+        const showLbl = showAllLabels || isSel || ["poorfarm-brook","drakes-brook","slippery-brook","flat-mountain-pond","saco-river","gunstock-river","tioga-river"].includes(w.id);
+        return `<g class="map-wdot cursor-pointer" data-map-wid="${esc(w.id)}" role="button" tabindex="0" aria-label="${esc(w.name)} (${esc(fb.label)})">
+          ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="none" stroke="var(--primary)" stroke-width="2" stroke-opacity="0.85"/>` : ""}
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 7.5 : 5.8}" fill="${col}" stroke="var(--card)" stroke-width="1.6"/>
+          ${showLbl ? `<text x="${(x + 9).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" font-size="${isSel ? 11 : 9.5}" font-weight="${isSel ? 700 : 500}" fill="var(--foreground)" style="paint-order:stroke;stroke:var(--background);stroke-width:3px">${esc(labelShort)}</text>` : ""}
+          <title>${esc(w.name)} (${esc(w.town)}) · ${esc(fb.label)}${g && typeof g.cfs === "number" ? ` · ${Math.round(g.cfs)} cfs` : ""}</title>
+        </g>`;
+      }).join("");
+      const zoneLabels = z === "all"
+        ? `<text x="16" y="${H - 14}" font-size="10" fill="var(--muted-foreground)">Belknap / Laconia &middot; Sandwich / Kanc &middot; Jackson / Saco</text>`
+        : `<text x="16" y="${H - 14}" font-size="10" fill="var(--muted-foreground)">${shownWaters.length} waters shown${gpxInView.length ? ` · ${gpxInView.length} private GPX pin(s)` : ""}</text>`;
+      $("stream-map-wrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full block" style="max-height:420px" role="img" aria-label="Interactive NH fishing waters map">
+        <defs><pattern id="mgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--border)" stroke-opacity="0.35" stroke-width="0.6"/></pattern></defs>
+        <rect width="${W}" height="${H}" fill="url(#mgrid)"/>
+        <text x="${W - 16}" y="22" text-anchor="end" font-size="10" font-weight="600" fill="var(--muted-foreground)">N &uarr;</text>
+        ${gpxSvg}
+        ${markersSvg}
+        ${zoneLabels}
+      </svg>`;
+      $("stream-map-wrap").querySelectorAll(".map-wdot").forEach(el => {
+        const pick = () => {
+          const wid = el.dataset.mapWid;
+          closeMapModal();
+          selectWater(wid, true);
+        };
+        el.addEventListener("mouseenter", () => {
+          const w = state.waters.find(x => x.id === el.dataset.mapWid);
+          if (!w) return;
+          const g = getGauge(w.gaugeId), fb = flowBand(g);
+          $("map-readout").textContent = `${w.name} (${w.town}) · ${fb.label}${g && typeof g.cfs === "number" ? ` · ${Math.round(g.cfs)} cfs` : ""}`;
+        });
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      });
+    }
+    function openMapModal() {
+      _lastTrig = document.activeElement;
+      if (state.zone !== "all") state.mapZone = state.zone;
+      renderStreamMap();
+      $("map-modal").classList.remove("hidden");
+      $("btn-map-close").focus();
+    }
+    function closeMapModal() {
+      $("map-modal").classList.add("hidden");
+      if (_lastTrig && typeof _lastTrig.focus === "function") try { _lastTrig.focus(); } catch {}
+      _lastTrig = null;
+    }
+    $("btn-map").addEventListener("click", openMapModal);
+    $("btn-map-close").addEventListener("click", closeMapModal);
+    $("map-modal").addEventListener("click", e => { if (e.target.id === "map-modal") closeMapModal(); });
+    document.querySelectorAll(".map-ztab").forEach(b => b.addEventListener("click", () => { state.mapZone = b.dataset.mapZone; renderStreamMap(); }));
     $("btn-export-csv").addEventListener("click", () => {
       if (!state.catches.length) { showNote("Log at least one catch before exporting CSV."); return; }
       const q = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
@@ -1119,7 +1503,7 @@
     const setA11y = (open, restore = false) => { $("a11y-panel").classList.toggle("hidden", !open); $("btn-a11y").setAttribute("aria-expanded", open ? "true" : "false"); if (!open && restore) try { $("btn-a11y").focus(); } catch {} };
     $("btn-a11y").addEventListener("click", e => { e.stopPropagation(); setA11y($("a11y-panel").classList.contains("hidden")); });
     document.addEventListener("click", e => { if (!$("a11y-panel").classList.contains("hidden") && !e.target.closest?.(".a11y-wrap")) setA11y(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("catch-modal").classList.contains("hidden")) closeCatchModal(); else if (!$("a11y-panel").classList.contains("hidden")) setA11y(false, true); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("map-modal").classList.contains("hidden")) closeMapModal(); else if (!$("quick-modal").classList.contains("hidden")) closeQuickModal(); else if (!$("catch-modal").classList.contains("hidden")) closeCatchModal(); else if (!$("a11y-panel").classList.contains("hidden")) setA11y(false, true); } });
     document.querySelectorAll(".a11y-f").forEach(b => b.addEventListener("click", () => { state.a11y.font = b.dataset.a11yFont; safeSet(A11Y_KEY, state.a11y); applyA11y(); }));
     $("chk-hc").addEventListener("change", e => { state.a11y.highContrast = e.target.checked; safeSet(A11Y_KEY, state.a11y); applyA11y(); });
     $("chk-rm").addEventListener("change", e => { state.a11y.reduceMotion = e.target.checked; safeSet(A11Y_KEY, state.a11y); applyA11y(); });
